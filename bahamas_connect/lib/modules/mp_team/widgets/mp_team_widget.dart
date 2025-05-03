@@ -1,0 +1,196 @@
+import 'package:bahamas_connect/components/Bahamas_modal.dart';
+import 'package:bahamas_connect/components/bahamas_button.dart';
+import 'package:bahamas_connect/components/sizes_box.dart';
+import 'package:bahamas_connect/generated/app_colors.dart';
+import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
+
+import '../../../components/bahamas_text_widget.dart';
+
+class MpTeamWidget extends StatelessWidget {
+  final bool isActivated;
+  final String? title;
+  final String? role;
+  final String? mail;
+  final String? time;
+  const MpTeamWidget(
+      {super.key,
+      required this.isActivated,
+      this.title,
+      this.role,
+      this.mail,
+      this.time});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: w,
+      // margin: EdgeInsets.only(bottom: 10, top: 10),
+      padding: EdgeInsets.symmetric(horizontal: 13, vertical: 15),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(10),
+        color: Colors.white,
+        boxShadow: [BoxShadow(blurRadius: 4, color: AppColors.shadow)],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    BahamasTextWidget(
+                      text: title ?? "-",
+                      fontSize: 16,
+                      fontWeight: FontWeight.w700,
+                    ),
+                    BahamasTextWidget(
+                      text: role ?? "-",
+                      fontSize: 10,
+                      fontWeight: FontWeight.w500,
+                      color: AppColors.grey,
+                    ),
+                  ],
+                ),
+              ),
+              Container(
+                padding: EdgeInsets.symmetric(vertical: 2, horizontal: 10),
+                decoration: BoxDecoration(
+                  color: isActivated ? AppColors.green : AppColors.grey,
+                  borderRadius: BorderRadius.circular(28),
+                ),
+                child: BahamasTextWidget(
+                  text: isActivated ? "Activate" : "Deactivate",
+                  fontSize: 10,
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.white,
+                ),
+              )
+            ],
+          ),
+          hSizedBox1,
+          Container(
+            padding: EdgeInsets.symmetric(vertical: 5, horizontal: 10),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(6),
+              color: AppColors.secondaryLight,
+            ),
+            child: Row(
+              children: [
+                Container(
+                  height: 30,
+                  width: 30,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: AppColors.white,
+                  ),
+                  child: Icon(
+                    Icons.mail,
+                    size: 18,
+                  ),
+                ),
+                wSizedBox1,
+                Expanded(
+                  child: BahamasTextWidget(
+                    textAlign: TextAlign.start,
+                    text: mail ?? "-",
+                    fontSize: 12,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          hSizedBox1,
+          RichText(
+            text: TextSpan(
+              children: [
+                TextSpan(
+                  text: "Last Login",
+                  style: GoogleFonts.montserrat(
+                      fontSize: 10,
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.black,
+                      height: 1.5),
+                ),
+                TextSpan(
+                    text: " Time 09: 00: 08 : AM",
+                    style: GoogleFonts.montserrat(
+                        fontSize: 10,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.grey,
+                        height: 1.5)),
+              ],
+            ),
+          ),
+          hSizedBox1,
+          Row(
+            children: [
+              Expanded(
+                child: BahamasButton(
+                  height: 35,
+                  textSize: 12,
+                  radius: BorderRadius.circular(5),
+                  onTap: () {
+                    if (isActivated) {
+                      showDialog(
+                        context: context,
+                        barrierDismissible: false,
+                        builder: (context) => BahamasModal(
+                          title: 'Are you sure?',
+                          message: 'Do you want to activate this member now?',
+                          buttonText: 'Yes, Confirm',
+                          topColor: AppColors.green,
+                          iconData: Icons.power_settings_new_rounded,
+                          onButtonPressed: () {
+                            Navigator.pop(context);
+                          },
+                        ),
+                      );
+                    } else {
+                      showDialog(
+                        context: context,
+                        barrierDismissible: false,
+                        builder: (context) => BahamasModal(
+                          title: 'Are you sure?',
+                          message:
+                              'Do you really want to deactivate this member?',
+                          buttonText: 'Yes, Confirm',
+                          topColor: AppColors.grey,
+                          iconData: Icons.power_settings_new_rounded,
+                          onButtonPressed: () {
+                            Navigator.pop(context);
+                          },
+                        ),
+                      );
+                    }
+                  },
+                  buttonColor:
+                      isActivated ? AppColors.green : AppColors.primary,
+                  buttonText: isActivated ? "Activate" : "Deactivate",
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              wSizedBox1,
+              Expanded(
+                child: BahamasButton(
+                  height: 35,
+                  textSize: 12,
+                  radius: BorderRadius.circular(5),
+                  onTap: () {},
+                  buttonText: "Edit",
+                  fontWeight: FontWeight.w700,
+                  textColor: AppColors.black,
+                  buttonColor: AppColors.transparent,
+                ),
+              ),
+            ],
+          )
+        ],
+      ),
+    );
+  }
+}

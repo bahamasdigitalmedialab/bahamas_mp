@@ -1,0 +1,27 @@
+import 'package:flutter/material.dart';
+
+class AppColors {
+  AppColors._();
+
+  static const primary = Color(0xFF00778B);
+  static const primaryLight = Color(0xFFE5F1F3);
+  static const white = Color(0xFFFFFFFF);
+  static const whiteFB = Color(0xFFFBFBFB);
+  static const transparent = Color(0xFF0000);
+  static const black = Color(0xFF000000);
+  static const blackBlue = Color(0xFF0D0221);
+  static const grey = Color(0xFF555555);
+  static const red = Color(0xFFFF0000);
+  static const placeholder = Color(0xFF676769);
+  static const secondary = Color(0xFFE07819);
+  static const secondaryLight = Color(0xFFFCF1E8);
+  static const brightGreen = Color(0xFF25B836);
+  static const shadow = Color(0x33000000);
+  static const yellow = Color(0xFFFFC72C);
+  static const yellowLight = Color(0xFFFEF6DB);
+  static const green = Color(0xFF2C8B00);
+  static const greenLight = Color(0xFFD5E8CC);
+  static const greyLight = Color(0xFFEBEBEB);
+  static const greyEC = Color(0xFFECECEC);
+  static const divider = Color(0xFFCCCCCC);
+}

@@ -1,0 +1,59 @@
+import 'package:bahamas_connect/components/bahamas_text_widget.dart';
+import 'package:bahamas_connect/generated/app_colors.dart';
+import 'package:flutter/material.dart';
+
+class CommonAppbar extends StatelessWidget implements PreferredSizeWidget {
+  final Widget? actions;
+  final String title;
+  final bool? isCenter;
+  final VoidCallback? onTap;
+
+  const CommonAppbar({
+    Key? key,
+    this.actions,
+    required this.title,
+    this.isCenter,
+    this.onTap,
+  }) : super(key: key);
+
+  @override
+  Size get preferredSize => const Size.fromHeight(90);
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      height: 90,
+      // padding: const EdgeInsets.only(top: 0, left: 15, right: 15),
+      decoration: BoxDecoration(
+        color: AppColors.white,
+        boxShadow: [
+          BoxShadow(
+            color: Colors.grey.withOpacity(0.4),
+            blurRadius: 4,
+            offset: const Offset(0, 2),
+          ),
+        ],
+      ),
+      child: AppBar(
+        automaticallyImplyLeading: false,
+        centerTitle: isCenter ?? true,
+        elevation: 0,
+        backgroundColor: Colors.white,
+        leading: IconButton(
+          onPressed: onTap ?? () => Navigator.of(context).pop(),
+          icon: const Icon(
+            Icons.arrow_back_ios_rounded,
+            color: AppColors.black,
+          ),
+        ),
+        title: BahamasTextWidget(
+          textAlign: TextAlign.start,
+          text: title,
+          fontSize: 16,
+          fontWeight: FontWeight.w700,
+        ),
+        actions: [actions ?? const SizedBox.shrink()],
+      ),
+    );
+  }
+}

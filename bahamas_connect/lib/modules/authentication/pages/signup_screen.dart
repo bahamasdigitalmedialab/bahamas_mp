@@ -1,0 +1,321 @@
+import 'package:bahamas_connect/components/bahamas_button.dart';
+import 'package:bahamas_connect/components/bahamas_text_field.dart';
+import 'package:bahamas_connect/components/bahamas_text_widget.dart';
+import 'package:bahamas_connect/components/sizes_box.dart';
+import 'package:bahamas_connect/core/routes/routes.dart';
+import 'package:bahamas_connect/generated/app_assets.dart';
+import 'package:bahamas_connect/generated/app_colors.dart';
+import 'package:bahamas_connect/modules/authentication/provider/authentication_provider.dart';
+import 'package:flutter/gestures.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'package:provider/provider.dart';
+
+class SignupScreen extends StatefulWidget {
+  const SignupScreen({super.key});
+
+  @override
+  State<SignupScreen> createState() => _SignupScreenState();
+}
+
+class _SignupScreenState extends State<SignupScreen> {
+  @override
+  Widget build(BuildContext context) {
+    final signupFormKey = GlobalKey<FormState>();
+    return Scaffold(
+      body: Consumer<AuthenticationProvider>(
+          builder: (context, authProvider, child) {
+        return Form(
+          key: signupFormKey,
+          child: ListView(
+            children: [
+              Padding(
+                padding: const EdgeInsets.all(15.0),
+                child: Column(
+                  children: [
+                    hSizedBox3,
+                    Container(
+                      height: 100,
+                      width: 100,
+                      padding: EdgeInsets.symmetric(horizontal: 25),
+                      decoration: const BoxDecoration(
+                          shape: BoxShape.circle, color: AppColors.primary),
+                      child: Image.asset(
+                        AppAssets.logoWhite,
+                        height: 70,
+                      ),
+                    ),
+                    hSizedBox1,
+                    BahamasTextWidget(
+                      text: "Sign up",
+                      fontSize: 30,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.blackBlue,
+                    ),
+                    hSizedBox1,
+                    BahamasTextWidget(
+                      text:
+                          "Sign up to get started. Fill in your details for Signup",
+                      fontSize: 14,
+                      fontWeight: FontWeight.w400,
+                      color: AppColors.grey,
+                    ),
+                    hSizedBox2,
+                    // Full name
+                    BahamasTextFormField(
+                      label: "Full Name",
+                      hintText: "Enter full name",
+                      inputFormatters: [LengthLimitingTextInputFormatter(25)],
+                      prefixIcon: Container(
+                        padding: EdgeInsets.symmetric(vertical: 14),
+                        height: 40,
+                        child: Image.asset(
+                          AppAssets.userIcon,
+                          height: 20,
+                          fit: BoxFit.contain,
+                        ),
+                      ),
+                      controller: authProvider.nameController,
+                    ),
+                    // Email
+                    BahamasTextFormField(
+                      label: "Email Address",
+                      hintText: "Enter Email address",
+                      inputFormatters: [LengthLimitingTextInputFormatter(25)],
+                      prefixIcon: Container(
+                        padding: EdgeInsets.symmetric(vertical: 14),
+                        height: 40,
+                        child: Image.asset(
+                          AppAssets.mailIcon,
+                          height: 20,
+                          fit: BoxFit.contain,
+                        ),
+                      ),
+                      controller: authProvider.emailController,
+                    ),
+                    // Password
+                    BahamasTextFormField(
+                      label: "Enter Password",
+                      hintText: "Enter your password",
+                      inputFormatters: [LengthLimitingTextInputFormatter(25)],
+                      prefixIcon: Container(
+                        padding: EdgeInsets.symmetric(vertical: 14),
+                        height: 40,
+                        child: Image.asset(
+                          AppAssets.lockIcon,
+                          height: 20,
+                          fit: BoxFit.contain,
+                        ),
+                      ),
+                      isPassword: true,
+                      obscureText: authProvider.isPasswordObscured,
+                      onVisibilityIconTap: () {
+                        authProvider.togglePasswordVisibility();
+                      },
+                      controller: authProvider.passwordController,
+                    ),
+                    //Confirm Password
+                    BahamasTextFormField(
+                      label: "Enter confirm Password",
+                      hintText: "Confirm Password",
+                      inputFormatters: [LengthLimitingTextInputFormatter(25)],
+                      prefixIcon: Container(
+                        padding: EdgeInsets.symmetric(vertical: 14),
+                        height: 40,
+                        child: Image.asset(
+                          AppAssets.lockIcon,
+                          height: 20,
+                          fit: BoxFit.contain,
+                        ),
+                      ),
+                      isPassword: true,
+                      obscureText: authProvider.isConfirmPasswordObscured,
+                      onVisibilityIconTap: () {
+                        authProvider.toggleConfirmPasswordVisibility();
+                      },
+                      controller: authProvider.confirmPasswordController,
+                    ),
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Padding(
+                          padding: const EdgeInsets.only(
+                              right: 12, top: 6, bottom: 8),
+                          child: BahamasTextWidget(
+                            text: "Upload government ID",
+                            fontSize: 14,
+                            fontWeight: FontWeight.w600,
+                            color: AppColors.blackBlue,
+                          ),
+                        ),
+                        Container(
+                          width: w,
+                          padding: EdgeInsets.all(20),
+                          decoration: BoxDecoration(
+                            color: AppColors.white,
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.grey.withOpacity(0.4),
+                                blurRadius: 4,
+                                offset: Offset(0, 0),
+                              ),
+                            ],
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: Column(
+                            children: [
+                              Container(
+                                height: 50,
+                                width: 50,
+                                decoration: BoxDecoration(
+                                  color: AppColors.secondary,
+                                  shape: BoxShape.circle,
+                                ),
+                                child: Center(
+                                  child: Icon(
+                                    Icons.file_upload_outlined,
+                                    color: AppColors.white,
+                                  ),
+                                ),
+                              ),
+                              hSizedBox1,
+                              BahamasTextWidget(
+                                text: "Upload Government ID",
+                                fontSize: 14,
+                                fontWeight: FontWeight.w600,
+                                color: AppColors.blackBlue,
+                              ),
+                              hSizedBox1,
+                              BahamasTextWidget(
+                                text: "jpeg, png, pdf, doc",
+                                fontSize: 10,
+                                fontWeight: FontWeight.w600,
+                                color: AppColors.grey,
+                              ),
+                            ],
+                          ),
+                        ),
+                        hSizedBox2,
+                        Row(
+                          children: [
+                            Checkbox(
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(4.0),
+                              ),
+                              side: BorderSide(
+                                color: AppColors.black,
+                                width: 1.5,
+                              ),
+                              activeColor: AppColors.brightGreen,
+                              value: authProvider.tcPP,
+                              onChanged: (bool? value) {
+                                authProvider.agreeTermsCPP();
+                              },
+                              materialTapTargetSize:
+                                  MaterialTapTargetSize.shrinkWrap,
+                            ),
+                            Expanded(
+                              child: InkWell(
+                                onTap: () {
+                                  debugPrint("terms condition on tap");
+                                  // Navigator.pushNamed(
+                                  //     context, AppRoutes.termcondition);
+                                },
+                                child: RichText(
+                                    text: TextSpan(children: [
+                                  TextSpan(
+                                      text: "By registering you accept our ",
+                                      style: GoogleFonts.montserrat(
+                                          fontSize: 12,
+                                          fontWeight: FontWeight.w400,
+                                          color: AppColors.black,
+                                          height: 1.5)),
+                                  TextSpan(
+                                      text: "Terms of Services",
+                                      style: GoogleFonts.montserrat(
+                                          fontSize: 12,
+                                          fontWeight: FontWeight.w700,
+                                          color: AppColors.black,
+                                          height: 1.5),
+                                      recognizer: TapGestureRecognizer()
+                                        ..onTap = () {}),
+                                  TextSpan(
+                                      text: " & ",
+                                      style: GoogleFonts.montserrat(
+                                          fontSize: 12,
+                                          fontWeight: FontWeight.w400,
+                                          color: AppColors.black,
+                                          height: 1.5)),
+                                  TextSpan(
+                                      text: "Privacy Policy",
+                                      style: GoogleFonts.montserrat(
+                                          fontSize: 12,
+                                          fontWeight: FontWeight.w700,
+                                          color: AppColors.black,
+                                          height: 1.5),
+                                      recognizer: TapGestureRecognizer()
+                                        ..onTap = () {}),
+                                ])),
+                              ),
+                            ),
+                          ],
+                        ),
+                        hSizedBox2,
+                        BahamasButton(
+                          height: 60,
+                          radius: BorderRadius.circular(98),
+                          width: MediaQuery.of(context).size.width,
+                          onTap: () {
+                            authProvider.updateIsRegister(true);
+                            Navigator.pushNamed(
+                                context, AppRoutes.otpVerification);
+                          },
+                          buttonText: "Continue",
+                        ),
+                        hSizedBox2,
+                        Center(
+                          child: InkWell(
+                            child: BahamasTextWidget(
+                              text: "Continue as Guest",
+                              decoration: TextDecoration.underline,
+                            ),
+                          ),
+                        ),
+                        hSizedBox2,
+                        Center(
+                          child: RichText(
+                              text: TextSpan(children: [
+                            TextSpan(
+                                text: "Already have an account? ",
+                                style: GoogleFonts.montserrat(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w400,
+                                    color: AppColors.black,
+                                    height: 1.5)),
+                            TextSpan(
+                                text: "Sign In",
+                                style: GoogleFonts.montserrat(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w700,
+                                    color: AppColors.black,
+                                    height: 1.5),
+                                recognizer: TapGestureRecognizer()
+                                  ..onTap = () {
+                                    Navigator.pushNamed(
+                                        context, AppRoutes.signin);
+                                  }),
+                          ])),
+                        ),
+                      ],
+                    )
+                  ],
+                ),
+              )
+            ],
+          ),
+        );
+      }),
+    );
+  }
+}
