@@ -6,6 +6,7 @@ import 'package:bahamas_connect/modules/authentication/pages/set_password_screen
 import 'package:bahamas_connect/modules/authentication/pages/signin_screen.dart';
 import 'package:bahamas_connect/modules/authentication/pages/signup_screen.dart';
 import 'package:bahamas_connect/modules/authentication/pages/verify_otp_screen.dart';
+import 'package:bahamas_connect/modules/change_password/change_password_screen.dart';
 import 'package:bahamas_connect/modules/event_calender/pages/completed_event_details_screen.dart';
 import 'package:bahamas_connect/modules/event_calender/pages/event_calender_screen.dart';
 import 'package:bahamas_connect/modules/event_calender/pages/live_event_details_screen.dart';
@@ -14,8 +15,14 @@ import 'package:bahamas_connect/modules/home/pages/dashboard_tab_screen.dart';
 import 'package:bahamas_connect/modules/issues/pages/issue_detailed_screen.dart';
 import 'package:bahamas_connect/modules/issues/pages/issues_reported_screen.dart';
 import 'package:bahamas_connect/modules/mp_team/pages/add_member_screen.dart';
+import 'package:bahamas_connect/modules/my_profile/my_profile_screen.dart';
+import 'package:bahamas_connect/modules/notification/notification_screen.dart';
 import 'package:bahamas_connect/modules/onBoarding/onBoarding.dart';
 import 'package:bahamas_connect/modules/splash/splash.dart';
+import 'package:bahamas_connect/modules/terms_and_policies/terms_and_policies_screen.dart';
+import 'package:bahamas_connect/modules/terms_and_policies/widgets/about_us_screen.dart';
+import 'package:bahamas_connect/modules/terms_and_policies/widgets/privacy_policy_screen.dart';
+import 'package:bahamas_connect/modules/terms_and_policies/widgets/terms_and_condition_screen.dart';
 import 'package:flutter/material.dart';
 
 class RouteManager {
@@ -39,7 +46,13 @@ class RouteManager {
     AppRoutes.eventCalender: (context) => const EventCalenderScreen(),
     AppRoutes.liveEventDetails: (context) => const LiveEventDetailsScreen(),
     AppRoutes.eventReview: (context) => const EventReviewScreen(),
-    AppRoutes.completedEventDetails: (context) =>
-        const CompletedEventDetailsScreen(),
+    AppRoutes.completedEventDetails: (context) => const CompletedEventDetailsScreen(),
+    AppRoutes.termsAndPoliciesScreen: (context) => const TermsAndPoliciesScreen(),
+    AppRoutes.privacyPolicyScreen: (context) => const PrivacyPolicyScreen(),
+    AppRoutes.aboutUsScreen: (context) => const AboutUsScreen(),
+    AppRoutes.termsAndConditionScreen: (context) => const TermsAndConditionScreen(),
+    AppRoutes.changePasswordScreen: (context) => const ChangePasswordScreen(),
+    AppRoutes.myProfileScreen: (context) => const MyProfileScreen(),
+    AppRoutes.notificationScreen: (context) => const NotificationScreen(),
   };
 }

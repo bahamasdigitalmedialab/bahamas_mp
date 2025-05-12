@@ -154,16 +154,16 @@ class BahamasTextFormField extends StatelessWidget {
                 cursorColor: cursorColor,
                 keyboardType: keyboardType,
                 obscureText: obscureText,
-                validator: (value) {
-                  if (value == null || value.trim().isEmpty) {
-                    return 'This field cannot be empty';
-                  }
-                  if (validator != null) {
-                    return validator!(value);
-                  }
-
-                  return null;
-                },
+                // validator: (value) {
+                //   if (value == null || value.trim().isEmpty) {
+                //     return 'This field cannot be empty';
+                //   }
+                //   if (validator != null) {
+                //     return validator!(value);
+                //   }
+                //
+                //   return null;
+                // },
 
                 enabled: enabled,
                 maxLines: maxLines,

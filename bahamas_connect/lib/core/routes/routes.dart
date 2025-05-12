@@ -18,4 +18,11 @@ class AppRoutes {
   static const liveEventDetails = "/liveEventDetails";
   static const completedEventDetails = "/completedEventDetails";
   static const eventReview = "/eventReview";
+  static const termsAndPoliciesScreen = "/termsAndPoliciesScreen";
+  static const privacyPolicyScreen = "/privacyPolicyScreen";
+  static const aboutUsScreen = "/aboutUsScreen";
+  static const termsAndConditionScreen = "/TermsAndConditionScreen";
+  static const changePasswordScreen = "/changePasswordScreen";
+  static const myProfileScreen = "/myProfileScreen";
+  static const notificationScreen = "/notificationScreen";
 }

@@ -12,7 +12,9 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:provider/provider.dart';
 import 'core/routes/routes.dart';
 import 'core/services/navigator_service.dart';
+import 'modules/change_password/provider/change_password_provider.dart';
 import 'modules/massage/provider/massage_provider.dart';
+import 'modules/my_profile/provider/my_profile_provider.dart';
 import 'modules/review/provider/review_controller.dart';
 
 void lockOrientation() {
@@ -82,7 +84,8 @@ class _BahamasConnectState extends State<BahamasConnect> {
         ChangeNotifierProvider(create: (context) => DashboardProvider()),
         ChangeNotifierProvider(create: (context) => MpTeamProvider()),
         ChangeNotifierProvider(create: (context) => GroupListProvider()),
-     //   ChangeNotifierProvider(create: (context) => FeedbackState()),
+        ChangeNotifierProvider(create: (context) => ChangePasswordProvider()),
+        ChangeNotifierProvider(create: (context) => MyProfileProvider()),
       ],
       child: ScreenUtilInit(
         designSize: const Size(390, 846),

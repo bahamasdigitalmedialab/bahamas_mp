@@ -43,9 +43,7 @@ class _ProfileDrawerState extends State<ProfileDrawer> {
                         Container(
                           decoration: BoxDecoration(
                             shape: BoxShape.circle,
-                            border: Border.all(
-                                color: AppColors.primary.withOpacity(0.3),
-                                width: 2),
+                            border: Border.all(color: AppColors.primary.withOpacity(0.3), width: 2),
                           ),
                           child: ClipRRect(
                             borderRadius: BorderRadius.circular(100),
@@ -71,9 +69,7 @@ class _ProfileDrawerState extends State<ProfileDrawer> {
                           child: Container(
                             height: 30,
                             width: 30,
-                            decoration: BoxDecoration(
-                                color: AppColors.primary,
-                                shape: BoxShape.circle),
+                            decoration: BoxDecoration(color: AppColors.primary, shape: BoxShape.circle),
                             child: Icon(
                               Icons.camera_alt_outlined,
                               color: AppColors.white,
@@ -99,7 +95,9 @@ class _ProfileDrawerState extends State<ProfileDrawer> {
                   profileTile(
                     title: "My Profile",
                     image: AppAssets.userProfileIcon,
-                    onTap: () {},
+                    onTap: () {
+                      Navigator.pushNamed(context,AppRoutes.myProfileScreen);
+                    },
                   ),
                   profileTile(
                     title: "Access Forums",
@@ -154,12 +152,22 @@ class _ProfileDrawerState extends State<ProfileDrawer> {
                   profileTile(
                     title: "About us",
                     image: AppAssets.policyProfileIcon,
-                    onTap: () {},
+                    onTap: () {
+                      Navigator.pushNamed(
+                        context,
+                        AppRoutes.termsAndPoliciesScreen,
+                      );
+                    },
                   ),
                   profileTile(
                     title: "Change Password",
                     image: AppAssets.lockIcon,
-                    onTap: () {},
+                    onTap: () {
+                      Navigator.pushNamed(
+                        context,
+                        AppRoutes.changePasswordScreen,
+                      );
+                    },
                   ),
                   profileTile(
                     title: "Logout",
@@ -175,10 +183,7 @@ class _ProfileDrawerState extends State<ProfileDrawer> {
     );
   }
 
-  Widget profileTile(
-      {required String title,
-      required String image,
-      required VoidCallback onTap}) {
+    Widget profileTile({required String title, required String image, required VoidCallback onTap}) {
     return InkWell(
       onTap: onTap,
       child: Container(

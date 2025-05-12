@@ -28,9 +28,9 @@ class CommonAppbar extends StatelessWidget implements PreferredSizeWidget {
         color: AppColors.white,
         boxShadow: [
           BoxShadow(
-            color: Colors.grey.withOpacity(0.4),
+            color: Colors.black.withOpacity(0.2),
             blurRadius: 4,
-            offset: const Offset(0, 2),
+            offset: const Offset(0, 1),
           ),
         ],
       ),
