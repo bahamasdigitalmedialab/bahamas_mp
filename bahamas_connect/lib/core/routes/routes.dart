@@ -1,7 +1,7 @@
 class AppRoutes {
   AppRoutes._();
 
-  static const splash = "/splash";
+  static const splash = "/";
   static const onBoarding = "/onBoarding";
   static const signup = "/signup";
   static const signin = "/signin";

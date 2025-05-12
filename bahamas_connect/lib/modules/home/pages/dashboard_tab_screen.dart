@@ -5,8 +5,11 @@ import 'package:bahamas_connect/modules/home/pages/home_screen.dart';
 import 'package:bahamas_connect/modules/home/provider/dashboard_provider.dart';
 import 'package:bahamas_connect/modules/mp_team/pages/mp_team_screen.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
+
+import '../../massage/pages/massage_screen.dart';
 
 class DashboardTabScreen extends StatefulWidget {
   const DashboardTabScreen({super.key});
@@ -27,13 +30,13 @@ class _DashboardTabScreenState extends State<DashboardTabScreen> {
     final List<Widget> widgetOptions = <Widget>[
       HomeScreen(),
       MPTeamScreen(),
-      Container(),
+      MassageScreen(),
     ];
     return Consumer<DashboardProvider>(builder: (context, provider, child) {
       return Scaffold(
         extendBody: true,
         bottomNavigationBar: Container(
-          height: 100,
+          height: 100.h,
           decoration: BoxDecoration(
             border: Border(
               top: BorderSide(width: 1, color: AppColors.grey.withOpacity(0.3)),
@@ -53,16 +56,16 @@ class _DashboardTabScreenState extends State<DashboardTabScreen> {
                         color: provider.selectedIndex == 0
                             ? AppColors.primary
                             : AppColors.grey),
-                    Transform.translate(
-                      offset: Offset(0, 50),
-                      child: Container(
-                        width: 100,
-                        height: 4,
-                        color: provider.selectedIndex == 0
-                            ? AppColors.primary
-                            : AppColors.transparent,
-                      ),
-                    )
+                    // Transform.translate(
+                    //   offset: Offset(0, 50),
+                    //   child: Container(
+                    //     width: 90.w,
+                    //     height: 4,
+                    //     color: provider.selectedIndex == 0
+                    //         ? AppColors.primary
+                    //         : AppColors.transparent,
+                    //   ),
+                    // )
                   ],
                 ),
                 label: 'Home',
@@ -75,16 +78,16 @@ class _DashboardTabScreenState extends State<DashboardTabScreen> {
                         color: provider.selectedIndex == 1
                             ? AppColors.primary
                             : AppColors.grey),
-                    Transform.translate(
-                      offset: Offset(0, 50),
-                      child: Container(
-                        width: 100,
-                        height: 4,
-                        color: provider.selectedIndex == 1
-                            ? AppColors.primary
-                            : AppColors.transparent,
-                      ),
-                    )
+                    // Transform.translate(
+                    //   offset: Offset(0, 50),
+                    //   child: Container(
+                    //     width: 90.w,
+                    //     height: 4,
+                    //     color: provider.selectedIndex == 1
+                    //         ? AppColors.primary
+                    //         : AppColors.transparent,
+                    //   ),
+                    // )
                   ],
                 ),
                 label: 'MP Team',
@@ -98,16 +101,16 @@ class _DashboardTabScreenState extends State<DashboardTabScreen> {
                         color: provider.selectedIndex == 2
                             ? AppColors.primary
                             : AppColors.grey),
-                    Transform.translate(
-                      offset: Offset(0, 50),
-                      child: Container(
-                        width: 100,
-                        height: 4,
-                        color: provider.selectedIndex == 2
-                            ? AppColors.primary
-                            : AppColors.transparent,
-                      ),
-                    )
+                    // Transform.translate(
+                    //   offset: Offset(0, 50),
+                    //   child: Container(
+                    //     width: 90.w,
+                    //     height: 4,
+                    //     color: provider.selectedIndex == 2
+                    //         ? AppColors.primary
+                    //         : AppColors.transparent,
+                    //   ),
+                    // )
                   ],
                 ),
                 label: 'Messages',

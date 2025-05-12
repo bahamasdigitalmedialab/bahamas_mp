@@ -6,6 +6,7 @@ import 'package:bahamas_connect/generated/app_assets.dart';
 import 'package:bahamas_connect/generated/app_colors.dart';
 import 'package:bahamas_connect/modules/authentication/provider/authentication_provider.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:pinput/pinput.dart';
 import 'package:provider/provider.dart';
 
@@ -96,7 +97,7 @@ class _VerifyOtpScreenState extends State<VerifyOtpScreen> {
                     hSizedBox1,
                     BahamasTextWidget(
                       text: "Verify Account",
-                      fontSize: 30,
+                      fontSize: 30.sp,
                       fontWeight: FontWeight.w600,
                       color: AppColors.blackBlue,
                     ),
@@ -104,7 +105,7 @@ class _VerifyOtpScreenState extends State<VerifyOtpScreen> {
                     BahamasTextWidget(
                       text:
                           "A 4 digit code has been sent to andrew*******@gmai.com",
-                      fontSize: 14,
+                      fontSize: 14.sp,
                       fontWeight: FontWeight.w400,
                       color: AppColors.grey,
                     ),
@@ -127,7 +128,6 @@ class _VerifyOtpScreenState extends State<VerifyOtpScreen> {
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         BahamasButton(
-                          width: 120,
                           buttonColor: AppColors.transparent,
                           onTap: () async {
                             await authProvider.resendOTP();
@@ -136,7 +136,7 @@ class _VerifyOtpScreenState extends State<VerifyOtpScreen> {
                           textColor: AppColors.black,
                         ),
                         BahamasTextWidget(
-                            fontSize: 12,
+                            fontSize: 12.sp,
                             fontWeight: FontWeight.w700,
                             color: AppColors.secondary,
                             text:
@@ -145,7 +145,7 @@ class _VerifyOtpScreenState extends State<VerifyOtpScreen> {
                     ),
                     hSizedBox2,
                     BahamasButton(
-                      height: 60,
+                      height: 60.h,
                       radius: BorderRadius.circular(98),
                       width: MediaQuery.of(context).size.width,
                       onTap: () {

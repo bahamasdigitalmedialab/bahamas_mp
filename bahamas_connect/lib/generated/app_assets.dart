@@ -37,4 +37,11 @@ class AppAssets {
   static const String onBoarding3 = 'assets/images/onBoarding3.png';
   static const String user1 = 'assets/images/user2.png';
   static const String banner1 = 'assets/images/banner1.png';
+
+  //massage_Images
+  static const String man = 'assets/images/man.png';
+  static const String delete = 'assets/images/delete.png';
+  static const String block = 'assets/images/block.png';
+  static const String group = 'assets/images/group.png';
+
 }

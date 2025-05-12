@@ -6,7 +6,6 @@ changeDateFormat(String strDate) {
   String formattedDate = DateFormat("HH:mm dd/MM/yyyy").format(dateValue);
   return formattedDate;
 }
-
 changeDateYMD(String strDate) {
   var dateValue = DateFormat("yyyy-MM-dd").parse(strDate);
   String formattedDate = DateFormat("dd/MM/yyyy").format(dateValue);
@@ -35,7 +34,6 @@ changeDateFormatRs(String strDate) {
   String formattedDate = DateFormat("MMM dd, yyyy HH:mm").format(dateValue);
   return formattedDate;
 }
-
 extension NullableString on String? {
   String? nullableString() {
     String? trimmedInput = this?.trim();

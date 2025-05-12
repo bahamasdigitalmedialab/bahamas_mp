@@ -8,9 +8,12 @@ import 'package:bahamas_connect/modules/onBoarding/provider/on_boarding_provider
 import 'package:bahamas_connect/modules/splash/provider/splash_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:provider/provider.dart';
 import 'core/routes/routes.dart';
 import 'core/services/navigator_service.dart';
+import 'modules/massage/provider/massage_provider.dart';
+import 'modules/review/provider/review_controller.dart';
 
 void lockOrientation() {
   SystemChrome.setPreferredOrientations([
@@ -78,16 +81,24 @@ class _BahamasConnectState extends State<BahamasConnect> {
         ChangeNotifierProvider(create: (context) => AuthenticationProvider()),
         ChangeNotifierProvider(create: (context) => DashboardProvider()),
         ChangeNotifierProvider(create: (context) => MpTeamProvider()),
+        ChangeNotifierProvider(create: (context) => GroupListProvider()),
+     //   ChangeNotifierProvider(create: (context) => FeedbackState()),
       ],
-      child: MaterialApp(
-        title: 'Bahamas Connect',
-        debugShowCheckedModeBanner: false,
-        navigatorKey: NavigatorService.navigatorKey,
-        initialRoute: AppRoutes.onBoarding,
-        routes: RouteManager.routes,
-        theme: ThemeData(
-          scaffoldBackgroundColor: AppColors.white,
-          useMaterial3: true,
+      child: ScreenUtilInit(
+        designSize: const Size(390, 846),
+        minTextAdapt: true,
+        splitScreenMode: true,
+        useInheritedMediaQuery: true,
+        child: MaterialApp(
+          title: 'Bahamas Connect',
+          debugShowCheckedModeBanner: false,
+          navigatorKey: NavigatorService.navigatorKey,
+          initialRoute: AppRoutes.splash,
+          routes: RouteManager.routes,
+          theme: ThemeData(
+            scaffoldBackgroundColor: AppColors.white,
+            useMaterial3: true,
+          ),
         ),
       ),
     );
