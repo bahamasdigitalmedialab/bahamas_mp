@@ -14,10 +14,20 @@ import 'package:bahamas_connect/modules/event_calender/pages/review_screen.dart'
 import 'package:bahamas_connect/modules/home/pages/dashboard_tab_screen.dart';
 import 'package:bahamas_connect/modules/issues/pages/issue_detailed_screen.dart';
 import 'package:bahamas_connect/modules/issues/pages/issues_reported_screen.dart';
+import 'package:bahamas_connect/modules/manage_policy/manage_policy_screen.dart';
+import 'package:bahamas_connect/modules/manage_policy/widgets/add_new_policy_screen.dart';
+import 'package:bahamas_connect/modules/manage_policy/widgets/policy_details_screen.dart';
 import 'package:bahamas_connect/modules/mp_team/pages/add_member_screen.dart';
 import 'package:bahamas_connect/modules/my_profile/my_profile_screen.dart';
 import 'package:bahamas_connect/modules/notification/notification_screen.dart';
 import 'package:bahamas_connect/modules/onBoarding/onBoarding.dart';
+import 'package:bahamas_connect/modules/polls_and_surveys/polls_and_surveys_screen.dart';
+import 'package:bahamas_connect/modules/polls_and_surveys/widgets/add_new_poll_screen.dart';
+import 'package:bahamas_connect/modules/polls_and_surveys/widgets/create_polls_screen.dart';
+import 'package:bahamas_connect/modules/polls_and_surveys/widgets/create_survey_screen.dart';
+import 'package:bahamas_connect/modules/polls_and_surveys/widgets/edit_surveys_screen.dart';
+import 'package:bahamas_connect/modules/polls_and_surveys/widgets/polls_download_screen.dart';
+import 'package:bahamas_connect/modules/polls_and_surveys/widgets/survey_download_screen.dart';
 import 'package:bahamas_connect/modules/splash/splash.dart';
 import 'package:bahamas_connect/modules/terms_and_policies/terms_and_policies_screen.dart';
 import 'package:bahamas_connect/modules/terms_and_policies/widgets/about_us_screen.dart';
@@ -54,5 +64,15 @@ class RouteManager {
     AppRoutes.changePasswordScreen: (context) => const ChangePasswordScreen(),
     AppRoutes.myProfileScreen: (context) => const MyProfileScreen(),
     AppRoutes.notificationScreen: (context) => const NotificationScreen(),
+    AppRoutes.managePolicyScreen: (context) => const ManagePolicyScreen(),
+    AppRoutes.policyDetailsScreen: (context) => const PolicyDetailsScreen(),
+    AppRoutes.addNewPolicyScreen: (context) => const AddNewPolicyScreen(),
+    AppRoutes.addNewPollScreen: (context) => const AddNewPollScreen(),
+    AppRoutes.editSurveysScreen: (context) => const EditSurveysScreen(),
+    AppRoutes.pollsAndSurveysScreen: (context) => const PollsAndSurveysScreen(),
+    AppRoutes.createSurveyScreen: (context) => const CreateSurveyScreen(),
+    AppRoutes.createPollsScreen: (context) => const CreatePollsScreen(),
+    AppRoutes.pollsDownloadScreen: (context) => const PollsDownloadScreen(),
+    AppRoutes.surveyDownloadScreen: (context) => const SurveyDownloadScreen(),
   };
 }

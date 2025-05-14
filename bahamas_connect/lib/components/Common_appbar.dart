@@ -1,6 +1,7 @@
 import 'package:bahamas_connect/components/bahamas_text_widget.dart';
 import 'package:bahamas_connect/generated/app_colors.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class CommonAppbar extends StatelessWidget implements PreferredSizeWidget {
   final Widget? actions;
@@ -22,7 +23,7 @@ class CommonAppbar extends StatelessWidget implements PreferredSizeWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      height: 90,
+      height: 110.h,
       // padding: const EdgeInsets.only(top: 0, left: 15, right: 15),
       decoration: BoxDecoration(
         color: AppColors.white,
@@ -43,7 +44,7 @@ class CommonAppbar extends StatelessWidget implements PreferredSizeWidget {
           onPressed: onTap ?? () => Navigator.of(context).pop(),
           icon: const Icon(
             Icons.arrow_back_ios_rounded,
-            color: AppColors.black,
+            color: AppColors.blackBlue,size: 21,
           ),
         ),
         title: BahamasTextWidget(

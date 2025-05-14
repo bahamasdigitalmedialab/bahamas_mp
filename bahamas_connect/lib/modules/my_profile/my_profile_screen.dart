@@ -166,7 +166,7 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
               Row(
                 children: [
                   BahamasTextWidget(text: "Break Time :  ", color: AppColors.blackBlue, fontSize: 14.sp, fontWeight: FontWeight.w600),
-                  BahamasTextWidget(text: "1 Hour"),
+                  BahamasTextWidget(text: "1 Hour", color: AppColors.grey, fontSize: 14.sp, fontWeight: FontWeight.w500),
                 ],
               ),
               SizedBox(height: 10.h),

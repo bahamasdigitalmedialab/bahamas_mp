@@ -3,7 +3,10 @@ import 'package:bahamas_connect/components/sizes_box.dart';
 import 'package:bahamas_connect/core/routes/routes.dart';
 import 'package:bahamas_connect/generated/app_assets.dart';
 import 'package:bahamas_connect/generated/app_colors.dart';
+import 'package:bahamas_connect/modules/my_profile/provider/my_profile_provider.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:provider/provider.dart';
 
 class ProfileDrawer extends StatefulWidget {
   const ProfileDrawer({super.key});
@@ -96,7 +99,7 @@ class _ProfileDrawerState extends State<ProfileDrawer> {
                     title: "My Profile",
                     image: AppAssets.userProfileIcon,
                     onTap: () {
-                      Navigator.pushNamed(context,AppRoutes.myProfileScreen);
+                      Navigator.pushNamed(context, AppRoutes.myProfileScreen);
                     },
                   ),
                   profileTile(
@@ -132,7 +135,9 @@ class _ProfileDrawerState extends State<ProfileDrawer> {
                   profileTile(
                     title: "Polls & Surveys",
                     image: AppAssets.pollProfileIcon,
-                    onTap: () {},
+                    onTap: () {
+                      Navigator.pushNamed(context, AppRoutes.pollsAndSurveysScreen);
+                    },
                   ),
                   profileTile(
                     title: "Access Analytics",
@@ -142,13 +147,14 @@ class _ProfileDrawerState extends State<ProfileDrawer> {
                   profileTile(
                     title: "Manage Policy Changes",
                     image: AppAssets.policyProfileIcon,
-                    onTap: () {},
+                    onTap: () {
+                      Navigator.pushNamed(
+                        context,
+                        AppRoutes.managePolicyScreen,
+                      );
+                    },
                   ),
-                  profileTile(
-                    title: "Notifications",
-                    image: AppAssets.notificationIcon,
-                    onTap: () {},
-                  ),
+                  profileTile(title: "Notifications", image: AppAssets.notificationIcon, onTap: () {}, isNotification: true),
                   profileTile(
                     title: "About us",
                     image: AppAssets.policyProfileIcon,
@@ -183,12 +189,12 @@ class _ProfileDrawerState extends State<ProfileDrawer> {
     );
   }
 
-    Widget profileTile({required String title, required String image, required VoidCallback onTap}) {
+  Widget profileTile({required String title, required String image, required VoidCallback onTap, bool? isNotification}) {
     return InkWell(
       onTap: onTap,
       child: Container(
         margin: EdgeInsets.symmetric(horizontal: 2, vertical: 6),
-        padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 10),
+        padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 10),
         decoration: BoxDecoration(
           color: Colors.white,
           borderRadius: BorderRadius.circular(10),
@@ -213,11 +219,33 @@ class _ProfileDrawerState extends State<ProfileDrawer> {
                 ],
               ),
             ),
-            Icon(
-              Icons.arrow_forward_ios_rounded,
-              size: 20,
-              color: AppColors.black,
-            )
+            isNotification == true
+                ? SizedBox(
+                    height: 30.h,
+                    width: 40.w,
+                    child: FittedBox(
+                        fit: BoxFit.fill,
+                        child: Consumer<MyProfileProvider>(
+                          builder: (BuildContext context, controller, Widget? child) {
+                            return Switch(
+                                activeTrackColor: AppColors.primary,
+                                overlayColor: WidgetStateProperty.all(AppColors.primary),
+                                inactiveTrackColor: AppColors.primary.withOpacity(.2),
+                                trackOutlineColor: WidgetStateProperty.all(AppColors.primary),
+                                inactiveThumbColor: AppColors.primary,
+                                value: controller.isNotification,
+                                onChanged: (value) => controller.updateNotification(value));
+                          },
+                        )),
+                  )
+                : SizedBox(
+                    height: 30.h,
+                    child: Icon(
+                      Icons.arrow_forward_ios_rounded,
+                      size: 20,
+                      color: AppColors.black,
+                    ),
+                  )
           ],
         ),
       ),

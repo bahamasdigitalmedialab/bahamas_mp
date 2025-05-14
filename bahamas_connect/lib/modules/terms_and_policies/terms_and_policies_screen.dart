@@ -21,15 +21,21 @@ class _TermsAndPoliciesScreenState extends State<TermsAndPoliciesScreen> {
         padding: EdgeInsets.symmetric(horizontal: 15.w, vertical: 20.h),
         child: Column(
           children: [
-            CommonTitleAndIcon(text: "About Us", onTap: () {
-              Navigator.pushNamed(context,AppRoutes.aboutUsScreen);
-            }),
-            CommonTitleAndIcon(text: "Terms & Condition", onTap: () {
-              Navigator.pushNamed(context,AppRoutes.termsAndConditionScreen);
-            }),
-            CommonTitleAndIcon(text: "Privacy Policy", onTap: () {
-              Navigator.pushNamed(context,AppRoutes.privacyPolicyScreen);
-            }),
+            CommonTitleAndIcon(
+                text: "About Us",
+                onTap: () {
+                  Navigator.pushNamed(context, AppRoutes.aboutUsScreen);
+                }),
+            CommonTitleAndIcon(
+                text: "Terms & Condition",
+                onTap: () {
+                  Navigator.pushNamed(context, AppRoutes.termsAndConditionScreen);
+                }),
+            CommonTitleAndIcon(
+                text: "Privacy Policy",
+                onTap: () {
+                  Navigator.pushNamed(context, AppRoutes.privacyPolicyScreen);
+                }),
           ],
         ),
       ),
@@ -50,33 +56,37 @@ class CommonTitleAndIcon extends StatelessWidget {
   Widget build(BuildContext context) {
     return InkWell(
       onTap: onTap,
-      child: Card(
-        elevation: 1,
+      child: Container(
+        height: 50.h,
+        width: double.infinity,
+        padding: EdgeInsets.all(16.r),
+        decoration: BoxDecoration(
+          color: AppColors.white,
+          borderRadius: BorderRadius.circular(10.r),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withOpacity(0.2),
+              blurRadius: 4,
+              offset: Offset(0, 0),
+            ),
+          ],
+        ),
         margin: EdgeInsets.only(bottom: 20.h),
-        color: AppColors.black.withOpacity(.2),
-        child: Container(
-          height: 50.h,
-          width: double.infinity,
-          padding: EdgeInsets.all(16.r),
-          decoration: BoxDecoration(
-            color: AppColors.white,
-          ),
-          child: Row(
-            children: [
-              BahamasTextWidget(
-                text: text,
-                fontSize: 15.sp,
-                fontWeight: FontWeight.w600,
-                color: AppColors.blackBlue,
-              ),
-              Spacer(),
-              Icon(
-                Icons.arrow_forward_ios_rounded,
-                size: 20.r,
-                color: AppColors.black,
-              )
-            ],
-          ),
+        child: Row(
+          children: [
+            BahamasTextWidget(
+              text: text,
+              fontSize: 15.sp,
+              fontWeight: FontWeight.w600,
+              color: AppColors.blackBlue,
+            ),
+            Spacer(),
+            Icon(
+              Icons.arrow_forward_ios_rounded,
+              size: 20.r,
+              color: AppColors.black,
+            )
+          ],
         ),
       ),
     );

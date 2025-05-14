@@ -25,4 +25,14 @@ class AppRoutes {
   static const changePasswordScreen = "/changePasswordScreen";
   static const myProfileScreen = "/myProfileScreen";
   static const notificationScreen = "/notificationScreen";
+  static const managePolicyScreen = "/managePolicyScreen";
+  static const policyDetailsScreen = "/policyDetailsScreen";
+  static const addNewPolicyScreen = "/addNewPolicyScreen";
+  static const addNewPollScreen = "/addNewPollScreen";
+  static const editSurveysScreen = "/editSurveysScreen";
+  static const pollsAndSurveysScreen = "/pollsAndSurveysScreen";
+  static const createSurveyScreen = "/createSurveyScreen";
+  static const createPollsScreen = "/createPollsScreen";
+  static const pollsDownloadScreen = "/pollsDownloadScreen";
+  static const surveyDownloadScreen = "/surveyDownloadScreen";
 }

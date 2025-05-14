@@ -9,4 +9,10 @@ class MyProfileProvider with ChangeNotifier{
     areaName = area;
     notifyListeners();
   }
+
+  bool isNotification = true;
+  void updateNotification(bool notificationStatus){
+    isNotification = notificationStatus;
+    notifyListeners();
+  }
 }

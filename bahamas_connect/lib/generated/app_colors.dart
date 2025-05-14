@@ -24,4 +24,10 @@ class AppColors {
   static const greyLight = Color(0xFFEBEBEB);
   static const greyEC = Color(0xFFECECEC);
   static const divider = Color(0xFFCCCCCC);
+  static const black2424 = Color(0xFF242424);
+  static const black4848 = Color(0xFF484848);
+  static const black0303 = Color(0xFF030303);
+  static const lightDivider = Color(0xFFEBF1FF);
+  static const greyD0D0 = Color(0xFFD0D0D0);
+
 }

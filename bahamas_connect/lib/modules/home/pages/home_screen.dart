@@ -1,5 +1,6 @@
 import 'package:bahamas_connect/components/bahamas_text_widget.dart';
 import 'package:bahamas_connect/components/sizes_box.dart';
+import 'package:bahamas_connect/core/routes/routes.dart';
 import 'package:bahamas_connect/generated/app_assets.dart';
 import 'package:bahamas_connect/generated/app_colors.dart';
 import 'package:bahamas_connect/modules/home/pages/profile_drawer.dart';
@@ -87,7 +88,9 @@ class _HomeScreenState extends State<HomeScreen> {
                 children: [
                   IconButton(
                     padding: EdgeInsets.zero,
-                    onPressed: () {},
+                    onPressed: () {
+                      Navigator.pushNamed(context,AppRoutes.notificationScreen);
+                    },
                     icon: Image.asset(
                       AppAssets.bellIcon,
                     ),
