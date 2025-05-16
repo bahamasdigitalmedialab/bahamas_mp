@@ -1,5 +1,9 @@
 import 'package:bahamas_connect/core/routes/routes.dart';
+import 'package:bahamas_connect/modules/access_analytics/access_analytics_screen.dart';
 import 'package:bahamas_connect/modules/access_forums/pages/access_forums_screen.dart';
+import 'package:bahamas_connect/modules/access_forums/widgets/comment_list_screen.dart';
+import 'package:bahamas_connect/modules/access_forums/widgets/comment_reply_screen.dart';
+import 'package:bahamas_connect/modules/access_forums/widgets/edit_thread_screen.dart';
 import 'package:bahamas_connect/modules/authentication/pages/account_created_successfully_screen.dart';
 import 'package:bahamas_connect/modules/authentication/pages/forgot_password_screen.dart';
 import 'package:bahamas_connect/modules/authentication/pages/set_password_screen.dart';
@@ -7,6 +11,7 @@ import 'package:bahamas_connect/modules/authentication/pages/signin_screen.dart'
 import 'package:bahamas_connect/modules/authentication/pages/signup_screen.dart';
 import 'package:bahamas_connect/modules/authentication/pages/verify_otp_screen.dart';
 import 'package:bahamas_connect/modules/change_password/change_password_screen.dart';
+import 'package:bahamas_connect/modules/create_new_event_screen.dart';
 import 'package:bahamas_connect/modules/event_calender/pages/completed_event_details_screen.dart';
 import 'package:bahamas_connect/modules/event_calender/pages/event_calender_screen.dart';
 import 'package:bahamas_connect/modules/event_calender/pages/live_event_details_screen.dart';
@@ -74,5 +79,10 @@ class RouteManager {
     AppRoutes.createPollsScreen: (context) => const CreatePollsScreen(),
     AppRoutes.pollsDownloadScreen: (context) => const PollsDownloadScreen(),
     AppRoutes.surveyDownloadScreen: (context) => const SurveyDownloadScreen(),
+    AppRoutes.commentReplyScreen: (context) => const CommentReplyScreen(),
+    AppRoutes.commentListScreen: (context) => const CommentListScreen(),
+    AppRoutes.editThreadScreen: (context) => const EditThreadScreen(),
+    AppRoutes.accessAnalyticsScreen: (context) => const AccessAnalyticsScreen(),
+    AppRoutes.createNewEventScreen: (context) => const CreateNewEventScreen(),
   };
 }

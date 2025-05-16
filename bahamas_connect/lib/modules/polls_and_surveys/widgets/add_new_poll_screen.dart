@@ -214,7 +214,8 @@ class AddNewPollScreen extends StatelessWidget {
                   ),
                   radius: BorderRadius.circular(100.r),
                   onTap: () {},
-                  buttonText: 'Launch')
+                  buttonText: 'Launch'),
+              SizedBox(height: 40.h),
             ],
           ),
         ),

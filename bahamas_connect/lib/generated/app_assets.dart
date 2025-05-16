@@ -74,6 +74,19 @@ class AppAssets {
   static const String iconSurvey = 'assets/icons/icon_survey.png';
   static const String iconLocation = 'assets/icons/icon_location.png';
 
+  // Access Forums screen
+  static const String iconComment = 'assets/icons/icon_comment.png';
+  static const String iconReply = 'assets/icons/icon_reply.png';
+  static const String iconRightBg = 'assets/icons/icon_rignt_bg.png';
+
+  // Analytics Dashboard
+  static const String iconEducation = 'assets/icons/icon_education.png';
+  static const String iconHealthcare = 'assets/icons/icon_healthcare.png';
+  static const String iconIncrease = 'assets/icons/icon_increse.png';
+  static const String iconIncreaseBg = 'assets/icons/icon_increse_bg.png';
+  static const String iconUtilities = 'assets/icons/icon_utilities.png';
+  static const String iconAvg = 'assets/icons/icon_avg.png';
+  static const String iconClockAvg = 'assets/icons/icon_clock_avg.png';
 
 
 

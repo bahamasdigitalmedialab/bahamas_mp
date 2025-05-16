@@ -15,12 +15,12 @@ class _PollsScreenState extends State<PollsScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       body: Padding(
-        padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 20.h),
+        padding: EdgeInsets.only(left: 16.w, right: 16.w, top: 20.h, bottom: 80.h),
         child: ListView.builder(
           itemCount: status.length,
           itemBuilder: (context, index) {
             var data = status[index];
-            return PollsAndSurveyListDetails(data: data);
+            return PollsAndSurveyListDetails(data: data, isPoll: true, text: 'Poll');
           },
         ),
       ),

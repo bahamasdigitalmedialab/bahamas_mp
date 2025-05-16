@@ -1,3 +1,4 @@
+import 'package:bahamas_connect/components/Bahamas_modal.dart';
 import 'package:bahamas_connect/components/Common_appbar.dart';
 import 'package:bahamas_connect/components/bahamas_button.dart';
 import 'package:bahamas_connect/components/bahamas_text_widget.dart';
@@ -6,6 +7,8 @@ import 'package:bahamas_connect/core/routes/routes.dart';
 import 'package:bahamas_connect/generated/app_assets.dart';
 import 'package:bahamas_connect/generated/app_colors.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:table_calendar/table_calendar.dart';
 
 class EventCalenderScreen extends StatefulWidget {
@@ -15,8 +18,7 @@ class EventCalenderScreen extends StatefulWidget {
   State<EventCalenderScreen> createState() => _EventCalenderScreenState();
 }
 
-class _EventCalenderScreenState extends State<EventCalenderScreen>
-    with TickerProviderStateMixin {
+class _EventCalenderScreenState extends State<EventCalenderScreen> with TickerProviderStateMixin {
   late TabController _tabController;
 
   @override
@@ -44,16 +46,21 @@ class _EventCalenderScreenState extends State<EventCalenderScreen>
                   children: [
                     CommonAppbar(
                       title: "Calendar",
-                      actions: Container(
-                        margin: EdgeInsets.only(right: 15),
-                        padding: EdgeInsets.all(3),
-                        decoration: BoxDecoration(
-                          color: AppColors.primaryLight,
-                          shape: BoxShape.circle,
-                        ),
-                        child: Icon(
-                          Icons.add,
-                          color: AppColors.blackBlue,
+                      actions: InkWell(
+                        onTap: () {
+                          Navigator.pushNamed(context, AppRoutes.createNewEventScreen);
+                        },
+                        child: Container(
+                          margin: EdgeInsets.only(right: 15),
+                          padding: EdgeInsets.all(3),
+                          decoration: BoxDecoration(
+                            color: AppColors.primaryLight,
+                            shape: BoxShape.circle,
+                          ),
+                          child: Icon(
+                            Icons.add,
+                            color: AppColors.blackBlue,
+                          ),
                         ),
                       ),
                     ),
@@ -64,9 +71,7 @@ class _EventCalenderScreenState extends State<EventCalenderScreen>
                       decoration: BoxDecoration(
                         color: AppColors.white,
                         borderRadius: BorderRadius.circular(10),
-                        boxShadow: [
-                          BoxShadow(color: AppColors.shadow, blurRadius: 4)
-                        ],
+                        boxShadow: [BoxShadow(color: AppColors.shadow, blurRadius: 4)],
                       ),
                       child: TableCalendar(
                         focusedDay: DateTime.now(),
@@ -76,19 +81,13 @@ class _EventCalenderScreenState extends State<EventCalenderScreen>
                           formatButtonVisible: false,
                           titleCentered: true,
                           leftChevronIcon: Icon(Icons.arrow_back_ios, size: 14),
-                          rightChevronIcon:
-                              Icon(Icons.arrow_forward_ios, size: 14),
+                          rightChevronIcon: Icon(Icons.arrow_forward_ios, size: 14),
                         ),
                         calendarStyle: CalendarStyle(
-                          todayDecoration: BoxDecoration(
-                              color: AppColors.secondary,
-                              shape: BoxShape.circle),
-                          selectedDecoration: BoxDecoration(
-                              color: AppColors.secondary,
-                              shape: BoxShape.circle),
+                          todayDecoration: BoxDecoration(color: AppColors.secondary, shape: BoxShape.circle),
+                          selectedDecoration: BoxDecoration(color: AppColors.secondary, shape: BoxShape.circle),
                         ),
-                        selectedDayPredicate: (day) =>
-                            isSameDay(day, DateTime.now()),
+                        selectedDayPredicate: (day) => isSameDay(day, DateTime.now()),
                         onDaySelected: (selectedDay, focusedDay) {},
                       ),
                     ),
@@ -122,16 +121,14 @@ class _EventCalenderScreenState extends State<EventCalenderScreen>
               eventCard(
                 title: "Event Name",
                 address: "6391 Elgin St. Celina, Delaware 10299",
-                description:
-                    "Lorem ipsum dolor sit amet consectetur. Nec pharetra sit vitae eros posuere.",
+                description: "Lorem ipsum dolor sit amet consectetur. Nec pharetra sit vitae eros posuere.",
                 imageUrl: AppAssets.banner1,
                 isLive: true,
               ),
               eventCard(
                 title: "Event Name",
                 address: "1901 Thornridge Cir. Shiloh, Hawaii 81063",
-                description:
-                    "Lorem ipsum dolor sit amet consectetur. Nec pharetra sit vitae eros posuere.",
+                description: "Lorem ipsum dolor sit amet consectetur. Nec pharetra sit vitae eros posuere.",
                 imageUrl: AppAssets.banner1,
                 isLive: false,
               ),
@@ -143,16 +140,14 @@ class _EventCalenderScreenState extends State<EventCalenderScreen>
               eventCard(
                 title: "Event Name",
                 address: "6391 Elgin St. Celina, Delaware 10299",
-                description:
-                    "Lorem ipsum dolor sit amet consectetur. Nec pharetra sit vitae eros posuere.",
+                description: "Lorem ipsum dolor sit amet consectetur. Nec pharetra sit vitae eros posuere.",
                 imageUrl: AppAssets.banner1,
                 isLive: true,
               ),
               eventCard(
                 title: "Event Name",
                 address: "1901 Thornridge Cir. Shiloh, Hawaii 81063",
-                description:
-                    "Lorem ipsum dolor sit amet consectetur. Nec pharetra sit vitae eros posuere.",
+                description: "Lorem ipsum dolor sit amet consectetur. Nec pharetra sit vitae eros posuere.",
                 imageUrl: AppAssets.banner1,
                 isLive: false,
               ),
@@ -164,16 +159,14 @@ class _EventCalenderScreenState extends State<EventCalenderScreen>
               eventCard(
                 title: "Event Name",
                 address: "6391 Elgin St. Celina, Delaware 10299",
-                description:
-                    "Lorem ipsum dolor sit amet consectetur. Nec pharetra sit vitae eros posuere.",
+                description: "Lorem ipsum dolor sit amet consectetur. Nec pharetra sit vitae eros posuere.",
                 imageUrl: AppAssets.banner1,
                 isCompleted: true,
               ),
               eventCard(
                 title: "Event Name",
                 address: "1901 Thornridge Cir. Shiloh, Hawaii 81063",
-                description:
-                    "Lorem ipsum dolor sit amet consectetur. Nec pharetra sit vitae eros posuere.",
+                description: "Lorem ipsum dolor sit amet consectetur. Nec pharetra sit vitae eros posuere.",
                 imageUrl: AppAssets.banner1,
                 isCompleted: true,
               ),
@@ -240,8 +233,7 @@ class _EventCalenderScreenState extends State<EventCalenderScreen>
               Positioned(
                 bottom: 5,
                 child: Padding(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                   child: Row(
                     children: List.generate(
                       6,
@@ -289,8 +281,7 @@ class _EventCalenderScreenState extends State<EventCalenderScreen>
                       SizedBox(height: 2),
                       Row(
                         children: [
-                          Icon(Icons.location_on_outlined,
-                              size: 19, color: AppColors.grey),
+                          Icon(Icons.location_on_outlined, size: 19, color: AppColors.grey),
                           SizedBox(width: 4),
                           Expanded(
                             child: BahamasTextWidget(
@@ -365,15 +356,71 @@ class _EventCalenderScreenState extends State<EventCalenderScreen>
                   Expanded(
                     child: BahamasButton(
                       height: 35,
-                      buttonColor:
-                          !isLive! ? AppColors.primary : AppColors.white,
+                      buttonColor: !isLive! ? AppColors.primary : AppColors.white,
                       radius: BorderRadius.circular(10),
                       fontWeight: FontWeight.w700,
                       textSize: 16,
-                      textColor:
-                          !isLive ? AppColors.white : AppColors.blackBlue,
+                      textColor: !isLive ? AppColors.white : AppColors.blackBlue,
                       width: MediaQuery.of(context).size.width,
-                      onTap: () {},
+                      onTap: () {
+                        showDialog(
+                          context: context,
+                          builder: (BuildContext context) {
+                            return AlertDialog(
+                              contentPadding: EdgeInsets.only(top: 10.h, left: 20.w, right: 20.w),
+                              backgroundColor: AppColors.white,
+                              content: SizedBox(
+                                  height: 200.h,
+                                  width: 300.w,
+                                  child: Column(
+                                    children: [
+                                      Row(
+                                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                        children: [
+                                          SizedBox(
+                                            width: 20,
+                                          ),
+                                          BahamasTextWidget(
+                                            text: 'RSVP Requirement?',
+                                            fontSize: 18.sp,
+                                            fontWeight: FontWeight.w600,
+                                          ),
+                                          InkWell(
+                                              onTap: () {
+                                                Navigator.of(context).pop();
+                                              },
+                                              child: Image.asset(AppAssets.iconClear, height: 35.w, width: 35.w, fit: BoxFit.fill)),
+                                        ],
+                                      ),
+                                      SizedBox(height: 10.h),
+                                      BahamasTextWidget(
+                                        text: 'Do you required a RSVP',
+                                        fontSize: 16.sp,
+                                        fontWeight: FontWeight.w400,
+                                      ),
+                                      SizedBox(height: 10.h),
+                                      BahamasTextWidget(
+                                        text: '(Yes / No)',
+                                        fontSize: 18.sp,
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                      SizedBox(height: 30.h),
+                                      Padding(
+                                        padding: EdgeInsets.symmetric(horizontal: 45.w),
+                                        child: BahamasButton(
+                                          height: 40.h,
+                                          textStyle: GoogleFonts.montserrat(fontSize: 14.sp, fontWeight: FontWeight.w700, color: AppColors.white),
+                                          radius: BorderRadius.circular(50.r),
+                                          onTap: () {},
+                                          buttonText: 'Yes',
+                                        ),
+                                      ),
+                                    ],
+                                  )),
+                            );
+                          },
+                        );
+                      },
                       buttonText: "RSVP",
                     ),
                   ),
@@ -394,7 +441,7 @@ class _EventCalenderScreenState extends State<EventCalenderScreen>
                 onTap: () {
                   Navigator.pushNamed(
                     context,
-                    AppRoutes.eventReview,
+                    AppRoutes.completedEventDetails,
                   );
                 },
                 buttonText: "Review",

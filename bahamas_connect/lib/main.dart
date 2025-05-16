@@ -12,6 +12,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:provider/provider.dart';
 import 'core/routes/routes.dart';
 import 'core/services/navigator_service.dart';
+import 'modules/access_forums/provider/access_forums_provider.dart';
 import 'modules/change_password/provider/change_password_provider.dart';
 import 'modules/manage_policy/provider/policy_provider.dart';
 import 'modules/massage/provider/massage_provider.dart';
@@ -89,6 +90,7 @@ class _BahamasConnectState extends State<BahamasConnect> {
         ChangeNotifierProvider(create: (context) => MyProfileProvider()),
         ChangeNotifierProvider(create: (context) => PolicyProvider()),
         ChangeNotifierProvider(create: (context) => PollsProvider()),
+        ChangeNotifierProvider(create: (context) => AccessForumsProvider()),
       ],
       child: ScreenUtilInit(
         designSize: const Size(390, 846),

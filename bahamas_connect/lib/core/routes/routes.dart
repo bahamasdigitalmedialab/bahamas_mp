@@ -35,4 +35,9 @@ class AppRoutes {
   static const createPollsScreen = "/createPollsScreen";
   static const pollsDownloadScreen = "/pollsDownloadScreen";
   static const surveyDownloadScreen = "/surveyDownloadScreen";
+  static const commentReplyScreen = "/commentReplyScreen";
+  static const commentListScreen = "/commentListScreen";
+  static const editThreadScreen = "/editThreadScreen";
+  static const accessAnalyticsScreen = "/accessAnalyticsScreen";
+  static const createNewEventScreen = "/createNewEventScreen";
 }

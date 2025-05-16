@@ -146,7 +146,8 @@ class AddNewPolicyScreen extends StatelessWidget {
                   ),
                   radius: BorderRadius.circular(100.r),
                   onTap: () {},
-                  buttonText: 'Publish')
+                  buttonText: 'Publish'),
+              SizedBox(height: 40.h),
             ],
           ),
         ),

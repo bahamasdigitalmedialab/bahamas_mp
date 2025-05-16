@@ -33,7 +33,7 @@ class _CreateSurveyScreenState extends State<CreateSurveyScreen> {
       ),
       floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
       floatingActionButton: Padding(
-        padding: EdgeInsets.symmetric(horizontal: 16.w),
+        padding: EdgeInsets.only(left: 16.w,right: 16.w,bottom: 50.h),
         child: BahamasButton(
             radius: BorderRadius.circular(100.r),
             onTap: () {
@@ -69,6 +69,7 @@ class _CreateSurveyScreenState extends State<CreateSurveyScreen> {
             SizedBox(height: 20.h),
             ListView.separated(
               itemCount: 1,
+             // physics: NeverScrollableScrollPhysics(),
               shrinkWrap: true,
               itemBuilder: (context, index) {
                 return Column(
@@ -92,6 +93,7 @@ class _CreateSurveyScreenState extends State<CreateSurveyScreen> {
                                 padding: EdgeInsets.zero,
                                 itemCount: 4,
                                 shrinkWrap: true,
+                                physics: NeverScrollableScrollPhysics(),
                                 itemBuilder: (context, index) {
                                   return InkWell(
                                     onTap: () {

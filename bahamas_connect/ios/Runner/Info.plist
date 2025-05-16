@@ -43,6 +43,18 @@
 	</array>
 	<key>CADisableMinimumFrameDurationOnPhone</key>
 	<true/>
+	<!-- Camera Usage Permission -->
+    <key>NSCameraUsageDescription</key>
+    <string>We need to access your camera to scan QR codes</string>
+    <key>UIFileSharingEnabled</key>
+    <true/>
+    <key>LSSupportsOpeningDocumentsInPlace</key>
+    <true/>
+    <key>SignInWithApple</key>
+    <true/>
+    <!-- Photo Library Usage Permission -->
+    <key>NSPhotoLibraryUsageDescription</key>
+    <string>We need access to your photo library for reading and writing media files</string>
 	<key>UIApplicationSupportsIndirectInputEvents</key>
 	<true/>
 </dict>

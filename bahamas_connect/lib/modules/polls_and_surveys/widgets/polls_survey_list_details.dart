@@ -1,5 +1,6 @@
 import 'package:bahamas_connect/components/bahamas_button.dart';
 import 'package:bahamas_connect/components/bahamas_text_widget.dart';
+import 'package:bahamas_connect/core/routes/routes.dart';
 import 'package:bahamas_connect/generated/app_assets.dart';
 import 'package:bahamas_connect/generated/app_colors.dart';
 import 'package:flutter/material.dart';
@@ -7,9 +8,13 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 class PollsAndSurveyListDetails extends StatelessWidget {
+  final bool isPoll;
+  final String text;
   const PollsAndSurveyListDetails({
     super.key,
     required this.data,
+    required this.isPoll,
+    required this.text,
   });
 
   final dynamic data;
@@ -21,7 +26,7 @@ class PollsAndSurveyListDetails extends StatelessWidget {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text("Poll ${(1).toString().padLeft(2, '0')}", style: GoogleFonts.poppins(color: AppColors.blackBlue, fontSize: 14.sp, fontWeight: FontWeight.w700)),
+            Text("$text ${(1).toString().padLeft(2, '0')}", style: GoogleFonts.poppins(color: AppColors.blackBlue, fontSize: 14.sp, fontWeight: FontWeight.w700)),
             Container(
               padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 5.h),
               decoration: BoxDecoration(borderRadius: BorderRadius.circular(5.r), color: AppColors.green),
@@ -70,7 +75,7 @@ class PollsAndSurveyListDetails extends StatelessWidget {
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
                       onSelected: (value) {
                         if (value == 0) {
-                          // Handle Read All
+                          Navigator.pushNamed(context, isPoll ? AppRoutes.addNewPollScreen : AppRoutes.editSurveysScreen);
                         } else if (value == 1) {
                           showDialog(
                             context: context,
@@ -184,85 +189,81 @@ class PollsAndSurveyListDetails extends StatelessWidget {
                         }
                       },
                       itemBuilder: (context) => [
-                        PopupMenuItem(
-                          height: 44.h,
-                          value: 0,
-                          child: Column(
-                            children: [
-                              Row(
+                            PopupMenuItem(
+                              height: 44.h,
+                              value: 0,
+                              child: Column(
                                 children: [
-                                  Image.asset(AppAssets.iconEditBg, height: 30.w, width: 30.w),
+                                  Row(
+                                    children: [
+                                      Image.asset(AppAssets.iconEditBg, height: 30.w, width: 30.w),
+                                      SizedBox(width: 8.w),
+                                      BahamasTextWidget(
+                                        text: "Edit   ",
+                                        fontSize: 14.sp,
+                                        fontWeight: FontWeight.w600,
+                                        color: AppColors.black0303,
+                                      )
+                                    ],
+                                  ),
+                                  SizedBox(height: 10.h),
+                                  Container(
+                                    height: 1.h,
+                                    width: double.infinity,
+                                    color: AppColors.lightDivider,
+                                  )
+                                ],
+                              ),
+                            ),
+                            PopupMenuItem(
+                              height: 44.h,
+                              value: 1,
+                              child: Column(
+                                children: [
+                                  Row(
+                                    children: [
+                                      Image.asset(AppAssets.iconUnreadAll, height: 30.w, width: 30.w),
+                                      SizedBox(width: 8.w),
+                                      BahamasTextWidget(
+                                        text: "Activate",
+                                        fontSize: 14.sp,
+                                        fontWeight: FontWeight.w600,
+                                        color: AppColors.black0303,
+                                      )
+                                    ],
+                                  ),
+                                  SizedBox(height: 10.h),
+                                  Container(
+                                    height: 1.h,
+                                    width: double.infinity,
+                                    color: AppColors.lightDivider,
+                                  )
+                                ],
+                              ),
+                            ),
+                            PopupMenuItem(
+                              height: 36.h,
+                              value: 2,
+                              child: Row(
+                                children: [
+                                  Image.asset(AppAssets.iconDelectRed, height: 30.w, width: 30.w),
                                   SizedBox(width: 8.w),
                                   BahamasTextWidget(
-                                    text: "Edit   ",
+                                    text: "Delete",
                                     fontSize: 14.sp,
                                     fontWeight: FontWeight.w600,
                                     color: AppColors.black0303,
                                   )
                                 ],
                               ),
-                              SizedBox(height: 10.h),
-                              Container(
-                                height: 1.h,
-                                width: double.infinity,
-                                color: AppColors.lightDivider,
-                              )
-                            ],
-                          ),
-                        ),
-                        PopupMenuItem(
-                          height: 44.h,
-                          value: 1,
-                          child: Column(
-                            children: [
-                              Row(
-                                children: [
-                                  Image.asset(AppAssets.iconUnreadAll, height: 30.w, width: 30.w),
-                                  SizedBox(width: 8.w),
-                                  BahamasTextWidget(
-                                    text: "Active",
-                                    fontSize: 14.sp,
-                                    fontWeight: FontWeight.w600,
-                                    color: AppColors.black0303,
-                                  )
-                                ],
-                              ),
-                              SizedBox(height: 10.h),
-                              Container(
-                                height: 1.h,
-                                width: double.infinity,
-                                color: AppColors.lightDivider,
-                              )
-                            ],
-                          ),
-                        ),
-                        PopupMenuItem(
-                          height: 36.h,
-                          value: 2,
-                          child: Row(
-                            children: [
-                              Image.asset(AppAssets.iconDelectRed, height: 30.w, width: 30.w),
-                              SizedBox(width: 8.w),
-                              BahamasTextWidget(
-                                text: "Delete",
-                                fontSize: 14.sp,
-                                fontWeight: FontWeight.w600,
-                                color: AppColors.black0303,
-                              )
-                            ],
-                          ),
-                        ),
-                      ],
+                            ),
+                          ],
                       child: Image.asset(AppAssets.iconPopUpMenu, width: 20.w, height: 20.h))
                 ],
               ),
               SizedBox(height: 8.h),
               BahamasTextWidget(
-                  text: "How satisfied are you with the current public transportation system ?",
-                  textAlign: TextAlign.start,
-                  color: AppColors.blackBlue,
-                  fontSize: 14.sp,
-                  fontWeight: FontWeight.w500),
+                  text: "How satisfied are you with the current public transportation system ?", textAlign: TextAlign.start, color: AppColors.blackBlue, fontSize: 14.sp, fontWeight: FontWeight.w500),
               SizedBox(height: 8.h),
               Stack(
                 children: [

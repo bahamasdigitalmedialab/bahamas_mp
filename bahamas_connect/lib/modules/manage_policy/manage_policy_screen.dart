@@ -1,12 +1,10 @@
 import 'package:bahamas_connect/components/Common_appbar.dart';
-import 'package:bahamas_connect/components/bahamas_button.dart';
 import 'package:bahamas_connect/components/bahamas_text_widget.dart';
 import 'package:bahamas_connect/core/routes/routes.dart';
 import 'package:bahamas_connect/generated/app_assets.dart';
 import 'package:bahamas_connect/generated/app_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 class ManagePolicyScreen extends StatelessWidget {
   const ManagePolicyScreen({super.key});
@@ -26,17 +24,31 @@ class ManagePolicyScreen extends StatelessWidget {
           )),
       floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
       floatingActionButton: Padding(
-        padding: EdgeInsets.symmetric(horizontal: 60.w),
-        child: BahamasButton(
+          padding: EdgeInsets.only(left: 60.w, right: 60.w, bottom: 40.h),
+          child: InkWell(
             onTap: () {
               Navigator.pushNamed(context, AppRoutes.addNewPolicyScreen);
             },
-            height: 40.h,
-            buttonColor: AppColors.secondary,
-            radius: BorderRadius.circular(100.r),
-            buttonText: '+ ADD NEW POLICY',
-            textStyle: GoogleFonts.montserrat(fontWeight: FontWeight.w600, fontSize: 15.sp, color: AppColors.white)),
-      ),
+            child: Container(
+              height: 40.h,
+              decoration: BoxDecoration(borderRadius: BorderRadius.circular(50.r), color: AppColors.secondary),
+              child: Center(
+                  child: Row(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(Icons.add, size: 28, color: AppColors.white),
+                  SizedBox(width: 7.w),
+                  BahamasTextWidget(
+                    text: "ADD NEW POLICY",
+                    fontSize: 15.sp,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.white,
+                  )
+                ],
+              )),
+            ),
+          )),
       body: Padding(
         padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 20.h),
         child: ListView.builder(

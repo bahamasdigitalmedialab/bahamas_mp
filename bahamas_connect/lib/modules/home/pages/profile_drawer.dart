@@ -8,6 +8,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:provider/provider.dart';
 
+import '../../../components/bahamas_bottomsheet.dart';
+
 class ProfileDrawer extends StatefulWidget {
   const ProfileDrawer({super.key});
 
@@ -66,20 +68,20 @@ class _ProfileDrawerState extends State<ProfileDrawer> {
                             ),
                           ),
                         ),
-                        Positioned(
-                          right: 0,
-                          bottom: 4,
-                          child: Container(
-                            height: 30,
-                            width: 30,
-                            decoration: BoxDecoration(color: AppColors.primary, shape: BoxShape.circle),
-                            child: Icon(
-                              Icons.camera_alt_outlined,
-                              color: AppColors.white,
-                              size: 20,
-                            ),
-                          ),
-                        ),
+                        // Positioned(
+                        //   right: 0,
+                        //   bottom: 4,
+                        //   child: Container(
+                        //     height: 30,
+                        //     width: 30,
+                        //     decoration: BoxDecoration(color: AppColors.primary, shape: BoxShape.circle),
+                        //     child: Icon(
+                        //       Icons.camera_alt_outlined,
+                        //       color: AppColors.white,
+                        //       size: 20,
+                        //     ),
+                        //   ),
+                        // ),
                       ],
                     ),
                   ),
@@ -142,7 +144,9 @@ class _ProfileDrawerState extends State<ProfileDrawer> {
                   profileTile(
                     title: "Access Analytics",
                     image: AppAssets.analyticsIcon,
-                    onTap: () {},
+                    onTap: () {
+                      Navigator.pushNamed(context, AppRoutes.accessAnalyticsScreen);
+                    },
                   ),
                   profileTile(
                     title: "Manage Policy Changes",
@@ -178,7 +182,9 @@ class _ProfileDrawerState extends State<ProfileDrawer> {
                   profileTile(
                     title: "Logout",
                     image: AppAssets.logoutIcon,
-                    onTap: () {},
+                    onTap: () {
+                     Navigator.pushNamedAndRemoveUntil(context,AppRoutes.signin,(route) => false);
+                    },
                   ),
                 ],
               ),

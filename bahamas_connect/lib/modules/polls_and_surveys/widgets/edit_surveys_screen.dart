@@ -214,7 +214,8 @@ class EditSurveysScreen extends StatelessWidget {
                   ),
                   radius: BorderRadius.circular(100.r),
                   onTap: () {},
-                  buttonText: 'Save Changes')
+                  buttonText: 'Save Changes'),
+              SizedBox(height: 40.h)
             ],
           ),
         ),

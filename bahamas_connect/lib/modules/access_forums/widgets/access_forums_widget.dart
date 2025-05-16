@@ -1,4 +1,5 @@
 import 'package:bahamas_connect/components/sizes_box.dart';
+import 'package:bahamas_connect/core/routes/routes.dart';
 import 'package:bahamas_connect/generated/app_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -25,88 +26,93 @@ class AccessForumsWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: w,
-      margin: EdgeInsets.only(bottom: 10, top: 10),
-      padding: EdgeInsets.symmetric(horizontal: 13, vertical: 15),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(10),
-        color: Colors.white,
-        boxShadow: [BoxShadow(blurRadius: 4, color: AppColors.shadow)],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    BahamasTextWidget(
-                      text: title,
-                      fontSize: 16,
-                      fontWeight: FontWeight.w700,
-                    ),
-                    BahamasTextWidget(
-                      text: category ?? "Category",
-                      fontSize: 10,
-                      fontWeight: FontWeight.w500,
-                      color: AppColors.grey,
-                    ),
-                  ],
+    return InkWell(
+      onTap: (){
+        Navigator.pushNamed(context,AppRoutes.commentListScreen);
+      },
+      child: Container(
+        width: w,
+        margin: EdgeInsets.only(bottom: 10, top: 10),
+        padding: EdgeInsets.symmetric(horizontal: 13, vertical: 15),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(10),
+          color: Colors.white,
+          boxShadow: [BoxShadow(blurRadius: 4, color: AppColors.shadow)],
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      BahamasTextWidget(
+                        text: title,
+                        fontSize: 16,
+                        fontWeight: FontWeight.w700,
+                      ),
+                      BahamasTextWidget(
+                        text: category ?? "Category",
+                        fontSize: 10,
+                        fontWeight: FontWeight.w500,
+                        color: AppColors.grey,
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-              Container(
-                padding: EdgeInsets.symmetric(vertical: 2, horizontal: 10),
-                decoration: BoxDecoration(
-                  color: AppColors.green,
-                  borderRadius: BorderRadius.circular(5),
-                ),
-                child: BahamasTextWidget(
-                  text: "${newThreadsNumber ?? "5"} New threads",
+                Container(
+                  padding: EdgeInsets.symmetric(vertical: 2, horizontal: 10),
+                  decoration: BoxDecoration(
+                    color: AppColors.green,
+                    borderRadius: BorderRadius.circular(5),
+                  ),
+                  child: BahamasTextWidget(
+                    text: "${newThreadsNumber ?? "5"} New threads",
+                    fontSize: 10,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.white,
+                  ),
+                )
+              ],
+            ),
+            hSizedBox1,
+            Row(
+              children: [
+                Expanded(
+                    child: forumNumberWidget(
+                        "No. of Members", membersNumber ?? "20")),
+                wSizedBox1,
+                Expanded(
+                    child: forumNumberWidget(
+                        "No. of Threads", threadsNumber ?? "20")),
+                wSizedBox1,
+                Expanded(
+                    child: forumNumberWidget(
+                        "No. of Comments", commentsNumber ?? "20")),
+              ],
+            ),
+            hSizedBox1,
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                BahamasTextWidget(
+                  text: "Last Checked",
                   fontSize: 10,
                   fontWeight: FontWeight.w700,
-                  color: AppColors.white,
                 ),
-              )
-            ],
-          ),
-          hSizedBox1,
-          Row(
-            children: [
-              Expanded(
-                  child: forumNumberWidget(
-                      "No. of Members", membersNumber ?? "20")),
-              wSizedBox1,
-              Expanded(
-                  child: forumNumberWidget(
-                      "No. of Threads", threadsNumber ?? "20")),
-              wSizedBox1,
-              Expanded(
-                  child: forumNumberWidget(
-                      "No. of Comments", commentsNumber ?? "20")),
-            ],
-          ),
-          hSizedBox1,
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              BahamasTextWidget(
-                text: "Last Checked",
-                fontSize: 10,
-                fontWeight: FontWeight.w700,
-              ),
-              BahamasTextWidget(
-                text: "Time ${time ?? "09: 00: 08 : AM"}",
-                fontSize: 10,
-                fontWeight: FontWeight.w600,
-                color: AppColors.grey,
-              ),
-            ],
-          ),
-        ],
+                BahamasTextWidget(
+                  text: "Time ${time ?? "09: 00: 08 : AM"}",
+                  fontSize: 10,
+                  fontWeight: FontWeight.w600,
+                  color: AppColors.grey,
+                ),
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }

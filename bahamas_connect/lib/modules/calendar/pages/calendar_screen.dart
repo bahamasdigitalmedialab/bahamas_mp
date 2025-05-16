@@ -193,8 +193,7 @@ class _EventCalendarPageState extends State<EventCalendarPage> with SingleTicker
           ),
           Container(
             color: Colors.white,
-            child:
-            TabBar(
+            child: TabBar(
               controller: _tabController,
               indicatorColor: Colors.orange,
               labelColor: Colors.black,
@@ -274,9 +273,8 @@ class EventCard extends StatelessWidget {
               ),
               const SizedBox(height: 8),
               GestureDetector(
-                onTap: (){
-                  Navigator.push(context,MaterialPageRoute(builder: (context)=>
-                      FeedbackScreen()));
+                onTap: () {
+                  Navigator.push(context, MaterialPageRoute(builder: (context) => FeedbackScreen()));
                 },
                 child: Container(
                   width: double.infinity,
@@ -335,8 +333,7 @@ class EventCard extends StatelessWidget {
                   Center(
                     child: ElevatedButton(
                       onPressed: () {
-                        Navigator.push(context,MaterialPageRoute(builder: (context)=>
-                            ReviewPage()));
+                        Navigator.push(context, MaterialPageRoute(builder: (context) => ReviewPage()));
                       },
                       style: ElevatedButton.styleFrom(
                         backgroundColor: Colors.grey.shade700,
@@ -359,8 +356,7 @@ class EventCard extends StatelessWidget {
                       if (event['hasLiveStream']!)
                         Expanded(
                           child: ElevatedButton(
-                            onPressed: () {
-                            },
+                            onPressed: () {},
                             style: ElevatedButton.styleFrom(
                               backgroundColor: Colors.red,
                               foregroundColor: Colors.white,
@@ -415,11 +411,15 @@ class EventCard extends StatelessWidget {
                                     Positioned(
                                       top: 0,
                                       right: 0,
-                                      child: CircleAvatar(radius: 14,
+                                      child: CircleAvatar(
+                                        radius: 14,
                                         backgroundColor: Color(0XFF00778B),
                                         child: IconButton(
-                                          icon: Icon(Icons.close, color: Colors.white,
-                                            size: 14,),
+                                          icon: Icon(
+                                            Icons.close,
+                                            color: Colors.white,
+                                            size: 14,
+                                          ),
                                           onPressed: () {
                                             Navigator.of(context).pop();
                                           },
@@ -432,9 +432,7 @@ class EventCard extends StatelessWidget {
                                   Center(
                                     child: TextButton(
                                       onPressed: () {
-                                        Navigator.push(context,MaterialPageRoute(
-                                            builder: (context)=> GeneralEventDetails()
-                                        ));
+                                        Navigator.push(context, MaterialPageRoute(builder: (context) => GeneralEventDetails()));
                                       },
                                       style: TextButton.styleFrom(
                                         backgroundColor: Color(0XFF00778B),

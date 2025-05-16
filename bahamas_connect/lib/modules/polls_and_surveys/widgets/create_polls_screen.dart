@@ -18,7 +18,7 @@ class CreatePollsScreen extends StatelessWidget {
       appBar: CommonAppbar(title: 'Polls'),
       floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
       floatingActionButton: Padding(
-        padding:  EdgeInsets.symmetric(horizontal: 16.w),
+        padding:  EdgeInsets.only(left: 16.w,right: 16.w,bottom: 50.h),
         child: BahamasButton(
             radius: BorderRadius.circular(100.r),
             onTap: () {
@@ -48,6 +48,7 @@ class CreatePollsScreen extends StatelessWidget {
                         padding: EdgeInsets.zero,
                         itemCount: 4,
                         shrinkWrap: true,
+                        physics: NeverScrollableScrollPhysics(),
                         itemBuilder: (context, index) {
                           return InkWell(
                             onTap: () {
@@ -68,7 +69,7 @@ class CreatePollsScreen extends StatelessWidget {
                         },
                       );
                     },
-                  )
+                  ),
                 ],
               ),
             )
