@@ -1,6 +1,6 @@
 import 'package:bahamas_connect/components/bahamas_text_widget.dart';
 import 'package:bahamas_connect/components/sizes_box.dart';
-import 'package:bahamas_connect/generated/app_colors.dart';
+import '../../../core/utils/app_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -51,6 +51,7 @@ class BahamasTextFormField extends StatelessWidget {
   final TextAlign textAlign;
   final double? radiusTop;
   final double? radiusBottom;
+  final bool isValidator;
   final String? label;
   final TextEditingController? controller;
   final EdgeInsetsGeometry? contentPadding;
@@ -63,6 +64,7 @@ class BahamasTextFormField extends StatelessWidget {
     this.keyboardType,
     this.focusNode,
     this.ontap,
+    this.isValidator =true,
     this.readOnly,
     this.obscureText = false,
     this.showBorder = true,
@@ -154,17 +156,16 @@ class BahamasTextFormField extends StatelessWidget {
                 cursorColor: cursorColor,
                 keyboardType: keyboardType,
                 obscureText: obscureText,
+                validator:isValidator ? (value) {
+                  if (value == null || value.trim().isEmpty) {
+                    return 'This field cannot be empty';
+                  }
+                  if (validator != null) {
+                    return validator!(value);
+                  }
 
-                // validator: (value) {
-                //   if (value == null || value.trim().isEmpty) {
-                //     return 'This field cannot be empty';
-                //   }
-                //   if (validator != null) {
-                //     return validator!(value);
-                //   }
-                //
-                //   return null;
-                // },
+                  return null;
+                }: null,
 
                 enabled: enabled,
                 maxLines: maxLines,

@@ -1,10 +1,12 @@
 import 'package:bahamas_connect/components/Bahamas_modal.dart';
 import 'package:bahamas_connect/components/bahamas_button.dart';
 import 'package:bahamas_connect/components/sizes_box.dart';
-import 'package:bahamas_connect/generated/app_colors.dart';
+import 'package:bahamas_connect/core/routes/routes.dart';
+import 'package:bahamas_connect/modules/mp_team/provider/mp_team_provider.dart';
+import 'package:provider/provider.dart';
+import '../../../core/utils/app_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-
 import '../../../components/bahamas_text_widget.dart';
 
 class MpTeamWidget extends StatelessWidget {
@@ -12,17 +14,20 @@ class MpTeamWidget extends StatelessWidget {
   final String? title;
   final String? role;
   final String? mail;
+final String memberId;
   final String? time;
-  const MpTeamWidget(
+   const MpTeamWidget(
       {super.key,
       required this.isActivated,
       this.title,
+      required this.memberId,
       this.role,
       this.mail,
       this.time});
 
   @override
   Widget build(BuildContext context) {
+    final mpProvider = context.watch<MpTeamProvider>();
     return Container(
       width: w,
       // margin: EdgeInsets.only(bottom: 10, top: 10),
@@ -141,12 +146,20 @@ class MpTeamWidget extends StatelessWidget {
                         barrierDismissible: false,
                         builder: (context) => BahamasModal(
                           title: 'Are you sure?',
-                          message: 'Do you want to activate this member now?',
+                          message: 'Do you want to Deactivate this member now?',
                           buttonText: 'Yes, Confirm',
                           topColor: AppColors.green,
                           iconData: Icons.power_settings_new_rounded,
                           onButtonPressed: () {
-                            Navigator.pop(context);
+                            mpProvider.memberStatusChange(memberId).then((value) {
+                              mpProvider.fetchMpTeam().then((value) {
+                                Future.delayed(Duration(seconds: 2));
+
+                                Navigator.pop(context);
+                              },);
+                            },);
+
+
                           },
                         ),
                       );
@@ -157,12 +170,20 @@ class MpTeamWidget extends StatelessWidget {
                         builder: (context) => BahamasModal(
                           title: 'Are you sure?',
                           message:
-                              'Do you really want to deactivate this member?',
+                              'Do you really want to Activate this member?',
                           buttonText: 'Yes, Confirm',
                           topColor: AppColors.grey,
                           iconData: Icons.power_settings_new_rounded,
                           onButtonPressed: () {
-                            Navigator.pop(context);
+                            mpProvider.memberStatusChange(memberId).then((value) {
+                              mpProvider.fetchMpTeam().then((value) {
+                                Future.delayed(Duration(seconds: 2));
+
+                                Navigator.pop(context);
+                              },);
+                            },);
+
+
                           },
                         ),
                       );
@@ -170,7 +191,7 @@ class MpTeamWidget extends StatelessWidget {
                   },
                   buttonColor:
                       isActivated ? AppColors.green : AppColors.primary,
-                  buttonText: isActivated ? "Activate" : "Deactivate",
+                  buttonText: isActivated ? "Deactivate" :"Activate" ,
                   fontWeight: FontWeight.w700,
                 ),
               ),
@@ -180,7 +201,9 @@ class MpTeamWidget extends StatelessWidget {
                   height: 35,
                   textSize: 12,
                   radius: BorderRadius.circular(5),
-                  onTap: () {},
+                  onTap: () {
+                    Navigator.pushNamed(context, AppRoutes.editMember);
+                  },
                   buttonText: "Edit",
                   fontWeight: FontWeight.w700,
                   textColor: AppColors.black,

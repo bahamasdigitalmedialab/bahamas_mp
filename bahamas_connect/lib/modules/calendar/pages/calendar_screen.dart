@@ -1,8 +1,7 @@
 import 'package:bahamas_connect/modules/feedback/pages/feedback_screen.dart';
 import 'package:flutter/material.dart';
-import 'package:bahamas_connect/generated/app_assets.dart';
+import 'package:bahamas_connect/core/utils/app_assets.dart';
 import '../../general_event_details/pages/general_event_details.dart';
-import '../../review/pages/review_scrreen.dart';
 
 class EventCalendarPage extends StatefulWidget {
   const EventCalendarPage({super.key});
@@ -276,7 +275,7 @@ class EventCard extends StatelessWidget {
                 onTap: () {
                   Navigator.push(context, MaterialPageRoute(builder: (context) => FeedbackScreen()));
                 },
-                child: Container(
+                child: SizedBox(
                   width: double.infinity,
                   height: 180,
                   child: Image.asset(

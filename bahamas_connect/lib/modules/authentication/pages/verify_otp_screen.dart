@@ -1,14 +1,14 @@
 import 'package:bahamas_connect/components/bahamas_button.dart';
 import 'package:bahamas_connect/components/bahamas_text_widget.dart';
 import 'package:bahamas_connect/components/sizes_box.dart';
-import 'package:bahamas_connect/core/routes/routes.dart';
-import 'package:bahamas_connect/generated/app_assets.dart';
-import 'package:bahamas_connect/generated/app_colors.dart';
+import 'package:bahamas_connect/core/utils/app_assets.dart';
 import 'package:bahamas_connect/modules/authentication/provider/authentication_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:pinput/pinput.dart';
 import 'package:provider/provider.dart';
+
+import '../../../core/utils/app_colors.dart';
 
 class VerifyOtpScreen extends StatefulWidget {
   const VerifyOtpScreen({super.key});
@@ -21,6 +21,8 @@ class _VerifyOtpScreenState extends State<VerifyOtpScreen> {
   @override
   void initState() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
+      final authProvider = Provider.of<AuthenticationProvider>(context, listen: false);
+      authProvider.otpController.clear();
       Provider.of<AuthenticationProvider>(context, listen: false).initTimer();
     });
     super.initState();
@@ -116,6 +118,7 @@ class _VerifyOtpScreenState extends State<VerifyOtpScreen> {
                       focusedPinTheme: focusedPinTheme,
                       submittedPinTheme: submittedPinTheme,
                       showCursor: true,
+                      controller: authProvider.otpController,
                     ),
                     hSizedBox3,
                     BahamasTextWidget(
@@ -140,7 +143,7 @@ class _VerifyOtpScreenState extends State<VerifyOtpScreen> {
                             fontWeight: FontWeight.w700,
                             color: AppColors.secondary,
                             text:
-                                "${authProvider.isTimerVisible ? authProvider.getSendOTPCount() : ''}")
+                                authProvider.isTimerVisible ? authProvider.getSendOTPCount() : '')
                       ],
                     ),
                     hSizedBox2,
@@ -149,10 +152,12 @@ class _VerifyOtpScreenState extends State<VerifyOtpScreen> {
                       radius: BorderRadius.circular(98),
                       width: MediaQuery.of(context).size.width,
                       onTap: () {
-                        Navigator.pushNamed(
-                          context,
-                          AppRoutes.setPassword,
-                        );
+
+                        authProvider.verifyOtp();
+                        // Navigator.pushNamed(
+                        //   context,
+                        //   AppRoutes.setPassword,
+                        // );
                       },
                       buttonText: "Verify",
                     ),

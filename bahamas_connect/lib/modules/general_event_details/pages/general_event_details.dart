@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:bahamas_connect/generated/app_assets.dart';
+import 'package:bahamas_connect/core/utils/app_assets.dart';
 
 class GeneralEventDetails extends StatelessWidget {
   const GeneralEventDetails({super.key});
@@ -79,7 +79,7 @@ class GeneralEventDetails extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 8),
-                  Container(
+                  SizedBox(
                     width: double.infinity,
                     height: 200,
                     child: ClipRRect(

@@ -1,6 +1,6 @@
 import 'package:bahamas_connect/components/bahamas_button.dart';
 import 'package:bahamas_connect/components/bahamas_text_widget.dart';
-import 'package:bahamas_connect/generated/app_colors.dart';
+import '../../../core/utils/app_colors.dart';
 import 'package:bahamas_connect/modules/onBoarding/models/on_boarding_model.dart';
 import 'package:bahamas_connect/modules/onBoarding/provider/on_boarding_provider.dart';
 import 'package:flutter/material.dart';

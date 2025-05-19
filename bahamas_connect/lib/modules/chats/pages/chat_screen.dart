@@ -1,18 +1,20 @@
 import 'package:flutter/material.dart';
 import 'dart:async';
-import '../../../generated/app_assets.dart';
+import '../../../core/utils/app_assets.dart';
 
 class ChatScreen extends StatefulWidget {
+  const ChatScreen({super.key});
+
   @override
   _ChatScreenState createState() => _ChatScreenState();
 }
 class _ChatScreenState extends State<ChatScreen> {
   final TextEditingController _messageController = TextEditingController();
-  Stream<List<ChatMessage>> _chatStream = Stream.periodic(
+  final Stream<List<ChatMessage>> _chatStream = Stream.periodic(
     Duration(seconds: 1),
         (count) => List.generate(count + 1, (index) => _generateChatMessage(index)),
   ).take(2);
-  List<ChatMessage> _messages = [];
+  final List<ChatMessage> _messages = [];
   ChatMessage? _selectedMessageForDeletion;
   ChatMessage? _selectedMessageForReply;
   String _replyText = '';
@@ -237,8 +239,8 @@ class _ChatScreenState extends State<ChatScreen> {
                                   child: TextButton(
                                     onPressed: () => Navigator.of(context).pop(true),
                                     style: ButtonStyle(
-                                      backgroundColor: MaterialStateProperty.all<Color>(const Color(0xFF00778B)),
-                                      padding: MaterialStateProperty.all<EdgeInsetsGeometry>(
+                                      backgroundColor: WidgetStateProperty.all<Color>(const Color(0xFF00778B)),
+                                      padding: WidgetStateProperty.all<EdgeInsetsGeometry>(
                                         const EdgeInsets.symmetric(horizontal: 20.0, vertical: 12.0),
                                       ),
                                     ),

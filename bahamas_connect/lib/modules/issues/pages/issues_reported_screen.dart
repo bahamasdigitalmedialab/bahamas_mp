@@ -1,8 +1,8 @@
 import 'package:bahamas_connect/components/Common_appbar.dart';
 import 'package:bahamas_connect/components/bahamas_text_field.dart';
 import 'package:bahamas_connect/components/sizes_box.dart';
-import 'package:bahamas_connect/generated/app_assets.dart';
-import 'package:bahamas_connect/generated/app_colors.dart';
+import 'package:bahamas_connect/core/utils/app_assets.dart';
+import '../../../core/utils/app_colors.dart';
 import 'package:bahamas_connect/modules/issues/widget/issues_reported_widgets.dart';
 import 'package:flutter/material.dart';
 

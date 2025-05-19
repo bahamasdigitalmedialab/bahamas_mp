@@ -1,8 +1,8 @@
 import 'package:bahamas_connect/components/Common_appbar.dart';
 import 'package:bahamas_connect/components/bahamas_text_widget.dart';
 import 'package:bahamas_connect/core/routes/routes.dart';
-import 'package:bahamas_connect/generated/app_assets.dart';
-import 'package:bahamas_connect/generated/app_colors.dart';
+import '../../../core/utils/app_assets.dart';
+import '../../../core/utils/app_colors.dart';
 import 'package:bahamas_connect/modules/polls_and_surveys/provider/polls_provider.dart';
 import 'package:bahamas_connect/modules/polls_and_surveys/widgets/Surveys_screen.dart';
 import 'package:bahamas_connect/modules/polls_and_surveys/widgets/polls_screen.dart';
@@ -10,6 +10,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
+
 
 class PollsAndSurveysScreen extends StatefulWidget {
   const PollsAndSurveysScreen({super.key});

@@ -1,13 +1,16 @@
 import 'package:bahamas_connect/components/Common_appbar.dart';
 import 'package:bahamas_connect/components/bahamas_text_field.dart';
 import 'package:bahamas_connect/components/bahamas_text_widget.dart';
-import 'package:bahamas_connect/generated/app_assets.dart';
-import 'package:bahamas_connect/generated/app_colors.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
+import '../../../core/utils/app_assets.dart';
+import '../../../core/utils/app_colors.dart';
+
 class EditThreadScreen extends StatefulWidget {
   const EditThreadScreen({super.key});
+
 
   @override
   State<EditThreadScreen> createState() => _EditThreadScreenState();

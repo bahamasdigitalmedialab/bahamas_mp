@@ -1,6 +1,7 @@
-import 'package:bahamas_connect/generated/app_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+
+import '../core/utils/app_colors.dart';
 
 class BahamasTextWidget extends StatelessWidget {
   final String text;
@@ -17,7 +18,7 @@ class BahamasTextWidget extends StatelessWidget {
   final TextStyle? styleOverride;
 
   const BahamasTextWidget({
-    Key? key,
+    super.key,
     required this.text,
     this.fontSize = 14,
     this.fontWeight = FontWeight.w500,
@@ -30,7 +31,7 @@ class BahamasTextWidget extends StatelessWidget {
     this.height,
     this.textDirection,
     this.styleOverride,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {

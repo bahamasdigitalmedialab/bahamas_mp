@@ -2,9 +2,8 @@ import 'package:bahamas_connect/components/Common_appbar.dart';
 import 'package:bahamas_connect/components/bahamas_button.dart';
 import 'package:bahamas_connect/components/bahamas_text_widget.dart';
 import 'package:bahamas_connect/components/sizes_box.dart';
-import 'package:bahamas_connect/core/routes/routes.dart';
-import 'package:bahamas_connect/generated/app_assets.dart';
-import 'package:bahamas_connect/generated/app_colors.dart';
+import 'package:bahamas_connect/core/utils/app_assets.dart';
+import '../../../core/utils/app_colors.dart';
 import 'package:flutter/material.dart';
 
 class LiveEventDetailsScreen extends StatefulWidget {

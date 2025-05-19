@@ -1,7 +1,5 @@
 import 'package:bahamas_connect/components/Common_appbar.dart';
 import 'package:bahamas_connect/components/bahamas_text_widget.dart';
-import 'package:bahamas_connect/generated/app_assets.dart';
-import 'package:bahamas_connect/generated/app_colors.dart';
 import 'package:bahamas_connect/modules/access_analytics/widgets/custom_line_code.dart';
 import 'package:bahamas_connect/modules/access_analytics/widgets/line_chart_double.dart';
 import 'package:bahamas_connect/modules/access_analytics/widgets/pie_chart.dart';
@@ -9,6 +7,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:percent_indicator/flutter_percent_indicator.dart';
+
+import '../../core/utils/app_assets.dart';
+import '../../core/utils/app_colors.dart';
 
 class AccessAnalyticsScreen extends StatefulWidget {
   const AccessAnalyticsScreen({super.key});

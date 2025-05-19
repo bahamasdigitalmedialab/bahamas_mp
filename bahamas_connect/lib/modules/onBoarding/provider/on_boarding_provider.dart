@@ -1,6 +1,6 @@
 import 'package:bahamas_connect/core/routes/routes.dart';
-import 'package:bahamas_connect/core/services/navigator_service.dart';
-import 'package:bahamas_connect/generated/app_assets.dart';
+import 'package:bahamas_connect/core/utils/app_assets.dart';
+import 'package:bahamas_connect/main.dart';
 import 'package:bahamas_connect/modules/onBoarding/models/on_boarding_model.dart';
 import 'package:flutter/material.dart';
 
@@ -16,8 +16,9 @@ class OnBoardingProvider extends ChangeNotifier {
 
   signupRedirection() {
     Navigator.pushNamed(
-        NavigatorService.navigatorKey.currentContext!, AppRoutes.signup);
+        navKey.currentState!.context, AppRoutes.signup);
   }
+
 
   onNextClicked() {
     if (currentPage != 2) {

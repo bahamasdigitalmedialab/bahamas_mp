@@ -1,15 +1,17 @@
-import 'package:bahamas_connect/components/Bahamas_modal.dart';
+import 'dart:developer';
+
 import 'package:bahamas_connect/components/bahamas_button.dart';
 import 'package:bahamas_connect/components/bahamas_text_field.dart';
 import 'package:bahamas_connect/components/bahamas_text_widget.dart';
 import 'package:bahamas_connect/components/sizes_box.dart';
-import 'package:bahamas_connect/core/routes/routes.dart';
-import 'package:bahamas_connect/generated/app_assets.dart';
-import 'package:bahamas_connect/generated/app_colors.dart';
+import 'package:bahamas_connect/core/utils/app_assets.dart';
 import 'package:bahamas_connect/modules/authentication/provider/authentication_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
+
+import '../../../components/customSnackBar.dart';
+import '../../../core/utils/app_colors.dart';
 
 class SetPasswordScreen extends StatefulWidget {
   const SetPasswordScreen({super.key});
@@ -83,6 +85,15 @@ class _SetPasswordScreenState extends State<SetPasswordScreen> {
                       inputFormatters: [LengthLimitingTextInputFormatter(15)],
                       isPassword: true,
                       obscureText: authProvider.isPasswordObscured,
+                      validator: (value) {
+        if (value == null || value.isEmpty) {
+        return 'Please enter your password';
+        }
+        if (value.length < 8) {
+        return 'Password must be at least 8 characters';
+        }
+        return null;
+        },
                       onVisibilityIconTap: () {
                         authProvider.togglePasswordVisibility();
                       },
@@ -103,6 +114,15 @@ class _SetPasswordScreenState extends State<SetPasswordScreen> {
                       hintText: "Re-enter your password",
                       inputFormatters: [LengthLimitingTextInputFormatter(15)],
                       isPassword: true,
+validator: (value) {
+  if (value == null || value.isEmpty) {
+    return 'Please enter your password';
+  }
+  if (value.length < 8) {
+    return 'Password must be at least 8 characters';
+  }
+  return null;
+},
                       obscureText: authProvider.isConfirmPasswordObscured,
                       onVisibilityIconTap: () {
                         authProvider.toggleConfirmPasswordVisibility();
@@ -124,27 +144,27 @@ class _SetPasswordScreenState extends State<SetPasswordScreen> {
                       radius: BorderRadius.circular(98),
                       width: MediaQuery.of(context).size.width,
                       onTap: () {
-                        if (authProvider.isRegister) {
-                          Navigator.pushNamed(
-                            context,
-                            AppRoutes.accountSuccessfully,
-                          );
-                        } else {
-                          showDialog(
-                            context: context,
-                            barrierDismissible: false,
-                            builder: (context) => BahamasModal(
-                              title: 'Successfully Changed',
-                              message:
-                                  'Your password has been successfully changed!',
-                              buttonText: 'Back to Login',
-                              onButtonPressed: () {
-                                Navigator.pop(context);
-                              },
-                            ),
-                          );
-                        }
-                      },
+                        log(authProvider.passwordController.text);
+                        log(authProvider.confirmPasswordController.text);
+                        if(setPasswordFormKey.currentState?.validate() ?? false){
+                          log("use for ${authProvider.userForValue}");
+if(authProvider.passwordController.text == authProvider.confirmPasswordController.text){
+  if(authProvider.userForValue == "SignUp"){
+    log("use for ${authProvider.userForValue} and classed signUp Api");
+
+    authProvider.signUp();
+  }else if(authProvider.userForValue == "ForgetPassword"){
+    log("use for ${authProvider.userForValue} and classed set password");
+    authProvider.setPassword();
+  }
+  else {
+    authProvider.signUp();
+    CustomSnackbar.redShowSnackBar("Error", "Use For Value not Defined");
+  }
+}
+else {
+  CustomSnackbar.redShowSnackBar("Error", "Password Does Not Match");
+}}},
                       buttonText: "Set Password",
                     ),
                   ],

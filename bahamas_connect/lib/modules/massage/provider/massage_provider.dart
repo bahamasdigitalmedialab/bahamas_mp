@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '../../../generated/app_assets.dart';
+import '../../../core/utils/app_assets.dart';
 import '../pages/massage_screen.dart';
 
 class GroupListProvider extends ChangeNotifier {

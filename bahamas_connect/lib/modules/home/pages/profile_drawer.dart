@@ -1,14 +1,13 @@
 import 'package:bahamas_connect/components/bahamas_text_widget.dart';
 import 'package:bahamas_connect/components/sizes_box.dart';
 import 'package:bahamas_connect/core/routes/routes.dart';
-import 'package:bahamas_connect/generated/app_assets.dart';
-import 'package:bahamas_connect/generated/app_colors.dart';
+import 'package:bahamas_connect/core/utils/app_assets.dart';
+import '../../../core/utils/app_colors.dart';
 import 'package:bahamas_connect/modules/my_profile/provider/my_profile_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:provider/provider.dart';
 
-import '../../../components/bahamas_bottomsheet.dart';
 
 class ProfileDrawer extends StatefulWidget {
   const ProfileDrawer({super.key});

@@ -1,28 +1,26 @@
-import 'dart:async';
 
-import 'package:bahamas_connect/core/routes/routes.dart';
-import 'package:bahamas_connect/generated/app_assets.dart';
-import 'package:bahamas_connect/generated/app_colors.dart';
+import 'package:bahamas_connect/core/utils/app_assets.dart';
+import 'package:bahamas_connect/modules/authentication/biometric/biometric_helper.dart';
+import 'package:bahamas_connect/modules/splash/provider/splash_provider.dart';
+import '../../../core/utils/app_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-
-class Splash extends StatefulWidget {
-  const Splash({super.key});
+import 'package:provider/provider.dart';
+class SplashScreen extends StatefulWidget {
+  const SplashScreen({super.key});
 
   @override
-  State<Splash> createState() => _SplashState();
+  State<SplashScreen> createState() => _SplashState();
 }
-
-class _SplashState extends State<Splash> {
+final bioMetric = BiometricHelper();
+class _SplashState extends State<SplashScreen> {
   @override
   void initState() {
     super.initState();
-    Future.delayed(
-      Duration(seconds: 3),
-      () {
-        Navigator.pushNamed(context, AppRoutes.onBoarding);
-      },
-    );
+    WidgetsBinding.instance.addPostFrameCallback((timeStamp) {
+      context.read<SplashProvider>().navigateToMainScreen(context);
+bioMetric.canAuthenticate();
+    });
   }
 
   @override

@@ -1,4 +1,4 @@
-import 'package:bahamas_connect/core/services/navigator_service.dart';
+import 'package:bahamas_connect/main.dart';
 import 'package:flutter/material.dart';
 
 const double hBox = 5.0;
@@ -35,4 +35,4 @@ const SizedBox wSizedBox5 = SizedBox(width: wBox5);
 
 double h = 400;
 double w =
-    MediaQuery.of(NavigatorService.navigatorKey.currentContext!).size.width;
+    MediaQuery.of(navKey.currentContext!).size.width;

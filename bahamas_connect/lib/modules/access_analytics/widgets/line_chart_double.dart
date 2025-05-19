@@ -1,7 +1,8 @@
-import 'package:bahamas_connect/generated/app_colors.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+
+import '../../../core/utils/app_colors.dart';
 
 final List<FlSpot> resolvedData = [
   FlSpot(0, 190), // MON

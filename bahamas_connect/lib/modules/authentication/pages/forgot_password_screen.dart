@@ -2,13 +2,13 @@ import 'package:bahamas_connect/components/bahamas_button.dart';
 import 'package:bahamas_connect/components/bahamas_text_field.dart';
 import 'package:bahamas_connect/components/bahamas_text_widget.dart';
 import 'package:bahamas_connect/components/sizes_box.dart';
-import 'package:bahamas_connect/core/routes/routes.dart';
-import 'package:bahamas_connect/generated/app_assets.dart';
-import 'package:bahamas_connect/generated/app_colors.dart';
+import 'package:bahamas_connect/core/utils/app_assets.dart';
 import 'package:bahamas_connect/modules/authentication/provider/authentication_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
+
+import '../../../core/utils/app_colors.dart';
 
 class ForgotPasswordScreen extends StatefulWidget {
   const ForgotPasswordScreen({super.key});
@@ -75,7 +75,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                     BahamasTextFormField(
                       label: "Email Address",
                       hintText: "Enter Email address",
-                      inputFormatters: [LengthLimitingTextInputFormatter(25)],
+                      inputFormatters: [LengthLimitingTextInputFormatter(35)],
                       prefixIcon: Container(
                         padding: EdgeInsets.symmetric(vertical: 14),
                         height: 40,
@@ -93,12 +93,11 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                       height: 60,
                       radius: BorderRadius.circular(98),
                       width: MediaQuery.of(context).size.width,
-                      onTap: () {
+                      onTap: () async {
                         authProvider.updateIsRegister(false);
-                        Navigator.pushNamed(
-                          context,
-                          AppRoutes.otpVerification,
-                        );
+                        authProvider.setUseForValue('ForgetPassword');
+                        await authProvider.sendOtp();
+
                       },
                       buttonText: "Continue",
                     ),

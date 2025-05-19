@@ -1,10 +1,10 @@
 import 'package:bahamas_connect/components/sizes_box.dart';
 import 'package:bahamas_connect/core/routes/routes.dart';
-import 'package:bahamas_connect/generated/app_colors.dart';
+
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 import '../../../components/bahamas_text_widget.dart';
+import '../../../core/utils/app_colors.dart';
 
 class AccessForumsWidget extends StatelessWidget {
   final String title;

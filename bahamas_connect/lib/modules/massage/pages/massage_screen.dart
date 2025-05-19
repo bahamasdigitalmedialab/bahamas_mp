@@ -1,4 +1,4 @@
-import 'package:bahamas_connect/generated/app_assets.dart';
+import 'package:bahamas_connect/core/utils/app_assets.dart';
 import 'package:bahamas_connect/modules/calendar/pages/calendar_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_slidable/flutter_slidable.dart';
@@ -251,8 +251,8 @@ class _HomeTwoState extends State<MassageScreen> {
                         child: TextButton(
                           onPressed: () => Navigator.of(context).pop(true),
                           style: ButtonStyle(
-                            backgroundColor: MaterialStateProperty.all<Color>(const Color(0xFF00778B)),
-                            padding: MaterialStateProperty.all<EdgeInsetsGeometry>(
+                            backgroundColor: WidgetStateProperty.all<Color>(const Color(0xFF00778B)),
+                            padding: WidgetStateProperty.all<EdgeInsetsGeometry>(
                               const EdgeInsets.symmetric(horizontal: 20.0, vertical: 12.0),
                             ),
                           ),

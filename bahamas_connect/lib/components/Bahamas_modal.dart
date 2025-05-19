@@ -1,8 +1,10 @@
 import 'package:bahamas_connect/components/bahamas_button.dart';
 import 'package:bahamas_connect/components/bahamas_text_widget.dart';
 import 'package:bahamas_connect/components/sizes_box.dart';
-import 'package:bahamas_connect/generated/app_colors.dart';
+
 import 'package:flutter/material.dart';
+
+import '../core/utils/app_colors.dart';
 
 class BahamasModal extends StatelessWidget {
   final String title;
@@ -13,14 +15,14 @@ class BahamasModal extends StatelessWidget {
   final VoidCallback? onButtonPressed;
 
   const BahamasModal({
-    Key? key,
+    super.key,
     required this.title,
     required this.message,
     required this.buttonText,
     this.onButtonPressed,
     this.topColor,
     this.iconData,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {

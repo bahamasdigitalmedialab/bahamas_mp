@@ -1,17 +1,22 @@
+import 'dart:developer';
+
 import 'package:bahamas_connect/components/bahamas_button.dart';
 import 'package:bahamas_connect/components/bahamas_text_field.dart';
 import 'package:bahamas_connect/components/bahamas_text_widget.dart';
 import 'package:bahamas_connect/components/sizes_box.dart';
 import 'package:bahamas_connect/core/routes/routes.dart';
-import 'package:bahamas_connect/core/services/navigator_service.dart';
-import 'package:bahamas_connect/generated/app_assets.dart';
-import 'package:bahamas_connect/generated/app_colors.dart';
-import 'package:bahamas_connect/modules/authentication/provider/authentication_provider.dart';
+import 'package:bahamas_connect/core/utils/app_assets.dart';
+import 'package:bahamas_connect/modules/authentication/provider/login_provider.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:local_auth/local_auth.dart';
 import 'package:provider/provider.dart';
+
+import '../../../core/services/local/local_config.dart';
+import '../../../core/utils/app_colors.dart';
+import '../../../main.dart';
 
 class SigninScreen extends StatefulWidget {
   const SigninScreen({super.key});
@@ -21,15 +26,52 @@ class SigninScreen extends StatefulWidget {
 }
 
 class _SigninScreenState extends State<SigninScreen> {
+  final GlobalKey<FormState> formKey = GlobalKey<FormState>();
+  final LocalAuthentication auth = LocalAuthentication();
+
+
+@override
+  void initState() {
+    // TODO: implement initState
+
+
+  WidgetsBinding.instance.addPostFrameCallback((_) async {
+    final loginProvider = context.read<LoginProvider>();
+    final bool? isremember = sp?.getBool(LocalConfig.isRememberMeChecked);
+    log(isremember.toString());
+    log("is remember me $isremember");
+    // loginProvider.isRememberMeChecked = sp?.getBool(LocalConfig.isRememberMeChecked);
+    if(isremember ?? false){
+      if (sp?.getString(LocalConfig.rememberEmail) != null &&
+          sp?.getString(LocalConfig.rememberEmail) != "") {
+        loginProvider.emailController.text =
+            sp?.getString(LocalConfig.rememberEmail);
+        loginProvider.passwordController.text =
+            sp?.getString(LocalConfig.rememberPassword);
+      }
+    }else{
+      loginProvider.emailController.clear();
+      loginProvider.passwordController.clear();
+    }
+
+    debugPrint(
+        "Remember email : ${sp?.getString(LocalConfig.rememberEmail)}");
+  });
+    super.initState();
+  }
   @override
   Widget build(BuildContext context) {
-    final signinFormKey = GlobalKey<FormState>();
+    final loginProvider = Provider.of<LoginProvider>(context, listen: false);
+    final bool? isRememberMeChecked = sp?.getBool(LocalConfig.isRememberMeChecked);
+    // final signinFormKey = GlobalKey<FormState>();
     return Scaffold(
-      body: Consumer<AuthenticationProvider>(
-          builder: (context, authProvider, child) {
+      body: Consumer<LoginProvider>(
+          builder: (context, loginProvider, child) {
         return Form(
-          key: signinFormKey,
-          child: ListView(
+          key: formKey,
+          child: Consumer<LoginProvider>(
+              builder: (context, loginProvider, _) {
+         return ListView(
             children: [
               Padding(
                 padding: const EdgeInsets.all(15.0),
@@ -67,6 +109,7 @@ class _SigninScreenState extends State<SigninScreen> {
                     BahamasTextFormField(
                       label: "Email Address",
                       hintText: "Enter Email address",
+
                       inputFormatters: [LengthLimitingTextInputFormatter(25)],
                       prefixIcon: Container(
                         padding: EdgeInsets.symmetric(vertical: 14),
@@ -77,17 +120,41 @@ class _SigninScreenState extends State<SigninScreen> {
                           fit: BoxFit.contain,
                         ),
                       ),
-                      controller: authProvider.emailController,
+                      controller: loginProvider.emailController,
+                      validator: (val) {
+                        if ((val ?? "").isEmpty) {
+                          return "Please enter your email";
+                        }
+                        if (!RegExp(
+                            r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$')
+                            .hasMatch(val!)) {
+                          return "Please enter a valid email";
+                        }
+                        return null;
+                      },
                     ),
                     // Password
                     BahamasTextFormField(
                       label: "Enter Password",
                       hintText: "Enter your password",
-                      inputFormatters: [LengthLimitingTextInputFormatter(25)],
+                      // inputFormatters: [LengthLimitingTextInputFormatter(25)],
+                      inputFormatters: [
+                FilteringTextInputFormatter.allow(
+                RegExp(r'[a-zA-Z0-9@._-]')),
+                ],
                       isPassword: true,
-                      obscureText: authProvider.isPasswordObscured,
+                      obscureText: loginProvider.isPasswordObscured,
                       onVisibilityIconTap: () {
-                        authProvider.togglePasswordVisibility();
+                        loginProvider.togglePasswordVisibility();
+                      },
+                      validator: (val) {
+                        if (val!.isEmpty) {
+                          return "Please enter password";
+                        }
+                        if (val.length <7) {
+                          return "Password must be at least 8 characters";
+                        }
+                        return null;
                       },
                       prefixIcon: Container(
                         padding: EdgeInsets.symmetric(vertical: 14),
@@ -98,7 +165,7 @@ class _SigninScreenState extends State<SigninScreen> {
                           fit: BoxFit.contain,
                         ),
                       ),
-                      controller: authProvider.passwordController,
+                      controller: loginProvider.passwordController,
                     ),
                     hSizedBox,
                     Row(
@@ -115,23 +182,20 @@ class _SigninScreenState extends State<SigninScreen> {
                                   width: 1.5,
                                 ),
                                 activeColor: AppColors.primary,
-                                value: authProvider.tcPP,
+                                value: sp?.getBool(LocalConfig.isRememberMeChecked) ?? false,
                                 onChanged: (bool? value) {
-                                  authProvider.agreeTermsCPP();
+                                  loginProvider.toggleRememberMe(value!);
+                                  log(sp!.getBool(LocalConfig.isRememberMeChecked).toString());
+                                  // authProvider.agreeTermsCPP();
                                 },
                                 materialTapTargetSize:
                                     MaterialTapTargetSize.shrinkWrap,
                               ),
-                              InkWell(
-                                  onTap: () {
-                                    // Navigator.pushNamed(
-                                    //     context, AppRoutes.termcondition);
-                                  },
-                                  child: BahamasTextWidget(
-                                    text: "Remember me",
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.w500,
-                                  )),
+                              BahamasTextWidget(
+                                text: "Remember me",
+                                fontSize: 12,
+                                fontWeight: FontWeight.w500,
+                              ),
                             ],
                           ),
                         ),
@@ -152,25 +216,46 @@ class _SigninScreenState extends State<SigninScreen> {
                       ],
                     ),
                     hSizedBox2,
-                    BahamasButton(
-                      height: 60,
-                      radius: BorderRadius.circular(98),
-                      width: MediaQuery.of(context).size.width,
-                      onTap: () {
-                        Navigator.pushNamedAndRemoveUntil(
-                          context,
-                          AppRoutes.dashboard,
-                          (Route<dynamic> route) => false,
-                        );
-                      },
-                      buttonText: "Log In",
+                    Container(
+                      child:loginProvider.isLoading ? CircularProgressIndicator():
+                      BahamasButton(
+                        height: 60,
+                        radius: BorderRadius.circular(98),
+                        width: MediaQuery.of(context).size.width,
+                        onTap: () async {
+                          log("log in pressed");
+                          FocusManager.instance.primaryFocus
+                              ?.unfocus();
+
+
+                          final formValid =
+                              formKey.currentState?.validate() ??
+                                  false;
+                          if (!formValid) return;
+                          await loginProvider.login(context);
+
+
+                        },
+                        buttonText: "Log In",
+                      ) ,
                     ),
+
+
+
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         hSizedBox2,
                         Center(
                           child: InkWell(
+                            onTap: () async {
+await sp?.putString(LocalConfig.token, "Guest Account");
+                             await Navigator.pushNamedAndRemoveUntil(
+                                navKey.currentContext!,
+                                AppRoutes.dashboard,
+                                    (route) => false,
+                              );
+                            },
                             child: BahamasTextWidget(
                               text: "Continue as Guest",
                               decoration: TextDecoration.underline,
@@ -210,8 +295,8 @@ class _SigninScreenState extends State<SigninScreen> {
                 ),
               )
             ],
-          ),
-        );
+          );}
+        ));
       }),
     );
   }

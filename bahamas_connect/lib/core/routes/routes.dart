@@ -11,6 +11,7 @@ class AppRoutes {
   static const accountSuccessfully = "/accountSuccessfully";
   static const dashboard = "/dashboard";
   static const addMember = "/addMember";
+  static const editMember = "/EditMember";
   static const accessForums = "/accessForums";
   static const issuesReported = "/issuesReported";
   static const issueDetailed = "/issueDetailed";

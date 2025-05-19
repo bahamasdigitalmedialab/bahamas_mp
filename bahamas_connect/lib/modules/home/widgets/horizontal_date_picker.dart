@@ -1,10 +1,12 @@
-import 'package:bahamas_connect/generated/app_colors.dart';
+import '../../../core/utils/app_colors.dart';
 import 'package:bahamas_connect/modules/home/provider/dashboard_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
 class HorizontalDatePicker extends StatefulWidget {
+  const HorizontalDatePicker({super.key});
+
   @override
   _HorizontalDatePickerState createState() => _HorizontalDatePickerState();
 }

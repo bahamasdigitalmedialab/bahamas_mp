@@ -27,9 +27,9 @@ class FeedbackState extends ChangeNotifier {
     },
   ];
 
-  Map<int, Set<int>> _selectedOptions = {};
-  Map<int, int?> _selectedSingleOption = {};
-  TextEditingController _feedbackTextController = TextEditingController();
+  final Map<int, Set<int>> _selectedOptions = {};
+  final Map<int, int?> _selectedSingleOption = {};
+  final TextEditingController _feedbackTextController = TextEditingController();
 
   Map<int, Set<int>> get selectedOptions => _selectedOptions;
   Map<int, int?> get selectedSingleOption => _selectedSingleOption;
