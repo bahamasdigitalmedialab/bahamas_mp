@@ -29,6 +29,10 @@ class OnBoardingProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  void onSkip(BuildContext context) {
+    Navigator.pushNamedAndRemoveUntil(context,AppRoutes.signin,(route) => false);
+  }
+
   onBackClicked() {
     if (currentPage != 0) {
       pageController.previousPage(

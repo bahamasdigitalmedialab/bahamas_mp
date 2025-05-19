@@ -4,6 +4,7 @@ import 'package:bahamas_connect/generated/app_colors.dart';
 import 'package:bahamas_connect/modules/onBoarding/models/on_boarding_model.dart';
 import 'package:bahamas_connect/modules/onBoarding/provider/on_boarding_provider.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 
@@ -19,27 +20,49 @@ class OnBoarding extends StatelessWidget {
           children: [
             Expanded(
               flex: 2,
-              child: Consumer<OnBoardingProvider>(
-                  builder: (context, onBoardingProvider, child) {
+              child: Consumer<OnBoardingProvider>(builder: (context, onBoardingProvider, child) {
                 return PageView.builder(
                     controller: onBoardingProvider.pageController,
                     itemCount: onBoardingProvider.onBoarding.length,
                     onPageChanged: onBoardingProvider.onPageChange,
                     itemBuilder: (context, pageIndex) {
-                      OnBoardingModel onBoardingData =
-                          onBoardingProvider.onBoarding[pageIndex];
+                      OnBoardingModel onBoardingData = onBoardingProvider.onBoarding[pageIndex];
                       return Column(
                         children: [
-                          ClipRRect(
-                            borderRadius: BorderRadius.only(
-                              bottomLeft: Radius.circular(1000),
-                              bottomRight: Radius.circular(1000),
-                            ),
-                            child: Image.asset(
-                              onBoardingData.image,
-                              fit: BoxFit.cover,
-                              width: MediaQuery.of(context).size.width,
-                            ),
+                          Stack(
+                            children: [
+                              ClipRRect(
+                                borderRadius: BorderRadius.only(
+                                  bottomLeft: Radius.circular(1000),
+                                  bottomRight: Radius.circular(1000),
+                                ),
+                                child: Image.asset(
+                                  onBoardingData.image,
+                                  fit: BoxFit.cover,
+                                  width: MediaQuery.of(context).size.width,
+                                ),
+                              ),
+                              Positioned(
+                                right: 16.w,
+                                top: 60.h,
+                                child: onBoardingProvider.currentPage != 2
+                                    ? InkWell(
+                                        onTap: () {
+                                          onBoardingProvider.onSkip(context);
+                                        },
+                                        child: Container(
+                                          height: 30.h,
+                                          width: 70.w,
+                                          // padding: EdgeInsets.symmetric(horizontal: 19.w,vertical: 6.h),
+                                          decoration: BoxDecoration(borderRadius: BorderRadius.circular(30.r), color: AppColors.white.withOpacity(.3)),
+                                          child: Center(
+                                            child: Text("Skip", style: GoogleFonts.montserrat(fontSize: 14.sp, fontWeight: FontWeight.w600, color: AppColors.white)),
+                                          ),
+                                        ),
+                                      )
+                                    : SizedBox(),
+                              )
+                            ],
                           ),
                           Container(
                             padding: EdgeInsets.symmetric(horizontal: 15),
@@ -78,8 +101,7 @@ class OnBoarding extends StatelessWidget {
                 mainAxisSize: MainAxisSize.max,
                 children: [
                   const SizedBox(height: 20),
-                  Consumer<OnBoardingProvider>(
-                      builder: (context, onBoardingProvider, child) {
+                  Consumer<OnBoardingProvider>(builder: (context, onBoardingProvider, child) {
                     return Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [

@@ -1,4 +1,3 @@
-import 'package:bahamas_connect/components/Bahamas_modal.dart';
 import 'package:bahamas_connect/components/Common_appbar.dart';
 import 'package:bahamas_connect/components/bahamas_button.dart';
 import 'package:bahamas_connect/components/bahamas_text_widget.dart';
@@ -156,19 +155,29 @@ class _EventCalenderScreenState extends State<EventCalenderScreen> with TickerPr
           ListView(
             padding: EdgeInsets.all(16),
             children: [
-              eventCard(
-                title: "Event Name",
-                address: "6391 Elgin St. Celina, Delaware 10299",
-                description: "Lorem ipsum dolor sit amet consectetur. Nec pharetra sit vitae eros posuere.",
-                imageUrl: AppAssets.banner1,
-                isCompleted: true,
+              InkWell(
+                onTap: (){
+                  Navigator.pushNamed(context,AppRoutes.completedEventDetails);
+                },
+                child: eventCard(
+                  title: "Event Name",
+                  address: "6391 Elgin St. Celina, Delaware 10299",
+                  description: "Lorem ipsum dolor sit amet consectetur. Nec pharetra sit vitae eros posuere.",
+                  imageUrl: AppAssets.banner1,
+                  isCompleted: true,
+                ),
               ),
-              eventCard(
-                title: "Event Name",
-                address: "1901 Thornridge Cir. Shiloh, Hawaii 81063",
-                description: "Lorem ipsum dolor sit amet consectetur. Nec pharetra sit vitae eros posuere.",
-                imageUrl: AppAssets.banner1,
-                isCompleted: true,
+              InkWell(
+                onTap: (){
+                  Navigator.pushNamed(context,AppRoutes.completedEventDetails);
+                },
+                child: eventCard(
+                  title: "Event Name",
+                  address: "1901 Thornridge Cir. Shiloh, Hawaii 81063",
+                  description: "Lorem ipsum dolor sit amet consectetur. Nec pharetra sit vitae eros posuere.",
+                  imageUrl: AppAssets.banner1,
+                  isCompleted: true,
+                ),
               ),
             ],
           )
@@ -441,7 +450,7 @@ class _EventCalenderScreenState extends State<EventCalenderScreen> with TickerPr
                 onTap: () {
                   Navigator.pushNamed(
                     context,
-                    AppRoutes.completedEventDetails,
+                    AppRoutes.reviewPage,
                   );
                 },
                 buttonText: "Review",

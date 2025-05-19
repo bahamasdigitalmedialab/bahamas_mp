@@ -33,6 +33,7 @@ import 'package:bahamas_connect/modules/polls_and_surveys/widgets/create_survey_
 import 'package:bahamas_connect/modules/polls_and_surveys/widgets/edit_surveys_screen.dart';
 import 'package:bahamas_connect/modules/polls_and_surveys/widgets/polls_download_screen.dart';
 import 'package:bahamas_connect/modules/polls_and_surveys/widgets/survey_download_screen.dart';
+import 'package:bahamas_connect/modules/review/pages/review_scrreen.dart';
 import 'package:bahamas_connect/modules/splash/splash.dart';
 import 'package:bahamas_connect/modules/terms_and_policies/terms_and_policies_screen.dart';
 import 'package:bahamas_connect/modules/terms_and_policies/widgets/about_us_screen.dart';
@@ -84,5 +85,6 @@ class RouteManager {
     AppRoutes.editThreadScreen: (context) => const EditThreadScreen(),
     AppRoutes.accessAnalyticsScreen: (context) => const AccessAnalyticsScreen(),
     AppRoutes.createNewEventScreen: (context) => const CreateNewEventScreen(),
+    AppRoutes.reviewPage: (context) => const ReviewPage(),
   };
 }

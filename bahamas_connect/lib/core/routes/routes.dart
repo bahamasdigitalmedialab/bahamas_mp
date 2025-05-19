@@ -40,4 +40,5 @@ class AppRoutes {
   static const editThreadScreen = "/editThreadScreen";
   static const accessAnalyticsScreen = "/accessAnalyticsScreen";
   static const createNewEventScreen = "/createNewEventScreen";
+  static const reviewPage = "/reviewPage";
 }
