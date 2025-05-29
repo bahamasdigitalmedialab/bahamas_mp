@@ -1,20 +1,22 @@
 import 'package:bahamas_connect/core/routes/route_manager.dart';
 import 'package:bahamas_connect/core/services/local/local_service.dart';
 import 'package:bahamas_connect/core/utils/app.provider.dart';
-import 'package:bahamas_connect/modules/authentication/provider/authentication_provider.dart';
-import 'package:bahamas_connect/modules/home/provider/dashboard_provider.dart';
-import 'package:bahamas_connect/modules/mp_team/provider/mp_team_provider.dart';
-import 'package:bahamas_connect/modules/onBoarding/provider/on_boarding_provider.dart';
-import 'package:bahamas_connect/modules/splash/provider/splash_provider.dart';
+import 'package:firebase_core/firebase_core.dart';
+import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_downloader/flutter_downloader.dart';
+import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:provider/provider.dart';
 import 'core/routes/routes.dart';
+import 'core/services/local/local_config.dart';
+import 'core/services/local/local_notification.dart';
 import 'core/services/local/shared_prefrences.dart';
-import 'core/services/navigator_service.dart';
+import 'core/services/network/notification_services.dart';
 import 'core/utils/app_colors.dart';
-import 'modules/massage/provider/massage_provider.dart';
+import 'firebase_options.dart';
+
 GlobalKey<NavigatorState> navKey = GlobalKey<NavigatorState>();
 SpUtil? sp;
 void lockOrientation() {
@@ -60,9 +62,45 @@ Future<void> initStartUpServices() async {
   lockOrientation();
 }
 
+Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
+  await Firebase.initializeApp();
+  print('Handling a background message: ${message.messageId}');
+}
+@pragma('vm:entry-point')
+Future<void> backgroundHandler(RemoteMessage message) async {
+  await Firebase.initializeApp();
+}
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await Firebase.initializeApp();
+  FirebaseMessaging messaging = FirebaseMessaging.instance;
+
+  await messaging.requestPermission(
+    alert: true,
+    badge: true,
+    sound: true,
+  );
+
+  FirebaseMessaging.onMessage.listen((RemoteMessage message) {
+    print('📥 Foreground message received: ${message.notification?.title}');
+  });
+
+  FirebaseMessaging.onMessageOpenedApp.listen((RemoteMessage message) {
+    print('🔗 User tapped on notification');
+  });
+
+  FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
+
+  await FlutterDownloader.initialize(
+        debug: true // optional: show logs in console
+    );
   sp = await SpUtil.getInstance();
+  String? token = await messaging.getToken();
+  print("fcmToken ==> $token");
+
+  sp?.putString(LocalConfig.fcmToken, token ?? "");
+  final token1 = sp?.getString(LocalConfig.fcmToken);
+  print("fcmToken ==> $token1");
   runApp(BahamasConnect());
 }
 
@@ -89,8 +127,12 @@ class _BahamasConnectState extends State<BahamasConnect> {
           debugShowCheckedModeBanner: false,
           navigatorKey: navKey,
           initialRoute: AppRoutes.splash,
-          routes: RouteManager.routes,
-
+          // routes: RouteManager.getroutes(RouteSettings("/")),
+          onGenerateRoute: (settings) {
+            final routes = RouteManager.getRoutes(settings) ;
+            final WidgetBuilder? builder = routes[settings.name] ;
+            return MaterialPageRoute(builder: builder!, settings: settings );
+          },
           theme: ThemeData(
             scaffoldBackgroundColor: AppColors.white,
             useMaterial3: true,

@@ -1,8 +1,14 @@
+
+import 'dart:developer';
+
 import '../../../core/utils/app_colors.dart';
 import 'package:bahamas_connect/modules/home/provider/dashboard_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
+
+import '../../../core/utils/app_date_time_formatter.dart';
+import '../provider/home_provider.dart';
 
 class HorizontalDatePicker extends StatefulWidget {
   const HorizontalDatePicker({super.key});
@@ -21,6 +27,7 @@ class _HorizontalDatePickerState extends State<HorizontalDatePicker> {
   @override
   Widget build(BuildContext context) {
     return Consumer<DashboardProvider>(builder: (context, homeProvider, child) {
+
       return Container(
         height: 100,
         // margin: EdgeInsets.all(16),
@@ -40,7 +47,18 @@ class _HorizontalDatePickerState extends State<HorizontalDatePicker> {
                 date.year == homeProvider.selectedDate.year;
 
             return GestureDetector(
-              onTap: () => setState(() => homeProvider.selectedDate = date),
+              onTap: () => setState(() {
+                homeProvider.selectedDate = date;
+
+                final dataProvider = Provider.of<HomeProvider>(context, listen: false);
+
+                final formatedDate =  DateTime.parse(date.toString()).toString();
+                final date1 =  changeDateYMD(formatedDate);
+                dataProvider.dateSelected = date1;
+                dataProvider.fetchHome(context);
+                log("this is selected formated date $date1");
+      
+              }),
               child: Container(
                 width: 42,
                 margin: EdgeInsets.symmetric(horizontal: 5, vertical: 10),

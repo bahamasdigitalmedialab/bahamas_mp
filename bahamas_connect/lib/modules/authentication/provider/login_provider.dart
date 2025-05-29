@@ -1,12 +1,15 @@
 import 'dart:developer';
 
 import 'package:bahamas_connect/modules/authentication/biometric/biometric_config.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../components/customSnackBar.dart';
 import '../../../core/routes/routes.dart';
 import '../../../core/services/local/local_config.dart';
+import '../../../core/services/remote/auth_response.dart';
 import '../../../core/services/repository/auth_repository.dart';
 import '../../../main.dart';
 
@@ -46,6 +49,13 @@ class LoginProvider extends ChangeNotifier{
     sp?.putBool(LocalConfig.isRememberMeChecked, value);
     notifyListeners();
   }
+  late List<String> _userRoles = [];
+
+  List<String> get userRoles => _userRoles;
+  setUserRoles(List<String> value){
+    _userRoles = value;
+    notifyListeners();
+  }
 //Set remember me Credentials
   Future<void> rememberCred() async {
     final prefs = await SharedPreferences.getInstance();
@@ -70,17 +80,26 @@ class LoginProvider extends ChangeNotifier{
      log("this is remember password ${prefs.getString(LocalConfig.rememberPassword)}");
 
   }
-
+  Future<void> saveUserToFirestore(User user, String fcmToken) async {
+    log("save to firestore called");
+    FirebaseFirestore.instance.collection('users').doc(user.id).set({
+      'uid': user.id,
+      'name': user.name,
+      'email': user.email,
+      'image': user.image,
+      'fcmToken': fcmToken,
+    });
+  }
   Future<void> login(BuildContext context) async {
     final prefs = await SharedPreferences.getInstance();
     final bool? isBiomatric = prefs.getBool(BiometricConfig.isBiometricEnabled);
-
+final fcmtoken = sp?.getString(LocalConfig.fcmToken);
     setLoading(true);
     notifyListeners();
     final AuthRepository authRepo = AuthRepository();
     final email = emailController.text;
     final password = passwordController.text;
-
+log(fcmtoken);
     try {
       log("$email $password");
       final response = await authRepo.login(email,password);
@@ -90,6 +109,7 @@ class LoginProvider extends ChangeNotifier{
         sp?.putString(LocalConfig.token, response.token ?? "");
         sp?.putString(LocalConfig.rememberEmail, email);
         sp?.putString(LocalConfig.rememberPassword, password);
+        sp?.putString(LocalConfig.constituencyId, response.user?.constituencyId ?? "");
         setLoading(false);
         notifyListeners();
         log("account approve status is ${response.user?.approveStatus == "pending"}");
@@ -104,11 +124,30 @@ class LoginProvider extends ChangeNotifier{
           // CustomSnackbar.redShowSnackBar("Account Approval", "Your Account is Approved");
 
 log("account Approval ==> Account is Approved");
+
+setUserRoles( response.user!.roles);
+Future<void> saveStringList(List<String> list) async {
+  SharedPreferences prefs = await SharedPreferences.getInstance();
+  await prefs.setStringList(LocalConfig.roles, list);
+}
+saveStringList(response.user!.roles);
+final User = response.user;
+
+
+// await sp?.putStringList(LocalConfig.roles, response.user!.roles);
+// final dynamic roles = sp?.getStringList(LocalConfig.roles);
+// log(roles[1]);
+            // userRoles = response.user!.roles;
+
+
+sp?.putString(LocalConfig.loginType, response.user!.type);
+          await saveUserToFirestore(User!, fcmtoken);
           await Navigator.pushNamedAndRemoveUntil(
             navKey.currentContext!,
             AppRoutes.dashboard,
                 (route) => false,
           );
+
         }
         return;
       } else {
@@ -117,8 +156,10 @@ log("account Approval ==> Account is Approved");
 
         // _showErrorDialog(context, "Else Login Failed", response.message);
       }
-    } catch (e) {
+    } catch (e,stacked) {
+      log("this stacked error ==> $stacked");
       CustomSnackbar.redShowSnackBar("Catch Error", e.toString());
+
       // _showErrorDialog(context, "Catch Error", e.toString());
     } finally {
      setLoading(false);

@@ -186,9 +186,11 @@ class BahamasTextFormField extends StatelessWidget {
                   fillColor: fillColor,
                   errorMaxLines: 3,
                   hintText: hintText,
+
                   hintStyle: GoogleFonts.montserrat(
                       fontSize: 14,
                       fontWeight: FontWeight.w500,
+
                       color: AppColors.placeholder),
                   suffixIcon: isPassword
                       ? InkWell(

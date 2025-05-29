@@ -3,6 +3,9 @@ import 'package:image_picker/image_picker.dart';
 
 class MyProfileProvider with ChangeNotifier {
   TextEditingController countryCodeController = TextEditingController();
+  TextEditingController fullNameCController = TextEditingController();
+  TextEditingController bioController = TextEditingController();
+
   String? areaName;
   List areaNameList = ["Jaipur", "Nagour", "Ajmer"];
 

@@ -1,0 +1,330 @@
+import 'dart:convert';
+import 'dart:developer';
+import 'dart:io';
+
+import 'package:bahamas_connect/core/services/remote/thread_response.dart';
+import 'package:bahamas_connect/modules/event_calender/models/event_list_model.dart';
+import 'package:bahamas_connect/modules/event_calender/models/event_model.dart';
+import 'package:bahamas_connect/modules/event_calender/models/feedbackCreate_model.dart';
+import 'package:flutter/cupertino.dart';
+import 'package:http/http.dart' as http;
+import 'package:shared_preferences/shared_preferences.dart';
+import '../../../main.dart';
+import '../../../models/constituency_model.dart';
+import '../../../modules/event_calender/models/feedback_question_model.dart';
+import '../../utils/api_constants.dart';
+import '../../utils/utils.dart';
+import '../local/local_config.dart';
+import '../network/networkapiServices.dart';
+
+
+
+class EventRepository {
+
+
+
+  Future<FeedbackListModel?> getFeedback(String eventId) async {
+    final url = Uri.parse(BhamasaApiConstant.getFeedBackQuestion + eventId);
+
+    final sp = await SharedPreferences.getInstance();
+    final token = sp.getString(LocalConfig.token);
+    // final eventId = sp.getString(LocalConfig.feedbackEventId);
+
+    if (token == null || token.isEmpty) {
+      Utils.toastMessage("Authentication token not found");
+      return null;
+    }
+
+    final headers = {
+      "Content-Type": "application/json",
+      "Authorization": "Bearer $token",
+    };
+
+    try {
+final response = await http.get(url, headers: headers);
+
+      final jsonResponse = jsonDecode(response.body);
+log("${response.statusCode} <== this is response response");
+      if (jsonResponse['status'] == 200 || jsonResponse['status'] == 201) {
+        log("${response.statusCode} <== response");
+        return FeedbackListModel.fromJson(jsonResponse);
+      } else {
+        Utils.toastMessage(jsonResponse['message'] ?? "Failed to Save FeedBack Questions");
+        return null;
+      }
+    } catch (e ,stacked) {
+      print("Error Saving FeedBack Questions: $e");
+      print("Error Saving FeedBack Questions: $stacked");
+      Utils.toastMessage("An error occurred while Saving FeedBack Questions");
+      return null;
+    }
+  }
+  Future<ThreadResponse?> createFeedbackQuestion(List<FeedbackQuestionModel> questions
+    ) async
+  {
+    final url = Uri.parse(BhamasaApiConstant.createFeedBackQuestion);
+
+    final sp = await SharedPreferences.getInstance();
+    final token = sp.getString(LocalConfig.token);
+    final eventId = sp.getString(LocalConfig.feedbackEventId);
+
+    if (token == null || token.isEmpty) {
+      Utils.toastMessage("Authentication token not found");
+      return null;
+    }
+    final Map<String, dynamic>data = {
+      "event_id": eventId,
+      "qna": questions.map((q) => q.toJson()).toList(),
+    };
+
+
+    final headers = {
+      "Content-Type": "application/json",
+      "Authorization": "Bearer $token",
+    };
+
+    try {
+final response = await http.post(url, headers: headers, body: jsonEncode(data));
+
+      final jsonResponse = jsonDecode(response.body);
+log("${response.statusCode} <== this is response response");
+      if (jsonResponse['status'] == 200 || jsonResponse['status'] == 201) {
+        log("${response.statusCode} <== response");
+        return ThreadResponse.fromJson(jsonResponse);
+      } else {
+        Utils.toastMessage(jsonResponse['message'] ?? "Failed to Save FeedBack Questions");
+        return null;
+      }
+    } catch (e ,stacked) {
+      print("Error Saving FeedBack Questions: $e");
+      print("Error Saving FeedBack Questions: $stacked");
+      Utils.toastMessage("An error occurred while Saving FeedBack Questions");
+      return null;
+    }
+  }
+  Future<EventResponse?> createEvent(String title,String venue, String categoryId, String eventDate,
+      String eventTime,String description) async
+  {
+    final url = Uri.parse(BhamasaApiConstant.createEvent);
+
+    final sp = await SharedPreferences.getInstance();
+    final token = sp.getString(LocalConfig.token);
+    final imageUrl = sp.getString(LocalConfig.uploadedImage);
+    final constituencyId = sp.getString(LocalConfig.constituencyId);
+   final  is_rsvp = false;
+
+    if (token == null || token.isEmpty) {
+      Utils.toastMessage("Authentication token not found");
+      return null;
+    }
+    final Map<String, dynamic>data = {
+      "title": title,
+      "venue": venue,
+      "is_rsvp": is_rsvp,
+      "constituency_id": constituencyId,
+      "category_id": categoryId,
+      "date": eventDate,
+      "time": eventTime,
+      "description": description,
+      "image": imageUrl,
+    };
+    final headers = {
+      "Content-Type": "application/json",
+      "Authorization": "Bearer $token",
+    };
+
+    try {
+final response = await http.post(url, headers: headers, body: jsonEncode(data));
+
+      final jsonResponse = jsonDecode(response.body);
+log("${response.statusCode} <== this is response response");
+      if (jsonResponse['status'] == 201) {
+        log("${response.statusCode} <== response");
+        return EventResponse.fromJson(jsonResponse);
+      } else {
+        Utils.toastMessage(jsonResponse['message'] ?? "Failed to create Event");
+        return null;
+      }
+    } catch (e ,stacked) {
+      print("Error creating Event: $e");
+      print("Error creating Event: $stacked");
+      Utils.toastMessage("An error occurred while creating Event");
+      return null;
+    }
+  }
+  Future<ThreadResponse?> submitRsvp(String status, String eventId) async {
+    final url = Uri.parse(BhamasaApiConstant.submitRsvp + eventId);
+
+    final sp = await SharedPreferences.getInstance();
+    final token = sp.getString(LocalConfig.token);
+
+    if (token == null || token.isEmpty) {
+      Utils.toastMessage("Authentication token not found");
+      return null;
+    }
+    final Map<String, dynamic>data = {
+   'status': status
+    };
+    final headers = {
+      "Content-Type": "application/json",
+      "Authorization": "Bearer $token",
+    };
+
+    try {
+final response = await http.post(url, headers: headers, body: jsonEncode(data));
+      final jsonResponse = jsonDecode(response.body);
+log("${response.statusCode} <== this is response");
+      if (jsonResponse['status'] == 200) {
+        log("${response.statusCode} <== response");
+
+        return ThreadResponse.fromJson(jsonResponse);
+
+      } else {
+        Utils.toastMessage(jsonResponse['message'] ?? "Failed to submit Rsvp");
+        return null;
+      }
+    } catch (e ,stacked) {
+      print("Error submitting Rsvp: $e");
+      print("Error submitting Rsvp: $stacked");
+      Utils.toastMessage("An error occurred while submitting Rsvp");
+      return null;
+    }
+  }
+  Future<EventDetailModel?> fetchEventDetails(String eventId) async {
+    final url = Uri.parse(BhamasaApiConstant.eventDetail + eventId);
+
+    final sp = await SharedPreferences.getInstance();
+    final token = sp.getString(LocalConfig.token);
+
+    if (token == null || token.isEmpty) {
+      Utils.toastMessage("Authentication token not found");
+      return null;
+    }
+
+    final headers = {
+      "Content-Type": "application/json",
+      "Authorization": "Bearer $token",
+    };
+
+    try {
+final response = await http.get(url, headers: headers);
+      final jsonResponse = jsonDecode(response.body);
+log("${response.statusCode} <== this is response response");
+      if (jsonResponse['status'] == 200) {
+        log("${response.statusCode} <== response");
+
+        return EventDetailModel.fromJson(jsonResponse);
+      } else {
+        Utils.toastMessage(jsonResponse['message'] ?? "Failed to load Event Detail");
+        return null;
+      }
+    } catch (e ,stacked) {
+      print("Error loading Event Detail: $e");
+      print("Error loading Event Detail: $stacked");
+      Utils.toastMessage("An error occurred while loading Event Detail");
+      return null;
+    }
+  }
+
+  Future<EventListModel?> fetchEventList(String key) async {
+    final url = Uri.parse(BhamasaApiConstant.eventList + key);
+
+    final sp = await SharedPreferences.getInstance();
+    final token = sp.getString(LocalConfig.token);
+
+    if (token == null || token.isEmpty) {
+      Utils.toastMessage("Authentication token not found");
+      return null;
+    }
+
+    final headers = {
+      "Content-Type": "application/json",
+      "Authorization": "Bearer $token",
+    };
+
+    try {
+final response = await http.get(url, headers: headers);
+      final response1 = await http.get(url, headers: headers);
+      final jsonResponse = jsonDecode(response.body);
+log("${response.statusCode} <== this is response response");
+      if (jsonResponse['status'] == 200) {
+        log("${response.statusCode} <== response");
+
+        return EventListModel.fromJson(jsonResponse);
+      } else {
+        Utils.toastMessage(jsonResponse['message'] ?? "Failed to load Event List");
+        return null;
+      }
+    } catch (e ,stacked) {
+      print("Error loading Event List: $e");
+      print("Error loading Event List: $stacked");
+      Utils.toastMessage("An error occurred while loading Event List");
+      return null;
+    }
+  }
+  Future<ThreadResponse> uploadImage(File imageFile) async {
+    try {
+      var request = http.MultipartRequest(
+        'POST',
+        Uri.parse(BhamasaApiConstant.uploadImage),
+      );
+
+      // Add headers
+      request.headers.addAll({
+        "Content-Type": "multipart/form-data",
+        "Connection": "Keep-Alive",
+      });
+
+      // Add the image file
+      request.files.add(await http.MultipartFile.fromPath(
+        'file', // should match API's expected field name
+        imageFile.path,
+      ));
+
+      // Add the 'type' field (if needed)
+      request.fields['type'] = 'image';
+
+      // Send request
+      final response = await request.send();
+      final responseData = await response.stream.bytesToString();
+
+      if (response.statusCode == 200) {
+        final jsonRes = json.decode(responseData);
+
+        // ✅ Extract image URL from result array
+        final String? imageUrl = (jsonRes['result'] as List).isNotEmpty
+            ? jsonRes['result'][0]
+            : null;
+        log("this is log ${response.statusCode.toString() } $imageUrl");
+        if (jsonRes['status'] == true && imageUrl != null) {
+          // ✅ Update the provider with the uploaded image URL
+          // context.read<AuthenticationProvider>().setUploadedImageUrl(imageUrl);
+          sp?.putString(LocalConfig.uploadedImage, imageUrl);
+
+// authProvider.setUploadedImageUrl(imageUrl);
+          return ThreadResponse.fromJson({
+            'status': true,
+            'message': jsonRes['message'] ?? 'Image updated successfully',
+          });
+        } else {
+          return ThreadResponse.fromJson({
+            'status': false,
+            'message': jsonRes['message'] ?? 'Image upload failed',
+          });
+        }
+      } else {
+        final jsonRes = json.decode(responseData);
+        return ThreadResponse.fromJson({
+          'status': false,
+          'message': jsonRes['message'] ?? 'Image update failed',
+        });
+      }
+    } catch (e) {
+      return ThreadResponse.fromJson({
+        'status': false,
+        'message': 'Network error: $e',
+      });
+    }
+  }
+
+}

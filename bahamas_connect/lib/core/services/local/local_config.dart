@@ -1,6 +1,10 @@
 class LocalConfig {
   static const profileTag = 'profileTag';
+  static const roles = "Guest";
+
   static const userId = 'userId';
+  static const constituencyId = 'constituencyId';
+  static const feedbackEventId = 'feedbackEventId';
   static const fcmToken = 'fcmToken';
   static const isSliderComplete = 'isSliderComplete';
   static const isLogin = 'isLogin';
@@ -16,9 +20,10 @@ class LocalConfig {
   static const countryCode = 'countryCode';
   static const mobNo = 'mobNo';
   static const isEmailVerified = 'isEmailVerified';
-  static const loginType = 'loginType';
+  static const loginType = 'Guest';
   static const rememberCred = 'rememberCred';
   static const uploadGovernmentID = 'uploadGovernmentID';
+  static const uploadedImage = 'uploadImage';
   static const selectConstituency = 'selectConstituency';
   static const token = 'token';
   static const mpId = 'mpId';
@@ -32,6 +37,8 @@ class LocalConfig {
 
 class LocalDataBase {
   static String? userId;
+  static String? roles;
+
   static String? id;
   static String? name;
   static String? email;

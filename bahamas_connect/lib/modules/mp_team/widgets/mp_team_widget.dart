@@ -2,31 +2,41 @@ import 'package:bahamas_connect/components/Bahamas_modal.dart';
 import 'package:bahamas_connect/components/bahamas_button.dart';
 import 'package:bahamas_connect/components/sizes_box.dart';
 import 'package:bahamas_connect/core/routes/routes.dart';
+import 'package:bahamas_connect/modules/mp_team/provider/mp_team_add_edit_model.dart';
 import 'package:bahamas_connect/modules/mp_team/provider/mp_team_provider.dart';
 import 'package:provider/provider.dart';
+import '../../../core/services/local/local_config.dart';
 import '../../../core/utils/app_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../../components/bahamas_text_widget.dart';
+import '../../../core/utils/utils.dart';
+import '../../../main.dart';
+import '../mp_team_list_model.dart';
 
 class MpTeamWidget extends StatelessWidget {
+  final MpTeam member;
   final bool isActivated;
   final String? title;
   final String? role;
   final String? mail;
 final String memberId;
+final String? lastLogin;
   final String? time;
    const MpTeamWidget(
       {super.key,
+        required this.member,
       required this.isActivated,
       this.title,
       required this.memberId,
+       this.lastLogin,
       this.role,
       this.mail,
       this.time});
 
   @override
   Widget build(BuildContext context) {
+    var roles = sp?.getStringList(LocalConfig.roles);
     final mpProvider = context.watch<MpTeamProvider>();
     return Container(
       width: w,
@@ -114,7 +124,7 @@ final String memberId;
             text: TextSpan(
               children: [
                 TextSpan(
-                  text: "Last Login",
+                  text: "Last Login : ",
                   style: GoogleFonts.montserrat(
                       fontSize: 10,
                       fontWeight: FontWeight.w700,
@@ -122,7 +132,7 @@ final String memberId;
                       height: 1.5),
                 ),
                 TextSpan(
-                    text: " Time 09: 00: 08 : AM",
+                    text: lastLogin ?? "Null",
                     style: GoogleFonts.montserrat(
                         fontSize: 10,
                         fontWeight: FontWeight.w600,
@@ -140,13 +150,14 @@ final String memberId;
                   textSize: 12,
                   radius: BorderRadius.circular(5),
                   onTap: () {
+                    roles!.contains("Team Manager") ?{
                     if (isActivated) {
                       showDialog(
                         context: context,
                         barrierDismissible: false,
                         builder: (context) => BahamasModal(
                           title: 'Are you sure?',
-                          message: 'Do you want to Deactivate this member now?',
+                          message: 'Do you want to Activate this member now?',
                           buttonText: 'Yes, Confirm',
                           topColor: AppColors.green,
                           iconData: Icons.power_settings_new_rounded,
@@ -162,15 +173,16 @@ final String memberId;
 
                           },
                         ),
-                      );
-                    } else {
+                      )
+                    }
+                    else {
                       showDialog(
                         context: context,
                         barrierDismissible: false,
                         builder: (context) => BahamasModal(
                           title: 'Are you sure?',
                           message:
-                              'Do you really want to Activate this member?',
+                              'Do you really want to Deactivate this member?',
                           buttonText: 'Yes, Confirm',
                           topColor: AppColors.grey,
                           iconData: Icons.power_settings_new_rounded,
@@ -186,8 +198,9 @@ final String memberId;
 
                           },
                         ),
-                      );
+                      )
                     }
+                  } : Utils.unAuthtoastMessage();
                   },
                   buttonColor:
                       isActivated ? AppColors.green : AppColors.primary,
@@ -201,9 +214,10 @@ final String memberId;
                   height: 35,
                   textSize: 12,
                   radius: BorderRadius.circular(5),
-                  onTap: () {
-                    Navigator.pushNamed(context, AppRoutes.editMember);
-                  },
+                  onTap: roles!.contains("Team Manager") ?() {
+
+                    Navigator.pushNamed(context, AppRoutes.editMember, arguments: {"model" : member});
+                  } : ()=> Utils.unAuthtoastMessage(),
                   buttonText: "Edit",
                   fontWeight: FontWeight.w700,
                   textColor: AppColors.black,

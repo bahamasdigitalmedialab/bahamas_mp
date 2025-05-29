@@ -1,12 +1,16 @@
 import 'package:bahamas_connect/components/bahamas_text_widget.dart';
 import 'package:bahamas_connect/components/sizes_box.dart';
 import 'package:bahamas_connect/core/routes/routes.dart';
+import 'package:bahamas_connect/core/services/local/local_config.dart';
 import 'package:bahamas_connect/core/utils/app_assets.dart';
+import 'package:bahamas_connect/modules/my_profile/provider/profile_provider.dart';
 import '../../../core/utils/app_colors.dart';
 import 'package:bahamas_connect/modules/my_profile/provider/my_profile_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:provider/provider.dart';
+
+import '../../../main.dart';
 
 
 class ProfileDrawer extends StatefulWidget {
@@ -35,158 +39,315 @@ class _ProfileDrawerState extends State<ProfileDrawer> {
           height: MediaQuery.of(context).size.height,
           child: ListView(
             children: [
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: [
-                  hSizedBox4,
-                  SizedBox(
-                    height: 103,
-                    width: 103,
-                    child: Stack(
-                      children: [
-                        Container(
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            border: Border.all(color: AppColors.primary.withOpacity(0.3), width: 2),
-                          ),
-                          child: ClipRRect(
-                            borderRadius: BorderRadius.circular(100),
-                            child: Image.network(
-                              "",
-                              height: 100,
-                              width: 100,
-                              fit: BoxFit.cover,
-                              errorBuilder: (context, error, stackTrace) {
-                                return Image.asset(
-                                  AppAssets.user1,
-                                  height: 100,
-                                  width: 100,
-                                  fit: BoxFit.cover,
-                                );
-                              },
+              Consumer<ProfileProvider>(builder: (context, profileProvider, child) {
+                final profile = profileProvider.profile?.data;
+                return              Column(
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    hSizedBox4,
+                    SizedBox(
+                      height: 103,
+                      width: 103,
+                      child: Stack(
+                        children: [
+                          Container(
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              border: Border.all(color: AppColors.primary.withOpacity(0.3), width: 2),
+                            ),
+                            child: ClipRRect(
+                              borderRadius: BorderRadius.circular(100),
+                              child: Image.network(
+                                "",
+                                height: 100,
+                                width: 100,
+                                fit: BoxFit.cover,
+                                errorBuilder: (context, error, stackTrace) {
+                                  return Image.asset(
+                                    AppAssets.user1,
+                                    height: 100,
+                                    width: 100,
+                                    fit: BoxFit.cover,
+                                  );
+                                },
+                              ),
                             ),
                           ),
-                        ),
-                        // Positioned(
-                        //   right: 0,
-                        //   bottom: 4,
-                        //   child: Container(
-                        //     height: 30,
-                        //     width: 30,
-                        //     decoration: BoxDecoration(color: AppColors.primary, shape: BoxShape.circle),
-                        //     child: Icon(
-                        //       Icons.camera_alt_outlined,
-                        //       color: AppColors.white,
-                        //       size: 20,
-                        //     ),
-                        //   ),
-                        // ),
-                      ],
+                          // Positioned(
+                          //   right: 0,
+                          //   bottom: 4,
+                          //   child: Container(
+                          //     height: 30,
+                          //     width: 30,
+                          //     decoration: BoxDecoration(color: AppColors.primary, shape: BoxShape.circle),
+                          //     child: Icon(
+                          //       Icons.camera_alt_outlined,
+                          //       color: AppColors.white,
+                          //       size: 20,
+                          //     ),
+                          //   ),
+                          // ),
+                        ],
+                      ),
                     ),
-                  ),
-                  hSizedBox1,
-                  BahamasTextWidget(
-                    text: "Esther Howard",
-                    fontSize: 19,
-                  ),
-                  BahamasTextWidget(
-                    text: "esther.howard@gmail.com",
-                    fontSize: 14,
-                    fontWeight: FontWeight.w500,
-                    color: AppColors.grey,
-                  ),
-                  hSizedBox2,
-                  profileTile(
-                    title: "My Profile",
-                    image: AppAssets.userProfileIcon,
-                    onTap: () {
-                      Navigator.pushNamed(context, AppRoutes.myProfileScreen);
-                    },
-                  ),
-                  profileTile(
-                    title: "Access Forums",
-                    image: AppAssets.accessFourmsProfileIcon,
-                    onTap: () {
-                      Navigator.pushNamed(
-                        context,
-                        AppRoutes.accessForums,
-                      );
-                    },
-                  ),
-                  profileTile(
-                    title: "Access Issues Reported",
-                    image: AppAssets.issuesProfileIcon,
-                    onTap: () {
-                      Navigator.pushNamed(
-                        context,
-                        AppRoutes.issuesReported,
-                      );
-                    },
-                  ),
-                  profileTile(
-                    title: "Calendar",
-                    image: AppAssets.calendarProfileIcon,
-                    onTap: () {
-                      Navigator.pushNamed(
-                        context,
-                        AppRoutes.eventCalender,
-                      );
-                    },
-                  ),
-                  profileTile(
-                    title: "Polls & Surveys",
-                    image: AppAssets.pollProfileIcon,
-                    onTap: () {
-                      Navigator.pushNamed(context, AppRoutes.pollsAndSurveysScreen);
-                    },
-                  ),
-                  profileTile(
-                    title: "Access Analytics",
-                    image: AppAssets.analyticsIcon,
-                    onTap: () {
-                      Navigator.pushNamed(context, AppRoutes.accessAnalyticsScreen);
-                    },
-                  ),
-                  profileTile(
-                    title: "Manage Policy Changes",
-                    image: AppAssets.policyProfileIcon,
-                    onTap: () {
-                      Navigator.pushNamed(
-                        context,
-                        AppRoutes.managePolicyScreen,
-                      );
-                    },
-                  ),
-                  profileTile(title: "Notifications", image: AppAssets.notificationIcon, onTap: () {}, isNotification: true),
-                  profileTile(
-                    title: "About us",
-                    image: AppAssets.policyProfileIcon,
-                    onTap: () {
-                      Navigator.pushNamed(
-                        context,
-                        AppRoutes.termsAndPoliciesScreen,
-                      );
-                    },
-                  ),
-                  profileTile(
-                    title: "Change Password",
-                    image: AppAssets.lockIcon,
-                    onTap: () {
-                      Navigator.pushNamed(
-                        context,
-                        AppRoutes.changePasswordScreen,
-                      );
-                    },
-                  ),
-                  profileTile(
-                    title: "Logout",
-                    image: AppAssets.logoutIcon,
-                    onTap: () {
-                     Navigator.pushNamedAndRemoveUntil(context,AppRoutes.signin,(route) => false);
-                    },
-                  ),
-                ],
-              ),
+                    hSizedBox1,
+                    BahamasTextWidget(
+                      text: profile?.name ?? "N/a"
+                      ,
+                      fontSize: 19,
+                    ),
+                    BahamasTextWidget(
+                      text: profile?.email ?? "N/a",
+                      fontSize: 14,
+                      fontWeight: FontWeight.w500,
+                      color: AppColors.grey,
+                    ),
+                    hSizedBox2,
+                    profileTile(
+                      title: "My Profile",
+                      image: AppAssets.userProfileIcon,
+                      onTap: () {
+                        Navigator.pushNamed(context, AppRoutes.myProfileScreen);
+                      },
+                    ),
+                    profileTile(
+                      title: "Access Forums",
+                      image: AppAssets.accessFourmsProfileIcon,
+                      onTap: () {
+                        Navigator.pushNamed(
+                          context,
+                          AppRoutes.accessForums,
+                        );
+                      },
+                    ),
+                    profileTile(
+                      title: "Access Issues Reported",
+                      image: AppAssets.issuesProfileIcon,
+                      onTap: () {
+                        Navigator.pushNamed(
+                          context,
+                          AppRoutes.issuesReported,
+                        );
+                      },
+                    ),
+                    profileTile(
+                      title: "Calendar",
+                      image: AppAssets.calendarProfileIcon,
+                      onTap: () {
+                        Navigator.pushNamed(
+                          context,
+                          AppRoutes.eventCalender,
+                        );
+                      },
+                    ),
+                    profileTile(
+                      title: "Polls & Surveys",
+                      image: AppAssets.pollProfileIcon,
+                      onTap: () {
+                        Navigator.pushNamed(context, AppRoutes.pollsAndSurveysScreen);
+                      },
+                    ),
+                    profileTile(
+                      title: "Access Analytics",
+                      image: AppAssets.analyticsIcon,
+                      onTap: () {
+                        Navigator.pushNamed(context, AppRoutes.accessAnalyticsScreen);
+                      },
+                    ),
+                    profileTile(
+                      title: "Manage Policy Changes",
+                      image: AppAssets.policyProfileIcon,
+                      onTap: () {
+                        Navigator.pushNamed(
+                          context,
+                          AppRoutes.managePolicyScreen,
+                        );
+                      },
+                    ),
+                    profileTile(title: "Notifications", image: AppAssets.notificationIcon, onTap: () {}, isNotification: true),
+                    profileTile(
+                      title: "About us",
+                      image: AppAssets.policyProfileIcon,
+                      onTap: () {
+                        Navigator.pushNamed(
+                          context,
+                          AppRoutes.termsAndPoliciesScreen,
+                        );
+                      },
+                    ),
+                    profileTile(
+                      title: "Change Password",
+                      image: AppAssets.lockIcon,
+                      onTap: () {
+                        Navigator.pushNamed(
+                          context,
+                          AppRoutes.changePasswordScreen,
+                        );
+                      },
+                    ),
+                    profileTile(
+                      title: "Logout",
+                      image: AppAssets.logoutIcon,
+                      onTap: () {
+                        sp?.putString(LocalConfig.token, "SignIn");
+                        Navigator.pushNamedAndRemoveUntil(context,AppRoutes.signin,(route) => false);
+                      },
+                    ),
+                  ],
+                );
+              },),
+              // Column(
+              //   crossAxisAlignment: CrossAxisAlignment.center,
+              //   children: [
+              //     hSizedBox4,
+              //     SizedBox(
+              //       height: 103,
+              //       width: 103,
+              //       child: Stack(
+              //         children: [
+              //           Container(
+              //             decoration: BoxDecoration(
+              //               shape: BoxShape.circle,
+              //               border: Border.all(color: AppColors.primary.withOpacity(0.3), width: 2),
+              //             ),
+              //             child: ClipRRect(
+              //               borderRadius: BorderRadius.circular(100),
+              //               child: Image.network(
+              //                 "",
+              //                 height: 100,
+              //                 width: 100,
+              //                 fit: BoxFit.cover,
+              //                 errorBuilder: (context, error, stackTrace) {
+              //                   return Image.asset(
+              //                     AppAssets.user1,
+              //                     height: 100,
+              //                     width: 100,
+              //                     fit: BoxFit.cover,
+              //                   );
+              //                 },
+              //               ),
+              //             ),
+              //           ),
+              //           // Positioned(
+              //           //   right: 0,
+              //           //   bottom: 4,
+              //           //   child: Container(
+              //           //     height: 30,
+              //           //     width: 30,
+              //           //     decoration: BoxDecoration(color: AppColors.primary, shape: BoxShape.circle),
+              //           //     child: Icon(
+              //           //       Icons.camera_alt_outlined,
+              //           //       color: AppColors.white,
+              //           //       size: 20,
+              //           //     ),
+              //           //   ),
+              //           // ),
+              //         ],
+              //       ),
+              //     ),
+              //     hSizedBox1,
+              //     BahamasTextWidget(
+              //       text: "Esther Howard",
+              //       fontSize: 19,
+              //     ),
+              //     BahamasTextWidget(
+              //       text: "esther.howard@gmail.com",
+              //       fontSize: 14,
+              //       fontWeight: FontWeight.w500,
+              //       color: AppColors.grey,
+              //     ),
+              //     hSizedBox2,
+              //     profileTile(
+              //       title: "My Profile",
+              //       image: AppAssets.userProfileIcon,
+              //       onTap: () {
+              //         Navigator.pushNamed(context, AppRoutes.myProfileScreen);
+              //       },
+              //     ),
+              //     profileTile(
+              //       title: "Access Forums",
+              //       image: AppAssets.accessFourmsProfileIcon,
+              //       onTap: () {
+              //         Navigator.pushNamed(
+              //           context,
+              //           AppRoutes.accessForums,
+              //         );
+              //       },
+              //     ),
+              //     profileTile(
+              //       title: "Access Issues Reported",
+              //       image: AppAssets.issuesProfileIcon,
+              //       onTap: () {
+              //         Navigator.pushNamed(
+              //           context,
+              //           AppRoutes.issuesReported,
+              //         );
+              //       },
+              //     ),
+              //     profileTile(
+              //       title: "Calendar",
+              //       image: AppAssets.calendarProfileIcon,
+              //       onTap: () {
+              //         Navigator.pushNamed(
+              //           context,
+              //           AppRoutes.eventCalender,
+              //         );
+              //       },
+              //     ),
+              //     profileTile(
+              //       title: "Polls & Surveys",
+              //       image: AppAssets.pollProfileIcon,
+              //       onTap: () {
+              //         Navigator.pushNamed(context, AppRoutes.pollsAndSurveysScreen);
+              //       },
+              //     ),
+              //     profileTile(
+              //       title: "Access Analytics",
+              //       image: AppAssets.analyticsIcon,
+              //       onTap: () {
+              //         Navigator.pushNamed(context, AppRoutes.accessAnalyticsScreen);
+              //       },
+              //     ),
+              //     profileTile(
+              //       title: "Manage Policy Changes",
+              //       image: AppAssets.policyProfileIcon,
+              //       onTap: () {
+              //         Navigator.pushNamed(
+              //           context,
+              //           AppRoutes.managePolicyScreen,
+              //         );
+              //       },
+              //     ),
+              //     profileTile(title: "Notifications", image: AppAssets.notificationIcon, onTap: () {}, isNotification: true),
+              //     profileTile(
+              //       title: "About us",
+              //       image: AppAssets.policyProfileIcon,
+              //       onTap: () {
+              //         Navigator.pushNamed(
+              //           context,
+              //           AppRoutes.termsAndPoliciesScreen,
+              //         );
+              //       },
+              //     ),
+              //     profileTile(
+              //       title: "Change Password",
+              //       image: AppAssets.lockIcon,
+              //       onTap: () {
+              //         Navigator.pushNamed(
+              //           context,
+              //           AppRoutes.changePasswordScreen,
+              //         );
+              //       },
+              //     ),
+              //     profileTile(
+              //       title: "Logout",
+              //       image: AppAssets.logoutIcon,
+              //       onTap: () {
+              //        Navigator.pushNamedAndRemoveUntil(context,AppRoutes.signin,(route) => false);
+              //       },
+              //     ),
+              //   ],
+              // ),
             ],
           ),
         )
@@ -230,16 +391,16 @@ class _ProfileDrawerState extends State<ProfileDrawer> {
                     width: 40.w,
                     child: FittedBox(
                         fit: BoxFit.fill,
-                        child: Consumer<MyProfileProvider>(
-                          builder: (BuildContext context, controller, Widget? child) {
+                        child: Consumer<ProfileProvider>(
+                          builder: (BuildContext context, profileProvider, Widget? child) {
                             return Switch(
                                 activeTrackColor: AppColors.primary,
                                 overlayColor: WidgetStateProperty.all(AppColors.primary),
                                 inactiveTrackColor: AppColors.primary.withOpacity(.2),
                                 trackOutlineColor: WidgetStateProperty.all(AppColors.primary),
                                 inactiveThumbColor: AppColors.primary,
-                                value: controller.isNotification,
-                                onChanged: (value) => controller.updateNotification(value));
+                                value: profileProvider.isNotification,
+                                onChanged: (value) => profileProvider.updateNotification(value));
                           },
                         )),
                   )

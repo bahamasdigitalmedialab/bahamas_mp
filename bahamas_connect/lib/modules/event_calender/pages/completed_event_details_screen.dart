@@ -1,14 +1,19 @@
+import 'dart:developer';
+
 import 'package:bahamas_connect/components/Common_appbar.dart';
 import 'package:bahamas_connect/components/bahamas_button.dart';
 import 'package:bahamas_connect/components/bahamas_text_widget.dart';
 import 'package:bahamas_connect/components/sizes_box.dart';
 import 'package:bahamas_connect/core/utils/app_assets.dart';
+import 'package:bahamas_connect/modules/event_calender/provider/event_provider.dart';
+import 'package:provider/provider.dart';
 import '../../../core/utils/app_colors.dart';
 import 'package:flutter/material.dart';
 
 
 class CompletedEventDetailsScreen extends StatefulWidget {
-  const CompletedEventDetailsScreen({super.key});
+  final String eventId;
+  const CompletedEventDetailsScreen({super.key, required this.eventId});
 
   @override
   State<CompletedEventDetailsScreen> createState() =>
@@ -17,6 +22,16 @@ class CompletedEventDetailsScreen extends StatefulWidget {
 
 class _CompletedEventDetailsScreenState
     extends State<CompletedEventDetailsScreen> {
+  @override
+  void initState() {
+    // TODO: implement initState
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final eventProvider = Provider.of<EventProvider>(context, listen: false);
+      // messageProvider.fetchUsers();
+      log("this is selected event id ==> ${widget.eventId}");
+    });
+  }
   @override
   Widget build(BuildContext context) {
     return Scaffold(

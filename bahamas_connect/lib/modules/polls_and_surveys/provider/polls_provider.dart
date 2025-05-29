@@ -38,7 +38,7 @@ class PollsProvider extends ChangeNotifier {
    notifyListeners();
  }
 
-  List categoryList = ["Category 1", "Category 2", "Category 3", "Category 4", "Category 5"];
+  List categoryList = ["General Event","MP’s Public Appearance","Project"];
   String? category;
   void changeCategory(String categoryS) {
     category = categoryS;

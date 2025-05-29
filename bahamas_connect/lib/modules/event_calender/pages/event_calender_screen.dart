@@ -1,9 +1,15 @@
+import 'dart:developer';
+
 import 'package:bahamas_connect/components/Common_appbar.dart';
 import 'package:bahamas_connect/components/bahamas_button.dart';
 import 'package:bahamas_connect/components/bahamas_text_widget.dart';
 import 'package:bahamas_connect/components/sizes_box.dart';
 import 'package:bahamas_connect/core/routes/routes.dart';
 import 'package:bahamas_connect/core/utils/app_assets.dart';
+import 'package:bahamas_connect/modules/event_calender/provider/calender_provider.dart';
+import 'package:bahamas_connect/modules/event_calender/provider/event_provider.dart';
+import 'package:cached_network_image/cached_network_image.dart';
+import 'package:provider/provider.dart';
 import '../../../core/utils/app_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -24,8 +30,14 @@ class _EventCalenderScreenState extends State<EventCalenderScreen> with TickerPr
   void initState() {
     _tabController = TabController(length: 3, vsync: this);
     super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      final eventProvider = Provider.of<EventProvider>(context, listen: false);
+      await eventProvider.fetchEventByDate();
+      await eventProvider.fetchCompletedEvent();
+      await eventProvider.fetchUpcomingEvent();
+    });
   }
-
+DateTime selected = DateTime.now();
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -72,22 +84,30 @@ class _EventCalenderScreenState extends State<EventCalenderScreen> with TickerPr
                         borderRadius: BorderRadius.circular(10),
                         boxShadow: [BoxShadow(color: AppColors.shadow, blurRadius: 4)],
                       ),
-                      child: TableCalendar(
-                        focusedDay: DateTime.now(),
-                        firstDay: DateTime(2020),
-                        lastDay: DateTime(2030),
-                        headerStyle: HeaderStyle(
-                          formatButtonVisible: false,
-                          titleCentered: true,
-                          leftChevronIcon: Icon(Icons.arrow_back_ios, size: 14),
-                          rightChevronIcon: Icon(Icons.arrow_forward_ios, size: 14),
-                        ),
-                        calendarStyle: CalendarStyle(
-                          todayDecoration: BoxDecoration(color: AppColors.secondary, shape: BoxShape.circle),
-                          selectedDecoration: BoxDecoration(color: AppColors.secondary, shape: BoxShape.circle),
-                        ),
-                        selectedDayPredicate: (day) => isSameDay(day, DateTime.now()),
-                        onDaySelected: (selectedDay, focusedDay) {},
+                      child: Consumer<CalenderProvider>(builder: (context, calenderProvider, child) {
+                        return TableCalendar(
+                          focusedDay: calenderProvider.selectedDate,
+                          firstDay: DateTime(2020),
+                          lastDay: DateTime(2030),
+                          headerStyle: HeaderStyle(
+                            formatButtonVisible: false,
+                            titleCentered: true,
+                            leftChevronIcon: Icon(Icons.arrow_back_ios, size: 14),
+                            rightChevronIcon: Icon(Icons.arrow_forward_ios, size: 14),
+                          ),
+                          calendarStyle: CalendarStyle(
+                            todayDecoration: BoxDecoration(color: AppColors.primary, shape: BoxShape.circle),
+                            selectedDecoration: BoxDecoration(color: AppColors.secondary, shape: BoxShape.circle),
+                          ),
+                          selectedDayPredicate: (day) => isSameDay(day, calenderProvider.selectedDate),
+                          onDaySelected: (selectedDay, focusedDay) {
+                            log(" selected Date = $selectedDay");
+calenderProvider.setDate(selectedDay);
+
+                          },
+                        );
+                      },
+
                       ),
                     ),
                   ],
@@ -113,87 +133,94 @@ class _EventCalenderScreenState extends State<EventCalenderScreen> with TickerPr
             ),
           ];
         },
-        body: TabBarView(controller: _tabController, children: [
-          ListView(
-            padding: EdgeInsets.all(16),
-            children: [
-              eventCard(
-                title: "Event Name",
-                address: "6391 Elgin St. Celina, Delaware 10299",
-                description: "Lorem ipsum dolor sit amet consectetur. Nec pharetra sit vitae eros posuere.",
-                imageUrl: AppAssets.banner1,
-                isLive: true,
-              ),
-              eventCard(
-                title: "Event Name",
-                address: "1901 Thornridge Cir. Shiloh, Hawaii 81063",
-                description: "Lorem ipsum dolor sit amet consectetur. Nec pharetra sit vitae eros posuere.",
-                imageUrl: AppAssets.banner1,
-                isLive: false,
-              ),
-            ],
-          ),
-          ListView(
-            padding: EdgeInsets.all(16),
-            children: [
-              eventCard(
-                title: "Event Name",
-                address: "6391 Elgin St. Celina, Delaware 10299",
-                description: "Lorem ipsum dolor sit amet consectetur. Nec pharetra sit vitae eros posuere.",
-                imageUrl: AppAssets.banner1,
-                isLive: true,
-              ),
-              eventCard(
-                title: "Event Name",
-                address: "1901 Thornridge Cir. Shiloh, Hawaii 81063",
-                description: "Lorem ipsum dolor sit amet consectetur. Nec pharetra sit vitae eros posuere.",
-                imageUrl: AppAssets.banner1,
-                isLive: false,
-              ),
-            ],
-          ),
-          ListView(
-            padding: EdgeInsets.all(16),
-            children: [
-              InkWell(
-                onTap: (){
-                  Navigator.pushNamed(context,AppRoutes.completedEventDetails);
+        body: Consumer<EventProvider>(
+
+          builder: (context, eventProvider, child) {
+            final eventProvider = context.watch<EventProvider>();
+            final eventListData = eventProvider.eventListModel?.data.list.docs ?? [];
+            final completedEventList = eventProvider.completedEventList?.data.list.docs ?? [];
+            final upcomingEventList = eventProvider.upcomingEventList?.data.list.docs ?? [];
+            log('${eventListData.length} <== data log');
+            return TabBarView(controller: _tabController, children: [
+
+              eventListData.isEmpty ?  Center(child: Text("No Event Found"),):
+              ListView.builder(itemCount: eventListData.length,
+                itemBuilder: (context, index) {
+
+                  final eventData = eventListData[index];
+                  log('${eventData.id} <== data log');
+                  return  eventCard(
+                    id: eventData.id,
+                    title: eventData.title ?? "N/a",
+                    address: eventData.venue,
+                    description: eventData.description,
+                    imageUrl: eventData.image!.isEmpty ? null : eventData.image?.first ,
+                    eventType: "MP’s Public Appearance",
+                    isRsvp: eventData.isRsvp ? true:false,
+                    isLive: true,
+                  );
+                },              ),
+
+              upcomingEventList.isEmpty ?  Center(child: Text("No Upcoming Event Found"),):
+              ListView.builder(itemCount: upcomingEventList.length,
+                itemBuilder: (context, index) {
+
+                  final eventData = upcomingEventList[index];
+                  log('${eventData.id} <== data log');
+                  return  eventCard(
+                    id: eventData.id,
+                    title: eventData.title ?? "N/a",
+                    address: eventData.venue,
+                    description: eventData.description,
+                    imageUrl: eventData.image!.isEmpty ? null : eventData.image?.first ,
+                    eventType: "MP’s Public Appearance",
+                    isRsvp: eventData.isRsvp ? true:false,
+                    isLive: true,
+                  );
+                },              ),
+              completedEventList.isEmpty ?  Center(child: Text("No Completed Event Found"),):
+              ListView.builder(
+                itemCount: completedEventList.length,
+                itemBuilder: (context, index) {
+
+                  final eventData = completedEventList[index];
+                  log('${eventData.id} <== data log');
+                  return  eventCard(
+                    id: eventData.id,
+                    title: eventData.title ?? "N/a",
+                    address: eventData.venue ?? "N/a",
+                    description: eventData.description,
+                    isCompleted: true,
+
+                    imageUrl: eventData.image!.isNotEmpty ?eventData.image?.first : "",
+                    eventType: "MP’s Public Appearance",
+                    isRsvp: eventData.isRsvp,
+                    isLive: false,
+                  );
                 },
-                child: eventCard(
-                  title: "Event Name",
-                  address: "6391 Elgin St. Celina, Delaware 10299",
-                  description: "Lorem ipsum dolor sit amet consectetur. Nec pharetra sit vitae eros posuere.",
-                  imageUrl: AppAssets.banner1,
-                  isCompleted: true,
-                ),
+
+
               ),
-              InkWell(
-                onTap: (){
-                  Navigator.pushNamed(context,AppRoutes.completedEventDetails);
-                },
-                child: eventCard(
-                  title: "Event Name",
-                  address: "1901 Thornridge Cir. Shiloh, Hawaii 81063",
-                  description: "Lorem ipsum dolor sit amet consectetur. Nec pharetra sit vitae eros posuere.",
-                  imageUrl: AppAssets.banner1,
-                  isCompleted: true,
-                ),
-              ),
-            ],
-          )
-        ]),
+            ]);
+          },
+
+        ),
       ),
     );
   }
 
   Widget eventCard({
     required String title,
+     String id ="",
     required String address,
     required String description,
-    required String imageUrl,
+    required String? imageUrl,
+    bool? isRsvp = false,
     bool? isLive = false,
+    String? eventType = "General Event",
     bool? isCompleted = false,
   }) {
+    final eventProvider = Provider.of<EventProvider>(context, listen: false);
     return Container(
       margin: EdgeInsets.symmetric(vertical: 8),
       decoration: BoxDecoration(
@@ -214,12 +241,17 @@ class _EventCalenderScreenState extends State<EventCalenderScreen> with TickerPr
             children: [
               ClipRRect(
                 borderRadius: BorderRadius.circular(12),
-                child: Image.asset(
-                  imageUrl,
-                  height: 170,
-                  width: double.infinity,
-                  fit: BoxFit.cover,
-                ),
+
+                child:CachedNetworkImage(
+                  placeholder: (context, url) => Center(child: CircularProgressIndicator()),
+errorWidget:(context, url, error) {
+  return  Icon(Icons.image);
+},
+imageUrl:   imageUrl ?? "",
+                    height: 170,
+                    width: double.infinity,
+                    fit: BoxFit.cover,
+                  ),
               ),
               Positioned(
                 top: 10,
@@ -232,7 +264,7 @@ class _EventCalenderScreenState extends State<EventCalenderScreen> with TickerPr
                   ),
                   child: BahamasTextWidget(
                     textAlign: TextAlign.left,
-                    text: 'General Event',
+                    text: eventType,
                     color: AppColors.white,
                     fontSize: 12,
                     fontWeight: FontWeight.bold,
@@ -346,6 +378,9 @@ class _EventCalenderScreenState extends State<EventCalenderScreen> with TickerPr
                               Navigator.pushNamed(
                                 context,
                                 AppRoutes.liveEventDetails,
+                                arguments: {
+                                  "eventId": id,
+                                }
                               );
                             },
                             buttonText: "Live Stream",
@@ -414,18 +449,44 @@ class _EventCalenderScreenState extends State<EventCalenderScreen> with TickerPr
                                         fontWeight: FontWeight.w600,
                                       ),
                                       SizedBox(height: 30.h),
-                                      Padding(
-                                        padding: EdgeInsets.symmetric(horizontal: 45.w),
-                                        child: BahamasButton(
-                                          height: 40.h,
-                                          textStyle: GoogleFonts.montserrat(fontSize: 14.sp, fontWeight: FontWeight.w700, color: AppColors.white),
-                                          radius: BorderRadius.circular(50.r),
-                                          onTap: () {},
-                                          buttonText: 'Yes',
-                                        ),
+                                      Consumer<EventProvider>(builder: (context, eventProvider, child) {
+                                        return SizedBox(
+                                          width: 300.h,
+                                          child: eventProvider.isLoading ? Center(child: SizedBox(
+                                              height: 25, width: 25,
+                                              child: CircularProgressIndicator())):Expanded(flex: 1,
+                                            child: Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                                              children: [
+                                                BahamasButton(
+                                                  height: 40.h,
+                                                  width: 100.h,
+                                                  textStyle: GoogleFonts.montserrat(fontSize: 14.sp, fontWeight: FontWeight.w700, color: AppColors.white),
+                                                  radius: BorderRadius.circular(50.r),
+                                                  onTap: () {
+                                                    eventProvider.submitRsvp('Yes', id);
+                                                  },
+                                                  buttonText: 'Yes',
+                                                ),
+                                                BahamasButton(
+                                                  height: 40.h,
+                                                  width: 100.h,
+                                                  textStyle: GoogleFonts.montserrat(fontSize: 14.sp, fontWeight: FontWeight.w700, color: AppColors.white),
+                                                  radius: BorderRadius.circular(50.r),
+                                                  onTap: () {
+                                                    eventProvider.submitRsvp('No', id);
+                                                  },
+                                                  buttonText: 'No',
+                                                ),
+                                              ],
+                                            ),
+                                          ),
+                                        );
+                                      },
+
                                       ),
                                     ],
                                   )),
+
                             );
                           },
                         );
@@ -451,6 +512,9 @@ class _EventCalenderScreenState extends State<EventCalenderScreen> with TickerPr
                   Navigator.pushNamed(
                     context,
                     AppRoutes.reviewPage,
+                    arguments: {
+                      "eventId" : id,
+                    }
                   );
                 },
                 buttonText: "Review",

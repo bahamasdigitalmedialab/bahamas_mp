@@ -4,7 +4,7 @@ import 'package:google_fonts/google_fonts.dart';
 import '../core/utils/app_colors.dart';
 
 class BahamasTextWidget extends StatelessWidget {
-  final String text;
+  final String? text;
   final double fontSize;
   final FontWeight fontWeight;
   final Color? color;
@@ -45,7 +45,7 @@ class BahamasTextWidget extends StatelessWidget {
     );
 
     return Text(
-      text,
+      text!,
       style: styleOverride ?? defaultStyle,
       textAlign: textAlign ?? TextAlign.center,
       maxLines: maxLines,

@@ -26,7 +26,7 @@ class SigninScreen extends StatefulWidget {
 }
 
 class _SigninScreenState extends State<SigninScreen> {
-  final GlobalKey<FormState> formKey = GlobalKey<FormState>();
+  final GlobalKey<FormState> signInKey = GlobalKey<FormState>();
   final LocalAuthentication auth = LocalAuthentication();
 
 
@@ -68,7 +68,7 @@ class _SigninScreenState extends State<SigninScreen> {
       body: Consumer<LoginProvider>(
           builder: (context, loginProvider, child) {
         return Form(
-          key: formKey,
+          key: signInKey,
           child: Consumer<LoginProvider>(
               builder: (context, loginProvider, _) {
          return ListView(
@@ -226,11 +226,12 @@ class _SigninScreenState extends State<SigninScreen> {
                           log("log in pressed");
                           FocusManager.instance.primaryFocus
                               ?.unfocus();
-
+                          // final List<String> userRoles = loginProvider.;
 
                           final formValid =
-                              formKey.currentState?.validate() ??
+                              signInKey.currentState?.validate() ??
                                   false;
+
                           if (!formValid) return;
                           await loginProvider.login(context);
 

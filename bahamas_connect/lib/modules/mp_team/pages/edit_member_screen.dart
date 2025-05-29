@@ -1,5 +1,6 @@
 import 'dart:developer';
 
+
 import 'package:animated_custom_dropdown/custom_dropdown.dart';
 import 'package:bahamas_connect/components/Common_appbar.dart';
 import 'package:bahamas_connect/components/bahamas_button.dart';
@@ -14,11 +15,12 @@ import 'package:provider/provider.dart';
 
 import '../../../components/bahamas_text_widget.dart';
 import '../../../core/utils/app_colors.dart';
+import '../mp_team_list_model.dart';
 import '../provider/mp_team_add_edit_model.dart';
 
 class EditMemberScreen extends StatefulWidget {
-// MpTeamAddEditModel model;
-  const EditMemberScreen({super.key,});
+final MpTeam model;
+  EditMemberScreen({super.key,required this.model});
 
   @override
   State<EditMemberScreen> createState() => _AddMemberScreenState();
@@ -43,9 +45,28 @@ class _AddMemberScreenState extends State<EditMemberScreen> {
   //   }
   // }
   @override
+  void initState() {
+    // TODO: implement initState
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final mpTeamProvider = context.read<MpTeamProvider>();
+      mpTeamProvider.nameController.text = widget.model.name;
+      mpTeamProvider.roleController.text = widget.model.type;
+      mpTeamProvider.emailController.text = widget.model.email;
+      // mpTeamProvider.roleMultiSelectController.add("Issue Manager");
+      // mpTeamProvider.roleMultiSelectController.clear();
+      mpTeamProvider.roleMultiSelectController = MultiSelectController(widget.model.roles);
+mpTeamProvider.selectedMultiRole = mpTeamProvider.roleMultiSelectController.value;
+// mpTeamProvider.roleMultiSelectController.value = widget.model.roles;
+      mpTeamProvider.setSelectedValue(widget.model.roles);
+      log("this is controllers value ${mpTeamProvider.roleMultiSelectController.value}");
+      // context.read<ProfileProvider>().fetchProfile();
+    });
+  }
+  @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: CommonAppbar(title: "Add New Team Member"),
+      appBar: CommonAppbar(title: "Edit Team Member"),
       body: ListView(
         children: [
           Consumer<MpTeamProvider>(builder: (context, mpTeamProvider, child) {
@@ -58,6 +79,7 @@ class _AddMemberScreenState extends State<EditMemberScreen> {
                     children: [
                       // Full name
                       BahamasTextFormField(
+
                         controller: mpTeamProvider.nameController,
                         label: "Full Name",
                         hintText: "Enter full name",
@@ -83,8 +105,11 @@ class _AddMemberScreenState extends State<EditMemberScreen> {
                       BahamasTextFormField(
                         controller: mpTeamProvider.emailController,
                         label: "Email Address",
-                        hintText: "Enter Email address",
+
+                        hintText: mpTeamProvider.emailController.text,
                         inputFormatters: [LengthLimitingTextInputFormatter(25)],
+                        readOnly: true,
+
                         validator: (value) {
                           if (value == null || value.isEmpty) {
                             return "Email is required";
@@ -125,19 +150,27 @@ class _AddMemberScreenState extends State<EditMemberScreen> {
                         ),
                         child: Padding(
                             padding: EdgeInsets.symmetric(horizontal: 15.w),
-                            child:CustomDropdown(
-                              validator: (selected) =>
+                            child:  CustomDropdown<String>.multiSelect(
+                              // multiSelectController: mpTeamProvider.roleMultiSelectController,
+                              initialItems: mpTeamProvider.selectedMultiRole,
+// initialItems: mpTeamProvider.roleMultiSelectController.value,
+                              onListChanged: (values) {
+log("$values selected");
+                                mpTeamProvider.selectedMultiRole = values;
+                                log("Selected roles: ${mpTeamProvider.selectedMultiRole}");// Make sure you have this field
+                              },
+
+                              // controller: mpTeamProvider.roleMultiSelectController,
+                              listValidator: (selected) =>
                               selected == null ? "Please select a role" : null,
-                              items: [
-                                'Radio',
-                                'Marketing',
-                                'Social Media',
-                              ], onChanged: (p0) {
-                              log("this is selected value $p0");
-                              mpTeamProvider.roleController.text = p0!;
-                              mpTeamProvider.selectedRole = p0;
-                              // mpTeamProvider.setSelectedRole(p0!);
-                            },)
+                              items: mpTeamProvider.memberRole,
+                              //   onChanged: (p0) {
+                              //   log("this is selected value $p0");
+                              //   mpTeamProvider.roleController.text = p0!;
+                              //   mpTeamProvider.selectedRole = p0;
+                              //   // mpTeamProvider.setSelectedRole(p0!);
+                              // },
+                            )
                           // DropdownButton(
                           //   hint: Text('Radio'),
                           //   isExpanded: true,
@@ -172,22 +205,34 @@ class _AddMemberScreenState extends State<EditMemberScreen> {
                       SizedBox(
                         height: h * 0.8,
                       ),
-                      BahamasButton(
+                      mpTeamProvider.isLoading ? Center(child: CircularProgressIndicator(),):BahamasButton(
                         height: 55,
                         radius: BorderRadius.circular(98),
                         width: MediaQuery.of(context).size.width,
                         onTap: () {
                           // _formKey.currentState?.validate();
                           // log(mpTeamProvider.selectedRole);
-                          final model =  MpTeamAddEditModel(
+                          // final model =  MpTeamAddEditModel(
+                          //   email: mpTeamProvider.emailController.text,
+                          //   name: mpTeamProvider.nameController.text,
+                          //   role: mpTeamProvider.roleController.text,
+                          // );
+                          final model = MpTeamAddEditModel(
                             email: mpTeamProvider.emailController.text,
                             name: mpTeamProvider.nameController.text,
-                            role: mpTeamProvider.roleController.text,
+                            roles: mpTeamProvider.selectedMultiRole,
                           );
-                          mpTeamProvider.addOrEditMember(model);
+                          //   final email= mpTeamProvider.emailController.text;
+                          //  final  name=  mpTeamProvider.nameController.text;
+                          // final  role = mpTeamProvider.roleController.text;
+
+                          log("this is member Id ${widget.model.id}");
+                          mpTeamProvider.editTeamMember(model ,widget.model.id);
+                          // mpTeamProvider.editTeamMember(model,widget.model.id);
                         },
+
                         textSize: 16,
-                        buttonText: "Add Team Member",
+                        buttonText: "Edit Team Member",
                       ),
                     ],
                   ),

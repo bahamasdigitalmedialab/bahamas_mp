@@ -1,5 +1,13 @@
+import 'dart:developer';
+
 import 'package:bahamas_connect/components/bahamas_text_widget.dart';
 import 'package:bahamas_connect/components/sizes_box.dart';
+import 'package:bahamas_connect/core/routes/routes.dart';
+import 'package:bahamas_connect/core/services/local/local_config.dart';
+import 'package:bahamas_connect/core/utils/utils.dart';
+import 'package:bahamas_connect/modules/home/provider/home_provider.dart';
+import 'package:bahamas_connect/modules/my_profile/provider/profile_provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../../../core/utils/app_assets.dart';
 import '../../../core/utils/app_colors.dart';
 import 'package:bahamas_connect/modules/home/pages/profile_drawer.dart';
@@ -8,6 +16,10 @@ import 'package:bahamas_connect/modules/home/widgets/horizontal_date_picker.dart
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
+
+import '../../../core/utils/app_date_time_formatter.dart';
+import '../../../main.dart';
+import '../../issues/widget/issues_reported_widgets.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -18,6 +30,27 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   final GlobalKey<ScaffoldState> _key = GlobalKey();
+
+  @override
+  void initState() {
+    // TODO: implement initState
+
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+
+      final profileProvider = Provider.of<ProfileProvider>(context, listen: false);
+      final homeProvider = Provider.of<HomeProvider>(context, listen: false);
+      // final String date = "2025-05-20";
+      final DateTime date = DateTime.now();
+      final formatedDate =  DateTime.parse(date.toString()).toString();
+      final date1 =  changeDateYMD(formatedDate);
+      homeProvider.dateSelected = date1;
+      await homeProvider.fetchHome(context,);
+      await profileProvider.fetchProfile();
+      // final authProvider = context.read<AuthenticationProvider>();
+
+    });
+  }
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -38,87 +71,98 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
             ],
           ),
-          child: ListTile(
-            contentPadding: EdgeInsets.zero,
-            leading: ClipRRect(
-              borderRadius: BorderRadius.circular(100),
-              child: Image.network(
-                "",
-                height: 50,
-                width: 50,
-                fit: BoxFit.cover,
-                errorBuilder: (context, error, stackTrace) {
-                  return Image.asset(
-                    AppAssets.user1,
-                    height: 50,
-                    width: 50,
-                    fit: BoxFit.cover,
-                  );
-                },
+          child:Consumer<ProfileProvider>(builder: (context, profileProvider, child) {
+           final profile =  profileProvider.profile?.data;
+           return ListTile(
+              contentPadding: EdgeInsets.zero,
+              leading: ClipRRect(
+                borderRadius: BorderRadius.circular(100),
+                child: Image.network(
+                  "",
+                  height: 50,
+                  width: 50,
+                  fit: BoxFit.cover,
+                  errorBuilder: (context, error, stackTrace) {
+                    return Image.asset(
+                      AppAssets.user1,
+                      height: 50,
+                      width: 50,
+                      fit: BoxFit.cover,
+                    );
+                  },
+                ),
               ),
-            ),
-            title: Row(
-              children: [
-                BahamasTextWidget(
-                  text: "Esther Howard",
-                  fontSize: 16,
-                  fontWeight: FontWeight.w600,
-                ),
-              ],
-            ),
-            subtitle: Row(
-              mainAxisAlignment: MainAxisAlignment.start,
-              children: [
-                Icon(
-                  Icons.location_on_outlined,
-                  size: 15,
-                ),
-                BahamasTextWidget(
-                  text: "Bank location",
-                  fontSize: 10,
-                  fontWeight: FontWeight.w600,
-                ),
-              ],
-            ),
-            trailing: SizedBox(
-              width: 100,
-              height: 18,
-              child: Row(
+              title: Row(
                 children: [
-                  IconButton(
-                    padding: EdgeInsets.zero,
-                    onPressed: () {},
-                    icon: Image.asset(
-                      AppAssets.bellIcon,
-                    ),
-                  ),
-                  IconButton(
-                    padding: EdgeInsets.zero,
-                    onPressed: () {
-                      _key.currentState?.openDrawer();
-                    },
-                    icon: Image.asset(
-                      AppAssets.menuIcon,
-                    ),
+                  BahamasTextWidget(
+                    text: profile?.name ?? "N/A",
+                    fontSize: 16,
+                    fontWeight: FontWeight.w600,
                   ),
                 ],
               ),
-            ),
-          ),
+              subtitle: Row(
+                mainAxisAlignment: MainAxisAlignment.start,
+                children: [
+                  Icon(
+                    Icons.location_on_outlined,
+                    size: 15,
+                  ),
+                  BahamasTextWidget(
+                    text: "Bank location",
+                    fontSize: 10,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ],
+              ),
+              trailing: SizedBox(
+                width: 100,
+                height: 18,
+                child: Row(
+                  children: [
+                    IconButton(
+                      padding: EdgeInsets.zero,
+                      onPressed: () {},
+                      icon: Image.asset(
+                        AppAssets.bellIcon,
+                      ),
+                    ),
+                    IconButton(
+                      padding: EdgeInsets.zero,
+                      onPressed: () {
+                        _key.currentState?.openDrawer();
+                      },
+                      icon: Image.asset(
+                        AppAssets.menuIcon,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            );
+          },),
+
         ),
       ),
       body:
-          Consumer<DashboardProvider>(builder: (context, homeProvider, child) {
-        return ListView(
-          children: [
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 15),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  HorizontalDatePicker(),
-                  hSizedBox2,
-                  Container(
+          Consumer<HomeProvider>(builder: (context, homeProvider, child) {
+            final homedata = homeProvider.homeData?.data;
+            var role = sp?.getStringList(LocalConfig.roles);
+
+            // final List<dynamic>? roles = sp?.getStringList(LocalConfig.roles);
+          log(homedata?.activeForum.toString() ?? "null value returns");
+            bool hasTodayEvents = homedata?.todayEventList != null && homedata!.todayEventList!.isNotEmpty;
+                  return homeProvider.isLoading ? Center(child:  CircularProgressIndicator(),) :  RefreshIndicator(
+                    onRefresh: () => homeProvider.fetchHome(context),
+                    child: Padding(
+                              padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 15),
+                              child: SingleChildScrollView(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    HorizontalDatePicker(),
+                                    hSizedBox2,
+                                    Container(
                     // margin: const EdgeInsets.all(16),
                     padding: const EdgeInsets.symmetric(vertical: 12),
                     decoration: BoxDecoration(
@@ -128,8 +172,11 @@ class _HomeScreenState extends State<HomeScreen> {
                         BoxShadow(color: AppColors.shadow, blurRadius: 4)
                       ],
                     ),
-                    child: Column(
-                      children: homeProvider.events.map((event) {
+                    child: hasTodayEvents ?  ListView.builder(itemCount: homedata.todayEventList?.length,
+                      shrinkWrap: true,
+                        physics: NeverScrollableScrollPhysics(),
+                      itemBuilder: (context, index) {
+                        final event = homedata.todayEventList?[index];
                         return Padding(
                           padding: const EdgeInsets.symmetric(
                               vertical: 12.0, horizontal: 16.0),
@@ -141,14 +188,14 @@ class _HomeScreenState extends State<HomeScreen> {
                               SizedBox(
                                 width: 60,
                                 child: Text(
-                                  '${event.slot.hour.toString().padLeft(2, '0')}:${event.slot.minute.toString().padLeft(2, '0')}',
+                                  event?.time ?? "N/a",
                                   style: TextStyle(
                                     fontWeight: FontWeight.w500,
                                     color: Colors.black87,
                                   ),
                                 ),
                               ),
-
+                    
                               /// Event card
                               Expanded(
                                 child: Container(
@@ -164,10 +211,10 @@ class _HomeScreenState extends State<HomeScreen> {
                                       Expanded(
                                         child: Column(
                                           crossAxisAlignment:
-                                              CrossAxisAlignment.start,
+                                          CrossAxisAlignment.start,
                                           children: [
                                             Text(
-                                              event.title,
+                                              event?.title ?? "N/a",
                                               style: TextStyle(
                                                 fontSize: 16,
                                                 fontWeight: FontWeight.bold,
@@ -176,7 +223,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                             ),
                                             const SizedBox(height: 4),
                                             Text(
-                                              'Time ${event.timeLabel}',
+                                              'Time ${event?.time}',
                                               style: TextStyle(
                                                 fontSize: 13,
                                                 color: Colors.black54,
@@ -185,7 +232,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                           ],
                                         ),
                                       ),
-
+                    
                                       /// Red dot
                                       Container(
                                         width: 16,
@@ -212,19 +259,20 @@ class _HomeScreenState extends State<HomeScreen> {
                             ],
                           ),
                         );
-                      }).toList(),
-                    ),
-                  ),
-                  hSizedBox2,
-                  //  Registered Constituents
-                  BahamasTextWidget(
+                      },):Center(child: Text("No Event Found"),)
+                    
+                    
+                                    ),
+                                    hSizedBox2,
+                                    //  Registered Constituents
+                                    BahamasTextWidget(
                     text: "Registered Constituents",
                     textAlign: TextAlign.left,
                     fontSize: 13,
                     fontWeight: FontWeight.w700,
-                  ),
-                  hSizedBox1,
-                  Container(
+                                    ),
+                                    hSizedBox1,
+                                    Container(
                     width: w,
                     padding: EdgeInsets.only(
                         left: 10, right: 10, top: 15, bottom: 30),
@@ -240,24 +288,24 @@ class _HomeScreenState extends State<HomeScreen> {
                       children: [
                         Expanded(
                             child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              "Total Registered Constituents",
-                              style: GoogleFonts.nunitoSans(
-                                  fontSize: 16,
-                                  fontWeight: FontWeight.w600,
-                                  color: AppColors.blackBlue),
-                            ),
-                            Text(
-                              "40,689",
-                              style: GoogleFonts.nunitoSans(
-                                  fontSize: 28,
-                                  fontWeight: FontWeight.w900,
-                                  color: AppColors.primary),
-                            )
-                          ],
-                        )),
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  "Total Registered Constituents",
+                                  style: GoogleFonts.nunitoSans(
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.w600,
+                                      color: AppColors.blackBlue),
+                                ),
+                                Text(
+                                  "${homedata?.totalConstituent ?? 0}",
+                                  style: GoogleFonts.nunitoSans(
+                                      fontSize: 28,
+                                      fontWeight: FontWeight.w900,
+                                      color: AppColors.primary),
+                                )
+                              ],
+                            )),
                         Container(
                           height: 60,
                           width: 60,
@@ -270,23 +318,30 @@ class _HomeScreenState extends State<HomeScreen> {
                         )
                       ],
                     ),
-                  ),
-                  hSizedBox2,
-                  // Forums & Notifications
-                  BahamasTextWidget(
+                                    ),
+                                    hSizedBox2,
+                                    // Forums & Notifications
+                                    BahamasTextWidget(
                     text: "Forums & Notifications",
                     textAlign: TextAlign.left,
                     fontSize: 13,
                     fontWeight: FontWeight.w700,
-                  ),
-                  hSizedBox1,
-                  Row(
+                                    ),
+                                    hSizedBox1,
+                                    Row(
                     children: [
                       Expanded(
-                        child: forumsNotifications(
-                            title: "Active Forums",
-                            numbers: "20",
-                            image: AppAssets.activeForumsIcon),
+                        child: InkWell(
+                          onTap: () {
+                            role!.contains("Forum Manager") ?
+                            Navigator.pushNamed(context, AppRoutes.accessForums) : Utils.toastMessage("You Are Not Authorised");
+                          },
+                          child: forumsNotifications(
+                    
+                              title: "Active Forums",
+                              numbers: "${homedata?.activeForum ?? 0}",
+                              image: AppAssets.activeForumsIcon),
+                        ),
                       ),
                       const SizedBox(
                         width: 15,
@@ -298,16 +353,18 @@ class _HomeScreenState extends State<HomeScreen> {
                             image: AppAssets.messagesIcon),
                       ),
                     ],
-                  ),
-                  hSizedBox2, // Manage MP Team
-                  BahamasTextWidget(
+                                    ),
+                                    hSizedBox2, // Manage MP Team
+                                    BahamasTextWidget(
                     text: "Manage MP Team",
                     textAlign: TextAlign.left,
                     fontSize: 13,
                     fontWeight: FontWeight.w700,
-                  ),
-                  hSizedBox1,
-                  Container(
+                                    ),
+                                    hSizedBox1,
+                    
+                    
+                                    Container(
                     width: w,
                     padding: EdgeInsets.only(
                         left: 15, right: 15, top: 15, bottom: 30),
@@ -321,8 +378,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Expanded(
-                            child: Column(
+                        Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
@@ -333,14 +389,14 @@ class _HomeScreenState extends State<HomeScreen> {
                                   color: AppColors.blackBlue),
                             ),
                             Text(
-                              "40",
+                              "${homedata?.totalMPTeam ?? 0}",
                               style: GoogleFonts.nunitoSans(
                                   fontSize: 28,
                                   fontWeight: FontWeight.w900,
                                   color: AppColors.primary),
                             )
                           ],
-                        )),
+                        ),
                         Container(
                           height: 60,
                           width: 60,
@@ -353,24 +409,46 @@ class _HomeScreenState extends State<HomeScreen> {
                         )
                       ],
                     ),
-                  ),
-                  hSizedBox2, // Manage MP Team
-                  BahamasTextWidget(
+                                    ),
+                                    hSizedBox1,
+                                    BahamasTextWidget(
                     text: "Last 2 Recent Reported",
                     textAlign: TextAlign.left,
                     fontSize: 13,
                     fontWeight: FontWeight.w700,
-                  ),
-                  hSizedBox1,
-                  reportedIssues(),
-                  hSizedBox2,
-                  reportedIssues()
-                ],
-              ),
-            )
-          ],
-        );
-      }),
+                                    ),
+                                    hSizedBox1,
+                    
+                                    if (homedata?.recentTwoReport != null &&
+                      homedata!.recentTwoReport!.isNotEmpty)
+                    ListView.builder(itemCount : homedata.recentTwoReport?.length,
+                      shrinkWrap: true,
+                      physics: NeverScrollableScrollPhysics(),
+                      itemBuilder: (context, index) {
+                        final report = homedata.recentTwoReport?[index];
+                        final formatedReportedDate = changeDateFormatDHA(report?.dateReported);
+                        return IssuesReportedWidget(status: report?.status ?? "N/a",
+                    
+                          title: report?.title ?? "N/a",
+                          id: report?.id ?? "N/a",
+                          issueId: report?.titleid ?? "N/a",dateTime: formatedReportedDate,);
+                      },) else
+                    Center(child: Text("No Issue Report Found"),),
+                                    SizedBox(height: 100,),
+                    
+                    
+                    
+                    
+                    
+                    
+                    
+                    
+                                  ],
+                                ),
+                              ),
+                    ),
+                  );
+                }),
     );
   }
 

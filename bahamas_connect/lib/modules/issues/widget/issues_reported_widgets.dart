@@ -1,33 +1,49 @@
 import 'package:bahamas_connect/components/bahamas_text_widget.dart';
 import 'package:bahamas_connect/components/sizes_box.dart';
 import 'package:bahamas_connect/core/routes/routes.dart';
+import 'package:bahamas_connect/modules/issues/provider/issue_report_provider.dart';
+import 'package:provider/provider.dart';
+import '../../../core/services/local/local_config.dart';
 import '../../../core/utils/app_colors.dart';
 import 'package:flutter/material.dart';
 
+import '../../../core/utils/app_date_time_formatter.dart';
+import '../../../core/utils/utils.dart';
+import '../../../main.dart';
+
 class IssuesReportedWidget extends StatelessWidget {
-  final String? status;
-  final String? title;
-  final String? issueId;
-  final String? dateTime;
+  final String status;
+  final String title;
+  final String issueId;
+  final String dateTime;
+final String id;
   final VoidCallback? onTap;
   const IssuesReportedWidget(
       {super.key,
-      this.status,
-      this.title,
-      this.issueId,
-      this.dateTime,
+      required this.status,
+      required this.title,
+      required this.issueId,
+      required this.id,
+      required this.dateTime,
       this.onTap});
 
   @override
   Widget build(BuildContext context) {
+    var role = sp?.getStringList(LocalConfig.roles);
+    // final date = changeDateFormatHs(dateTime);
     return InkWell(
-      onTap: onTap ??
-          () {
-            Navigator.pushNamed(
+      onTap: role!.contains('Issue Manager') ?onTap ??
+              () async {
+            final issueProvider = Provider.of<IssueReportProvider>(context, listen: false);
+            issueProvider.selectedIssueId = id;
+            // await issueProvider.fetchIssueDetail();
+            await Navigator.pushNamed(
               context,
               AppRoutes.issueDetailed,
             );
-          },
+          }  : (){
+      Utils.toastMessage("You Are Not Authorised");
+    },
       child: Container(
         margin: EdgeInsets.symmetric(vertical: 10),
         padding: EdgeInsets.symmetric(horizontal: 10, vertical: 20),
@@ -64,7 +80,7 @@ class IssuesReportedWidget extends StatelessWidget {
                       Expanded(
                         child: BahamasTextWidget(
                           textAlign: TextAlign.left,
-                          text: "Issue ID# : BK0002212",
+                          text: "Issue ID# : $issueId",
                           fontSize: 10,
                           fontWeight: FontWeight.w600,
                         ),
@@ -97,8 +113,10 @@ class IssuesReportedWidget extends StatelessWidget {
                   ),
                   // hSizedBox,
                   BahamasTextWidget(
-                    text: "Constituent Name",
+                    text: title ?? "N/a",
                     fontSize: 16,
+                    maxLines: null,
+                    textAlign: TextAlign.start,
                     fontWeight: FontWeight.w700,
                   ),
                   // hSizedBox,
@@ -112,7 +130,8 @@ class IssuesReportedWidget extends StatelessWidget {
                       ),
                       wSizedBox,
                       BahamasTextWidget(
-                        text: "28 Feb, 2025 11:30 AM",
+                        text: dateTime,
+                        // text: "28 Feb, 2025 11:30 AM",
                         fontSize: 10,
                         fontWeight: FontWeight.w500,
                         color: AppColors.grey,

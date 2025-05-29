@@ -1,13 +1,18 @@
 import 'package:bahamas_connect/components/sizes_box.dart';
 import 'package:bahamas_connect/core/routes/routes.dart';
+import 'package:bahamas_connect/modules/access_forums/provider/thread_provider.dart';
 
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 import '../../../components/bahamas_text_widget.dart';
 import '../../../core/utils/app_colors.dart';
+import '../provider/access_forums_provider.dart';
 
 class AccessForumsWidget extends StatelessWidget {
+
   final String title;
+  final String id;
   final String? category;
   final String? commentsNumber;
   final String? threadsNumber;
@@ -18,6 +23,7 @@ class AccessForumsWidget extends StatelessWidget {
       {super.key,
       required this.title,
       this.category,
+      required this.id,
       this.commentsNumber,
       this.time,
       this.threadsNumber,
@@ -26,9 +32,11 @@ class AccessForumsWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final threadProvider = Provider.of<ThreadProvider>(context, listen: false);
     return InkWell(
       onTap: (){
-        Navigator.pushNamed(context,AppRoutes.commentListScreen);
+threadProvider.selectedThread = id;
+        Navigator.pushNamed(context,AppRoutes.commentListScreen, arguments: {"pageTitle": title });
       },
       child: Container(
         width: w,

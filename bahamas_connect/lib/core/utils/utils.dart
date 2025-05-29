@@ -2,10 +2,40 @@ import 'package:another_flushbar/flushbar.dart';
 import 'package:another_flushbar/flushbar_route.dart';
 import 'package:flutter/material.dart';
 import 'package:fluttertoast/fluttertoast.dart';
+import 'package:geocoding/geocoding.dart';
+import 'package:permission_handler/permission_handler.dart';
 class Utils {
   static void fieldFocusChange(BuildContext context, FocusNode current, FocusNode nextFocus) {
     current.unfocus();
     FocusScope.of(context).requestFocus(nextFocus);
+  }
+  static unAuthtoastMessage( ) {
+
+    Fluttertoast.showToast(
+      msg: 'You Are Not Authorised',
+      backgroundColor: Colors.red,
+      textColor: Colors.white,
+      // toastLength: Toast.LENGTH_LONG,
+    );
+  }
+
+
+  // Future<List<Placemark>> placemarkFromCoordinates(double lat, double lng) async {
+  //   try {
+  //     final coordinates = Coordinates(lat, lng);
+  //     List<Placemark> placemarks = await placemarkFromCoordinates(coordinates.latitude, coordinates.longitude);
+  //     return placemarks;
+  //   } catch (e) {
+  //     print("Error fetching placemark: $e");
+  //     return [];
+  //   }
+  // }
+  static Future<PermissionStatus> requestStoragePermission() async {
+    final status = await Permission.storage.status;
+    if (!status.isGranted) {
+      return await Permission.storage.request();
+    }
+    return status;
   }
 
   static toastMessage(String message) {

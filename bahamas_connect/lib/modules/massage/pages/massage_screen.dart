@@ -1,3 +1,5 @@
+import 'dart:developer';
+
 import 'package:bahamas_connect/core/utils/app_assets.dart';
 import 'package:bahamas_connect/modules/calendar/pages/calendar_screen.dart';
 import 'package:flutter/material.dart';
@@ -5,6 +7,7 @@ import 'package:flutter_slidable/flutter_slidable.dart';
 import 'package:provider/provider.dart';
 
 import '../../chats/pages/chat_screen.dart';
+import '../../mp_team/provider/mp_team_provider.dart';
 import '../provider/massage_provider.dart';
 class ChatListItem1 {
   final ImageProvider<Object> avatar;
@@ -22,7 +25,6 @@ class ChatListItem1 {
 
 class MassageScreen extends StatefulWidget {
   const MassageScreen({super.key});
-
   @override
   State<MassageScreen> createState() => _HomeTwoState();
 }
@@ -32,9 +34,19 @@ class _HomeTwoState extends State<MassageScreen> {
   void dispose() {
     super.dispose();
   }
+@override
+  void initState() {
+    // TODO: implement initState
+    super.initState();
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        final messageProvider = Provider.of<MessageProvider>(context, listen: false);
+messageProvider.fetchUsers();
+      });
 
+  }
   @override
   Widget build(BuildContext context) {
+    final messageProvider = Provider.of<MessageProvider>(context);
     final screenWidth = MediaQuery.of(context).size.width;
     double responsiveSize(double size) {
       return size * (screenWidth / 375);
@@ -80,8 +92,10 @@ class _HomeTwoState extends State<MassageScreen> {
             ),
           ],
         ),
-        body: Consumer<GroupListProvider>(
-          builder: (context, groupProvider, child) {
+        body: Consumer<MessageProvider>(
+          builder: (context, messageProvider,child) {
+            log("user's length ==> ${messageProvider.chatUsers.length}");
+
             return SingleChildScrollView(
               child: Column(
                 children: [
@@ -127,7 +141,7 @@ class _HomeTwoState extends State<MassageScreen> {
                               color: Colors.white,
                             ),
                             onPressed: () {
-                              Navigator.push(context,MaterialPageRoute(builder: (contextt)=>
+                              Navigator.push(context,MaterialPageRoute(builder: (context)=>
                                   EventCalendarPage()));
                             },
                           ),
@@ -153,11 +167,159 @@ class _HomeTwoState extends State<MassageScreen> {
                     ),
                   ),
                   SizedBox(height: responsiveSize(10.0)),
-                  buildGroupChatList(
-                    context,
-                    groupProvider,
-                    responsiveSize,
-                  ),
+
+
+               ListView.builder(
+                 itemCount: messageProvider.chatUsers.length,
+                 shrinkWrap: true,
+                 itemBuilder: (context, index) {
+
+                 final user = messageProvider.chatUsers[index];
+
+                 final lastMessage = user.messages.isNotEmpty ? user.messages : 'No messages yet';
+                 return    InkWell(
+                   onTap: () {
+                     Navigator.push(
+                       context,
+                       MaterialPageRoute(
+                         builder: (context) => ChatScreen(
+                           chatId: messageProvider.generateChatId(
+                             user.id,
+                             user.id,
+                           ), // or generate from user.uid + currentUserId
+                           senderId: user.id,
+                           receiverId: user.id,
+                           receiverName: user.name,
+                           receiverAvatar: "",
+                         ),
+                       ),
+                     );
+                   },
+                   child: Container(
+                     decoration: BoxDecoration(
+                       color: Colors.orange[100],
+
+                       // color: (index == 0 || index == 1)
+                       //     ? Colors.orange[100]
+                       //     : const Color(0xFFF3F2FE),
+                       borderRadius: BorderRadius.circular(responsiveSize(8.0)),
+                     ),
+                     padding: EdgeInsets.all(responsiveSize(8.0)),
+                     child: Row(
+                       crossAxisAlignment: CrossAxisAlignment.start,
+                       children: [
+                       // AssetImage("assets/icons/user-profile.png",),
+                         CircleAvatar(
+                           backgroundImage: NetworkImage(user.image ??""),
+                           radius: responsiveSize(25),
+                           // backgroundImage:  AssetImage("bahamas_connect/assets/icons/user-profile.png",),
+                           // child: Image.asset("assets/icons/user-profile.png", fit: BoxFit.cover,),
+                         ),
+                         SizedBox(width: responsiveSize(16.0)),
+                         Expanded(
+                           child: Column(
+                             crossAxisAlignment: CrossAxisAlignment.start,
+                             children: [
+                               Text(
+                                 user.name,
+                                 style: TextStyle(
+                                   fontSize: responsiveSize(16.0),
+                                   fontWeight: FontWeight.w500,
+                                 ),
+                               ),
+                               Row(
+                                 crossAxisAlignment: CrossAxisAlignment.end,
+                                 children: [
+                                   Expanded(
+                                     child: Text(
+                                       user.name,
+                                       style: TextStyle(
+                                         fontSize: responsiveSize(14.0),
+                                         color: Colors.grey,
+                                       ),
+                                       overflow: TextOverflow.ellipsis,
+                                     ),
+                                   ),
+                                   SizedBox(width: responsiveSize(8.0)),
+                                   const Text(
+                                     "20:20",
+                                     style: TextStyle(
+                                       fontSize: 12.0,
+                                       color: Colors.grey,
+                                     ),
+                                   )
+                                   // if (index == 0 || index == 1)
+                                   //   const Text(
+                                   //     "20:20",
+                                   //     style: TextStyle(
+                                   //       fontSize: 12.0,
+                                   //       color: Colors.grey,
+                                   //     ),
+                                   //   )
+                                   // else
+                                   //   const Text(
+                                   //     "",
+                                   //     style: TextStyle(
+                                   //       fontSize: 12.0,
+                                   //       color: Colors.grey,
+                                   //       fontWeight: FontWeight.bold,
+                                   //     ),
+                                   //   ),
+                                 ],
+                               ),
+                             ],
+                           ),
+                         ),
+                         SizedBox(width: responsiveSize(8.0)),
+                         // if (index == 0 || index == 1)
+                         //   Align(
+                         //     alignment: Alignment.topRight,
+                         //     child: Padding(
+                         //       padding: EdgeInsets.only(bottom: responsiveSize(6.0)),
+                         //       child: Container(
+                         //         padding: EdgeInsets.symmetric(
+                         //           horizontal: responsiveSize(8),
+                         //           vertical: responsiveSize(2),
+                         //         ),
+                         //         decoration: BoxDecoration(
+                         //           color: Colors.orange,
+                         //           borderRadius: BorderRadius.circular(responsiveSize(10)),
+                         //         ),
+                         //         constraints: const BoxConstraints(minWidth: 20),
+                         //         child: Center(
+                         //           child: Text(
+                         //             item.unreadCount > 999 ? '999+' : '${item.unreadCount}',
+                         //             style: const TextStyle(
+                         //               color: Colors.white,
+                         //               fontSize: 12.0,
+                         //             ),
+                         //           ),
+                         //         ),
+                         //       ),
+                         //     ),
+                         //   )
+                         // else
+                         Align(
+                           alignment: Alignment.topRight,
+                           child: Padding(
+                             padding: EdgeInsets.only(bottom: responsiveSize(6.0)),
+                             child: const Center(
+                               child: Text(
+                                 'Monday', // This is now redundant as it's already in the time/date section
+                                 style: TextStyle(
+                                   color: Colors.black,
+                                   fontWeight: FontWeight.bold,
+                                   fontSize: 12.0,
+                                 ),
+                               ),
+                             ),
+                           ),
+                         ),
+                       ],
+                     ),
+                   ),
+                 );
+               },)
                 ],
               ),
             );
@@ -176,22 +338,22 @@ class _HomeTwoState extends State<MassageScreen> {
 
   Widget buildGroupChatList(
       BuildContext context,
-      GroupListProvider groupProvider,
+      MessageProvider messageProvider,
       double Function(double) responsiveSize,
       ) {
     return GestureDetector(
       onTap: () {
-        Navigator.push(
-          context,
-          MaterialPageRoute(builder: (context) => ChatScreen()),
-        );
+        // Navigator.push(
+        //   context,
+        //   MaterialPageRoute(builder: (context) => ChatScreen()),
+        // );
       },
       child: ListView.builder(
         shrinkWrap: true,
         physics: const NeverScrollableScrollPhysics(),
-        itemCount: groupProvider.chatItems.length,
+        itemCount: messageProvider.chatUsers.length,
         itemBuilder: (context, index) {
-          final item = groupProvider.chatItems[index];
+          final item = messageProvider.chatUsers[index];
 
           return Padding(
             padding: EdgeInsets.symmetric(vertical: responsiveSize(1.0)),
@@ -199,7 +361,7 @@ class _HomeTwoState extends State<MassageScreen> {
               context,
               item,
               index,
-              groupProvider,
+              messageProvider,
               responsiveSize,
             ),
           );
@@ -212,7 +374,7 @@ class _HomeTwoState extends State<MassageScreen> {
       BuildContext context,
       item,
       int index,
-      GroupListProvider groupProvider,
+      MessageProvider messageProvider,
       double Function(double) responsiveSize,
       ) {
     return Slidable(
@@ -267,7 +429,7 @@ class _HomeTwoState extends State<MassageScreen> {
                 },
               );
               if (confirmDelete == true) {
-                groupProvider.removeItem(index);
+                // messageProvider.removeItem(index);
               }
             },
             backgroundColor: const Color(0xFFFE4A49),

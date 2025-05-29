@@ -14,6 +14,41 @@ class BhamasaApiConstant {
   static final forgotPassword = "app/auth/forget-password";
   static final otpVerify = "app/auth/verify-otp";
   static final reSendOtpVerify = "app/auth/resend-otp";
+  // home data and Dashboard endpoint
+  static final getHomeData = "${BASE_URL}mp/home/home-list?date=";
+  static final getProfile = "${BASE_URL}mp/auth/get-profile";
+  static final updateStudentProfile = "app/user/update-profile";
+
+  //calender - Event endpoints
+  static final eventList = "${BASE_URL}mp/event/list?";
+  static final eventDetail = "${BASE_URL}mp/event/view/";
+  static final submitRsvp = "${BASE_URL}mp/event/submit-rsvp/";
+  static final createEvent = "${BASE_URL}mp/event/add-edit";
+  static final createFeedBackQuestion = "${BASE_URL}mp/event/create-feedback";
+  static final eventCategoryList = "${BASE_URL}common/category-list";
+  static final getFeedBackQuestion = "${BASE_URL}mp/event/get-feedback/";
+
+
+  //forum endpoints
+  static final accessFormList = "${BASE_URL}mp/forum/list";
+  static final threadList = "${BASE_URL}mp/forum/thread-list/";
+  static final threadDetail = "${BASE_URL}mp/forum/thread-view/";
+  static final editThread = "${BASE_URL}mp/forum/thread-add-edit/";
+  static final deleteThread = "${BASE_URL}mp/forum/thread-delete/";
+
+  //comments Section
+  static final commentOnThread = "${BASE_URL}mp/forum/comment-add-edit/";
+  static final deleteComment = "${BASE_URL}mp/forum/comment-delete/";
+  static final editComment = "${BASE_URL}mp/forum/comment-add-edit/";
+  static final threadWithComment = "${BASE_URL}mp/forum/thread-with-comments/";
+
+
+  //Issue report Endpoints
+  static final issueReportList = "${BASE_URL}mp/issue-reported/list";
+  static final issueReportDetail = "${BASE_URL}mp/issue-reported/view/";
+  static final changeIssueStatus = "${BASE_URL}mp/issue-reported/change-stage/";
+  static final assignIssue = "${BASE_URL}mp/issue-reported/assign-issue/";
+
   //Send and verify Otp
   static final sendOtpApi = "${BASE_URL}mp/auth/send-otp";
   static final verifyOtpApi = "${BASE_URL}mp/auth/verify-otp";
@@ -22,6 +57,7 @@ class BhamasaApiConstant {
   static final deleteMpTeamMember = "${BASE_URL}mp/mp-team/delete/";
   static final memberStatusChange = "${BASE_URL}mp/mp-team/status-change/";
   static final addEditMpTeam = "${BASE_URL}mp/mp-team/add-edit/";
+  static final editMpTeam = "${BASE_URL}mp/mp-team/add-edit/";
   static final addStudent = "app/students/add";
   static final changePassword = "app/user/change-password";
   static final getStudentsList = "app/students/list";
@@ -31,8 +67,7 @@ class BhamasaApiConstant {
   static final occupationApiEndPoint = "app/common/occupation";
   static final deleteAccount = "app/user/delete-account";
   static final termsContent = "app/content/list-app?slug=";
-  static final getProfile = "${BASE_URL}mp/auth/get-profile";
-  static final updateStudentProfile = "app/user/update-profile";
+
   static final occupationGetApi = "app/common/occupation";
   static final notificationGetApi = "app/notification/get-list";
   static final readNotificationPutApi =

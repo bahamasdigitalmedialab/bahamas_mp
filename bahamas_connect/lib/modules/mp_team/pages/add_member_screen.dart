@@ -43,6 +43,19 @@ class _AddMemberScreenState extends State<AddMemberScreen> {
   //   }
   // }
   @override
+  void initState() {
+    // TODO: implement initState
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      // context.read<MpTeamProvider>().fetchMpTeam();
+      final mpTeamProvider = context.read<MpTeamProvider>();
+      mpTeamProvider.nameController.clear();
+      mpTeamProvider.roleController.clear();
+      mpTeamProvider.emailController.clear();
+      // context.read<ProfileProvider>().fetchProfile();
+    });
+  }
+  @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: CommonAppbar(title: "Add New Team Member"),
@@ -125,19 +138,25 @@ return Form(
         ),
         child: Padding(
             padding: EdgeInsets.symmetric(horizontal: 15.w),
-            child:CustomDropdown(
-              validator: (selected) =>
+            child:
+            CustomDropdown<String>.multiSelect(
+ onListChanged: (values) {
+   log("Selected roles: $values");
+   mpTeamProvider.selectedMultiRole = values;
+   log("Selected roles: ${mpTeamProvider.selectedMultiRole}");// Make sure you have this field
+ },
+
+              // controller: mpTeamProvider.roleMultiSelectController,
+              listValidator: (selected) =>
               selected == null ? "Please select a role" : null,
-              items: [
-                'Radio',
-                'Marketing',
-                'Social Media',
-              ], onChanged: (p0) {
-              log("this is selected value $p0");
-              mpTeamProvider.roleController.text = p0!;
-              mpTeamProvider.selectedRole = p0;
-              // mpTeamProvider.setSelectedRole(p0!);
-            },)
+              items: mpTeamProvider.memberRole,
+            //   onChanged: (p0) {
+            //   log("this is selected value $p0");
+            //   mpTeamProvider.roleController.text = p0!;
+            //   mpTeamProvider.selectedRole = p0;
+            //   // mpTeamProvider.setSelectedRole(p0!);
+            // },
+            )
           // DropdownButton(
           //   hint: Text('Radio'),
           //   isExpanded: true,
@@ -170,25 +189,29 @@ return Form(
       //   // controller: authProvider.emailController,
       // ),
       SizedBox(
-        height: h * 0.8,
+        height: h * 0.75,
       ),
-      BahamasButton(
+      mpTeamProvider.isLoading ?  Center(child: CircularProgressIndicator(),):BahamasButton(
         height: 55,
         radius: BorderRadius.circular(98),
         width: MediaQuery.of(context).size.width,
         onTap: () {
+
           // _formKey.currentState?.validate();
           // log(mpTeamProvider.selectedRole);
-         final model =  MpTeamAddEditModel(
-            email: mpTeamProvider.emailController.text,
-            name: mpTeamProvider.nameController.text,
-            role: mpTeamProvider.roleController.text,
-          );
-          mpTeamProvider.addOrEditMember(model);
-        },
+          if(_formKey.currentState?.validate() ?? false) {
+            final List<String> selectedRoles = mpTeamProvider.roleMultiSelectController.value;
+            final model = MpTeamAddEditModel(
+              email: mpTeamProvider.emailController.text,
+              name: mpTeamProvider.nameController.text,
+              roles: mpTeamProvider.selectedMultiRole,
+            );
+            mpTeamProvider.addTeamMember(model);
+          }},
         textSize: 16,
         buttonText: "Add Team Member",
-      ),
+      )
+
     ],
   ),
 );

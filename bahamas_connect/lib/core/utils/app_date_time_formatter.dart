@@ -7,7 +7,7 @@ changeDateFormat(String strDate) {
 }
 changeDateYMD(String strDate) {
   var dateValue = DateFormat("yyyy-MM-dd").parse(strDate);
-  String formattedDate = DateFormat("dd/MM/yyyy").format(dateValue);
+  String formattedDate = DateFormat("yyyy-MM-dd").format(dateValue);
   return formattedDate;
 }
 
@@ -23,8 +23,8 @@ changeDateFormatDDMMYYYY(String? strDate) {
 }
 
 changeDateFormatHs(String strDate) {
-  var dateValue = DateTime.tryParse(strDate)!.toLocal();
-  String formattedDate = DateFormat("dd-MM-yyyy, HH:mm").format(dateValue);
+  var dateValue = DateTime.tryParse(strDate)?.toLocal();
+  String formattedDate = DateFormat("dd-MM-yyyy, HH:mm").format(dateValue!);
   return formattedDate;
 }
 
@@ -33,6 +33,20 @@ changeDateFormatRs(String strDate) {
   String formattedDate = DateFormat("MMM dd, yyyy HH:mm").format(dateValue);
   return formattedDate;
 }
+String changeDateFormatDHA(String? strDate) {
+  if (strDate == null || strDate.isEmpty) return "N/A";
+
+  try {
+    DateTime parsed = DateTime.parse(strDate);
+    String formattedDate = DateFormat('d MMM, yyyy hh:mm a').format(parsed.toLocal());
+    return formattedDate;
+  } catch (e) {
+    return "Invalid Date";
+  }
+}
+// changeDateFormatDHA(String? strDate) {
+//
+// }
 extension NullableString on String? {
   String? nullableString() {
     String? trimmedInput = this?.trim();

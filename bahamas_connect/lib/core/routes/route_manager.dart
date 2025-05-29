@@ -9,6 +9,7 @@ import 'package:bahamas_connect/modules/authentication/pages/verify_otp_screen.d
 import 'package:bahamas_connect/modules/event_calender/pages/completed_event_details_screen.dart';
 import 'package:bahamas_connect/modules/event_calender/pages/event_calender_screen.dart';
 import 'package:bahamas_connect/modules/event_calender/pages/live_event_details_screen.dart';
+import 'package:bahamas_connect/modules/event_calender/pages/location_picker_screen.dart';
 import 'package:bahamas_connect/modules/event_calender/pages/review_screen.dart';
 import 'package:bahamas_connect/modules/home/pages/dashboard_tab_screen.dart';
 import 'package:bahamas_connect/modules/issues/pages/issue_detailed_screen.dart';
@@ -22,10 +23,15 @@ import '../../modules/access_forums/widgets/comment_list_screen.dart';
 import '../../modules/access_forums/widgets/comment_reply_screen.dart';
 import '../../modules/access_forums/widgets/edit_thread_screen.dart';
 import '../../modules/change_password/change_password_screen.dart';
-import '../../modules/create_new_event_screen.dart';
+import '../../modules/event_calender/pages/create_feedback_question_screen.dart';
+import '../../modules/event_calender/pages/create_new_event_screen.dart';
+
+import '../../modules/event_calender/pages/testChart.dart';
+import '../../modules/issues/pages/issue_updates_screen.dart';
 import '../../modules/manage_policy/manage_policy_screen.dart';
 import '../../modules/manage_policy/widgets/add_new_policy_screen.dart';
 import '../../modules/manage_policy/widgets/policy_details_screen.dart';
+import '../../modules/mp_team/pages/edit_member_screen.dart';
 import '../../modules/my_profile/my_profile_screen.dart';
 import '../../modules/notification/notification_screen.dart';
 import '../../modules/polls_and_surveys/polls_and_surveys_screen.dart';
@@ -43,50 +49,88 @@ import '../../modules/terms_and_policies/widgets/privacy_policy_screen.dart';
 import '../../modules/terms_and_policies/widgets/terms_and_condition_screen.dart';
 
 class RouteManager {
-  RouteManager._();
+  // RouteManager._();
+  static Map<String, WidgetBuilder> getRoutes(RouteSettings settings) {
+    final Object? args = settings.arguments;
 
-  static Map<String, Widget Function(BuildContext context)> routes = {
-    AppRoutes.splash: (context) => const SplashScreen(),
-    AppRoutes.onBoarding: (context) => const OnBoarding(),
-    AppRoutes.signup: (context) => const SignupScreen(),
-    AppRoutes.signin: (context) => const SigninScreen(),
-    AppRoutes.otpVerification: (context) => const VerifyOtpScreen(),
-    AppRoutes.setPassword: (context) => const SetPasswordScreen(),
-    AppRoutes.forgotPassword: (context) => const ForgotPasswordScreen(),
-    AppRoutes.accountSuccessfully: (context) =>
-        const AccountSuccessfullyScreen(),
-    AppRoutes.dashboard: (context) => const DashboardTabScreen(),
-    AppRoutes.addMember: (context) => const AddMemberScreen(),
-    AppRoutes.accessForums: (context) => const AccessForumsScreen(),
-    AppRoutes.issuesReported: (context) => const IssuesReportedScreen(),
-    AppRoutes.issueDetailed: (context) => const IssueDetailedScreen(),
-    AppRoutes.eventCalender: (context) => const EventCalenderScreen(),
-    AppRoutes.liveEventDetails: (context) => const LiveEventDetailsScreen(),
-    AppRoutes.eventReview: (context) => const EventReviewScreen(),
-    AppRoutes.completedEventDetails: (context) =>
-        const CompletedEventDetailsScreen(),
-    AppRoutes.termsAndPoliciesScreen: (context) => const TermsAndPoliciesScreen(),
-    AppRoutes.privacyPolicyScreen: (context) => const PrivacyPolicyScreen(),
-    AppRoutes.aboutUsScreen: (context) => const AboutUsScreen(),
-    AppRoutes.termsAndConditionScreen: (context) => const TermsAndConditionScreen(),
-    AppRoutes.changePasswordScreen: (context) => const ChangePasswordScreen(),
-    AppRoutes.myProfileScreen: (context) => const MyProfileScreen(),
-    AppRoutes.notificationScreen: (context) => const NotificationScreen(),
-    AppRoutes.managePolicyScreen: (context) => const ManagePolicyScreen(),
-    AppRoutes.policyDetailsScreen: (context) => const PolicyDetailsScreen(),
-    AppRoutes.addNewPolicyScreen: (context) => const AddNewPolicyScreen(),
-    AppRoutes.addNewPollScreen: (context) => const AddNewPollScreen(),
-    AppRoutes.editSurveysScreen: (context) => const EditSurveysScreen(),
-    AppRoutes.pollsAndSurveysScreen: (context) => const PollsAndSurveysScreen(),
-    AppRoutes.createSurveyScreen: (context) => const CreateSurveyScreen(),
-    AppRoutes.createPollsScreen: (context) => const CreatePollsScreen(),
-    AppRoutes.pollsDownloadScreen: (context) => const PollsDownloadScreen(),
-    AppRoutes.surveyDownloadScreen: (context) => const SurveyDownloadScreen(),
-    AppRoutes.commentReplyScreen: (context) => const CommentReplyScreen(),
-    AppRoutes.commentListScreen: (context) => const CommentListScreen(),
-    AppRoutes.editThreadScreen: (context) => const EditThreadScreen(),
-    AppRoutes.accessAnalyticsScreen: (context) => const AccessAnalyticsScreen(),
-    AppRoutes.createNewEventScreen: (context) => const CreateNewEventScreen(),
-    AppRoutes.reviewPage: (context) => const ReviewPage(),
-  };
+    return {
+
+      AppRoutes.splash: (context) => const SplashScreen(),
+      AppRoutes.onBoarding: (context) => const OnBoarding(),
+      AppRoutes.signup: (context) => const SignupScreen(),
+      AppRoutes.signin: (context) => const SigninScreen(),
+      AppRoutes.otpVerification: (context) => const VerifyOtpScreen(),
+      AppRoutes.setPassword: (context) => const SetPasswordScreen(),
+      AppRoutes.forgotPassword: (context) => const ForgotPasswordScreen(),
+      AppRoutes.accountSuccessfully: (context) =>
+      const AccountSuccessfullyScreen(),
+      AppRoutes.dashboard: (context) => const DashboardTabScreen(),
+      AppRoutes.addMember: (context) => const AddMemberScreen(),
+      AppRoutes.editMember: (context) {
+        Map argument = args as Map;
+        return EditMemberScreen(model: argument["model"],);
+      },
+      AppRoutes.accessForums: (context) => const AccessForumsScreen(),
+      AppRoutes.issuesReported: (context) => const IssuesReportedScreen(),
+      AppRoutes.issueDetailed: (context) => const IssueDetailedScreen(),
+      AppRoutes.issueUpdates: (context) => const IssueUpdatesScreen(),
+
+      AppRoutes.eventCalender: (context) => const EventCalenderScreen(),
+      AppRoutes.liveEventDetails: (context) {
+        Map argument = args as Map;
+        return LiveEventDetailsScreen(eventId: argument["eventId"],);
+      }
+      ,
+      AppRoutes.eventReview: (context) => const EventReviewScreen(),
+      AppRoutes.completedEventDetails: (context){
+        Map argument = args as Map;
+        return CompletedEventDetailsScreen(eventId: argument["eventId"],);
+      },
+
+      AppRoutes.termsAndPoliciesScreen: (
+          context) => const TermsAndPoliciesScreen(),
+      AppRoutes.privacyPolicyScreen: (context) => const PrivacyPolicyScreen(),
+      AppRoutes.aboutUsScreen: (context) => const AboutUsScreen(),
+      AppRoutes.termsAndConditionScreen: (
+          context) => const TermsAndConditionScreen(),
+      AppRoutes.changePasswordScreen: (context) => const ChangePasswordScreen(),
+      AppRoutes.myProfileScreen: (context) => const MyProfileScreen(),
+      AppRoutes.notificationScreen: (context) => const NotificationScreen(),
+      AppRoutes.managePolicyScreen: (context) => const ManagePolicyScreen(),
+      AppRoutes.policyDetailsScreen: (context) => const PolicyDetailsScreen(),
+      AppRoutes.addNewPolicyScreen: (context) => const AddNewPolicyScreen(),
+      AppRoutes.addNewPollScreen: (context) => const AddNewPollScreen(),
+      AppRoutes.editSurveysScreen: (context) => const EditSurveysScreen(),
+      AppRoutes.pollsAndSurveysScreen: (
+          context) => const PollsAndSurveysScreen(),
+      AppRoutes.createSurveyScreen: (context) => const CreateSurveyScreen(),
+      AppRoutes.createFeedbackScreen: (context) => CreateFeedbackScreen(),
+      AppRoutes.createPollsScreen: (context) => const CreatePollsScreen(),
+      AppRoutes.pollsDownloadScreen: (context) => const PollsDownloadScreen(),
+      AppRoutes.surveyDownloadScreen: (context) => const SurveyDownloadScreen(),
+      AppRoutes.commentReplyScreen: (context){
+        Map argument = args as Map;
+        return CommentReplyScreen(
+          pageTitle: argument["pageTitle"],
+          threadId: argument["threadId"],
+        );
+      },
+      AppRoutes.commentListScreen: (context) {
+        Map argument = args as Map;
+        return CommentListScreen(pageTitle: argument["pageTitle"],);
+      },
+      AppRoutes.editThreadScreen: (context) => EditThreadScreen(),
+      AppRoutes.accessAnalyticsScreen: (
+          context) => const AccessAnalyticsScreen(),
+      AppRoutes.createNewEventScreen: (context) => const CreateNewEventScreen(),
+      AppRoutes.locationPickerScreen: (context) => MapPickerScreen(),
+      AppRoutes.testChart: (context) => MoveTrackerWidget(),
+      AppRoutes.reviewPage: (context) {
+        Map argument = args as Map;
+        return  ReviewPage(
+          eventId: argument["eventId"],
+        );
+      },
+    };
+  }
 }

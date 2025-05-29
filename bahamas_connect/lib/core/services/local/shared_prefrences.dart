@@ -90,11 +90,11 @@ class SpUtil {
     return _spf!.setDouble(key, value);
   }
 
-  List<String>? getStringList(String key) {
+  List<dynamic>? getStringList(String key) {
     return _spf!.getStringList(key);
   }
 
-  Future<bool>? putStringList(String key, List<String> value) {
+  Future<void>? putStringList(String key, List<String> value) {
     if (_beforeCheck()) return null;
     return _spf!.setStringList(key, value);
   }

@@ -68,7 +68,7 @@ class NetworkApiService {
           : uri;
 
       final response = await http.get(finalUri, headers: headers).timeout(Duration(seconds: 15));
-
+log("${response.statusCode} in api services");
       responseJson = await validateResponse(response, showMessage, false);
     } on SocketException {
       Utils.toastMessage("No Internet connection");
@@ -228,7 +228,7 @@ class NetworkApiService {
 
 class ResponseHelper {
   dynamic body;
-  bool status = false;
+  dynamic status ;
   String? message;
   String? token;
 

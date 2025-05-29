@@ -3,6 +3,7 @@ import 'package:bahamas_connect/components/Common_appbar.dart';
 import 'package:bahamas_connect/components/bahamas_button.dart';
 import 'package:bahamas_connect/components/bahamas_text_field.dart';
 import 'package:bahamas_connect/components/bahamas_text_widget.dart';
+import 'package:bahamas_connect/modules/my_profile/provider/profile_provider.dart';
 import '../../../core/utils/app_assets.dart';
 import '../../../core/utils/app_colors.dart';
 import 'package:bahamas_connect/modules/my_profile/provider/my_profile_provider.dart';
@@ -24,21 +25,37 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
   late MyProfileProvider myProfileProvider;
   @override
   void initState() {
-    myProfileProvider = context.read<MyProfileProvider>();
-    myProfileProvider.clearImage();
+   final  profileProvider = context.read<ProfileProvider>();
+   // profileProvider;
     // TODO: implement initState
     super.initState();
+   WidgetsBinding.instance.addPostFrameCallback((_) async {
+
+     // final authProvider = context.read<AuthenticationProvider>();
+     final profileProvider = Provider.of<ProfileProvider>(context, listen: false);
+
+final profile = profileProvider.profile?.data;
+profileProvider.emailController.text = profile!.email!;
+profileProvider.fullNameCController.text = profile.name!;
+
+
+
+     //
+   });
   }
 
   @override
   Widget build(BuildContext context) {
+    final controller = context.read<ProfileProvider>();
     return Scaffold(
       appBar: CommonAppbar(title: "My Profile"),
       body: SingleChildScrollView(
         child: Padding(
           padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 20.h),
-          child: Consumer<MyProfileProvider>(
-            builder: (BuildContext context, controller, Widget? child) {
+          child: Consumer<ProfileProvider>(
+            builder: (BuildContext context, profileProvider, Widget? child) {
+              final profile = profileProvider.profile?.data;
+
               return Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -152,23 +169,27 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
                     ),
                   ),
                   BahamasTextFormField(
+controller: profileProvider.fullNameCController,
                     label: "Full Name",
                     hintText: "Enter Your Name",
                     inputFormatters: [LengthLimitingTextInputFormatter(15)],
                   ),
                   BahamasTextFormField(
+                    controller: profileProvider.emailController,
                     label: "Email Address",
                     hintText: "Enter Your Email",
                     inputFormatters: [LengthLimitingTextInputFormatter(15)],
                   ),
                   BahamasTextFormField(
+                    controller: profileProvider.bioController,
                     label: "Bio",
                     hintText: "Enter Your Bio .....",
                     maxLines: 5,
                     contentPadding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 7.h),
                   ),
                   SizedBox(height: 20.h),
-                  BahamasTextWidget(text: "Mobile Number", color: AppColors.blackBlue, fontSize: 14.sp, fontWeight: FontWeight.w600),
+                  BahamasTextWidget(
+                      text: "Mobile Number", color: AppColors.blackBlue, fontSize: 14.sp, fontWeight: FontWeight.w600),
                   SizedBox(height: 10.h),
                   Row(
                     children: [
@@ -246,7 +267,7 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
                   SizedBox(height: 20.h),
                   BahamasTextWidget(text: "Area of Focus", color: AppColors.blackBlue, fontSize: 14.sp, fontWeight: FontWeight.w600),
                   SizedBox(height: 10.h),
-                  Consumer<MyProfileProvider>(
+                  Consumer<ProfileProvider>(
                     builder: (BuildContext context, controller, Widget? child) {
                       return Container(
                         decoration: BoxDecoration(

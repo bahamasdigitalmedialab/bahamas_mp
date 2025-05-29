@@ -1,12 +1,14 @@
-// mp_team_list_model.dart
-class MpTeamListModel {
+
+import 'package:bahamas_connect/modules/access_forums/models/comment_model.dart';
+
+class ThreadWithCommentModel {
   final int status;
   final String statusText;
   final String message;
-  final MpTeamData data;
+  final ThreadWithCommentData data;
   final int exeTime;
 
-  MpTeamListModel({
+  ThreadWithCommentModel({
     required this.status,
     required this.statusText,
     required this.message,
@@ -14,13 +16,13 @@ class MpTeamListModel {
     required this.exeTime,
   });
 
-  factory MpTeamListModel.fromJson(Map<String, dynamic> json) {
-    return MpTeamListModel(
+  factory ThreadWithCommentModel.fromJson(Map<String, dynamic> json) {
+    return ThreadWithCommentModel(
       status: json['status'],
       statusText: json['statusText'],
       message: json['message'],
+      data: ThreadWithCommentData.fromJson(json['data']),
       exeTime: json['exeTime'],
-      data: MpTeamData.fromJson(json['data']),
     );
   }
 
@@ -35,8 +37,8 @@ class MpTeamListModel {
   }
 }
 
-class MpTeamData {
-  final List<MpTeam> docs;
+class ThreadWithCommentData {
+  final List<CommentModel> docs;
   final int totalDocs;
   final int limit;
   final int page;
@@ -47,7 +49,7 @@ class MpTeamData {
   final dynamic prevPage;
   final dynamic nextPage;
 
-  MpTeamData({
+  ThreadWithCommentData({
     required this.docs,
     required this.totalDocs,
     required this.limit,
@@ -60,13 +62,18 @@ class MpTeamData {
     this.nextPage,
   });
 
-  factory MpTeamData.fromJson(Map<String, dynamic> json) {
+  factory ThreadWithCommentData.fromJson(Map<String, dynamic> json) {
     var docList = json['docs'] as List;
-    List<MpTeam> teamList =
-    docList.map((item) => MpTeam.fromJson(item)).toList();
 
-    return MpTeamData(
-      docs: teamList,
+    List<CommentModel> comments = [];
+
+    if (docList.isNotEmpty) {
+      comments = docList.map((item) => CommentModel.fromJson(item)).toList();
+    }
+
+
+    return ThreadWithCommentData(
+      docs: comments,
       totalDocs: json['totalDocs'],
       limit: json['limit'],
       page: json['page'],
@@ -81,7 +88,7 @@ class MpTeamData {
 
   Map<String, dynamic> toJson() {
     return {
-      'docs': docs.map((v) => v.toJson()).toList(),
+      'docs': docs.map((v) => v).toList(),
       'totalDocs': totalDocs,
       'limit': limit,
       'page': page,
@@ -91,57 +98,6 @@ class MpTeamData {
       'hasNextPage': hasNextPage,
       'prevPage': prevPage,
       'nextPage': nextPage,
-    };
-  }
-}
-
-class MpTeam {
-  final String id;
-  final String name;
-  final String email;
-  final String type;
-  final bool isActive;
-  // final String uhid;
-  final dynamic constituencyId;
-  final String createdAt;
-  final String updatedAt;
-
-  MpTeam({
-    required this.id,
-    required this.name,
-    required this.email,
-    required this.type,
-    required this.isActive,
-    // required this.uhid,
-     this.constituencyId,
-    required this.createdAt,
-    required this.updatedAt,
-  });
-
-  factory MpTeam.fromJson(Map<String, dynamic> json) {
-    return MpTeam(
-      id: json['_id'],
-      name: json['name'],
-      email: json['email'],
-      type: json['type'],
-      isActive: json['is_active'],
-      // uhid: json['uhid'],
-      constituencyId: json['constituency_id'],
-      createdAt: json['created_at'],
-      updatedAt: json['updated_at'],
-    );
-  }
-
-  Map<String, dynamic> toJson() {
-    return {
-      '_id': id,
-      'name': name,
-      'email': email,
-      'type': type,
-      // 'uhid': uhid,
-      'constituency_id': constituencyId,
-      'created_at': createdAt,
-      'updated_at': updatedAt,
     };
   }
 }

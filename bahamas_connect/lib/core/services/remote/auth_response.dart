@@ -74,8 +74,12 @@ class User {
   final String email;
   final String type;
   final String id;
+  final String image;
+  final List<String> roles;
   final String approveStatus;
+  final String constituencyId;
   final String password;
+
 
 
   User({
@@ -84,18 +88,26 @@ class User {
     required this.email,
     required this.type,
     required this.id,
+    required this.image,
+    required this.roles,
     required this.approveStatus,
+    required this.constituencyId,
     required this.password,
 
   });
 
   factory User.fromJson(Map<String, dynamic> json) {
+    var roleList = json['roles'] as List;
+    List<String> roles = roleList.map((item) => item.toString()).toList();
     return User(
       // uhid: json['uhid'],
       name: json['name'],
       email: json['email'],
       type: json['type'],
+      roles: roles,
       approveStatus: json['approve_status'],
+      image: json['image'] ?? "",
+      constituencyId: json['constituency_id'],
       id: json['_id'],
       password: json['password'],
 
@@ -108,7 +120,10 @@ class User {
       'name': name,
       'email': email,
       'type': type,
+      'roles': roles,
+      'image': image,
       'approve_status': approveStatus,
+      'constituency_id': constituencyId,
       '_id': id,
       'password': password,
 

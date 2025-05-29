@@ -4,12 +4,16 @@ import 'package:bahamas_connect/components/bahamas_text_field.dart';
 import 'package:bahamas_connect/components/bahamas_text_widget.dart';
 import 'package:bahamas_connect/components/sizes_box.dart';
 import 'package:bahamas_connect/core/routes/routes.dart';
+import '../../../core/services/local/local_config.dart';
 import '../../../core/utils/app_colors.dart';
 import 'package:bahamas_connect/modules/mp_team/provider/mp_team_provider.dart';
 import 'package:bahamas_connect/modules/mp_team/widgets/mp_team_widget.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_slidable/flutter_slidable.dart';
 import 'package:provider/provider.dart';
+
+import '../../../core/utils/utils.dart';
+import '../../../main.dart';
 
 class MPTeamScreen extends StatefulWidget {
   const MPTeamScreen({super.key});
@@ -27,11 +31,16 @@ class _MPTeamScreenState extends State<MPTeamScreen> {
     // TODO: implement initState
     WidgetsBinding.instance.addPostFrameCallback((_) {
       context.read<MpTeamProvider>().fetchMpTeam();
+      final mpTeamProvider = context.read<MpTeamProvider>();
+      mpTeamProvider.nameController.clear();
+      mpTeamProvider.roleController.clear();
+      mpTeamProvider.emailController.clear();
       // context.read<ProfileProvider>().fetchProfile();
     });
   }
   @override
   Widget build(BuildContext context) {
+    var role = sp?.getStringList(LocalConfig.roles);
     final mpTeamProvider = context.watch<MpTeamProvider>();
     return Scaffold(
       appBar: PreferredSize(
@@ -62,10 +71,11 @@ class _MPTeamScreenState extends State<MPTeamScreen> {
                 ),
                 InkWell(
                   onTap: () {
+                    role!.contains("Team Manager") ?
                     Navigator.pushNamed(
                       context,
                       AppRoutes.addMember,
-                    );
+                    ) : Utils.toastMessage("You Are Not Authorised");
                   },
                   child: Container(
                     padding: EdgeInsets.symmetric(vertical: 5, horizontal: 10),
@@ -81,6 +91,7 @@ class _MPTeamScreenState extends State<MPTeamScreen> {
                         ),
                         wSizedBox,
                         BahamasTextWidget(
+                          
                           textAlign: TextAlign.start,
                           text: "Add Member",
                           fontSize: 13,
@@ -93,7 +104,7 @@ class _MPTeamScreenState extends State<MPTeamScreen> {
               ],
             )),
       ),
-      body:  Column(
+      body:  Column(mainAxisAlignment: MainAxisAlignment.center,
         children: [
           Padding(
             padding: EdgeInsets.symmetric(horizontal: 10),
@@ -116,21 +127,20 @@ class _MPTeamScreenState extends State<MPTeamScreen> {
             ),
           ),
           Expanded(
-            child: RefreshIndicator(
+            child: Consumer<MpTeamProvider>(
+              builder: (context, mpTeamProvider, _) {
+                log('${mpTeamProvider.filteredMpTeamList?.data.docs}');
+                if (mpTeamProvider.isLoading) {
+                  return Center(child: CircularProgressIndicator());
+                }
+                else if (mpTeamProvider.filteredMpTeamList?.data.docs.isNotEmpty == true) {
+                  final teams = mpTeamProvider.filteredMpTeamList!.data.docs;
 
-              onRefresh: () async {
-                await mpTeamProvider.fetchMpTeam();
-              },
-              child: Consumer<MpTeamProvider>(
-                builder: (context, mpTeamProvider, _) {
-                  log('${mpTeamProvider.filteredMpTeamList?.data.docs}');
-                  if (mpTeamProvider.isLoading) {
-                    return Center(child: CircularProgressIndicator());
-                  }
-                  else if (mpTeamProvider.filteredMpTeamList?.data.docs.isNotEmpty == true) {
-                    final teams = mpTeamProvider.filteredMpTeamList!.data.docs;
-
-                    return ListView.builder(
+                  return RefreshIndicator(
+                    onRefresh: () async {
+                      await mpTeamProvider.fetchMpTeam();
+                    },
+                    child: ListView.builder(
                       itemCount: teams.length,
                       itemBuilder: (context, index) {
                         final member = teams[index];
@@ -142,9 +152,8 @@ class _MPTeamScreenState extends State<MPTeamScreen> {
                               motion: const DrawerMotion(),
                               children: [
                                 SlidableAction(
-                                  onPressed: (value) {
-                                    showDialog(
-                                      context: context,
+                                  onPressed:role!.contains("Team Mana1ger") ? (value) {
+                                    showDialog(                                      context: context,
                                       barrierDismissible: false,
                                       builder: (context) => BahamasModal(
                                         title: 'Are you sure?',
@@ -162,7 +171,7 @@ class _MPTeamScreenState extends State<MPTeamScreen> {
                                     );
                                     // Show delete dialog
 
-                                  },
+                                  }: (val){ Utils.unAuthtoastMessage();},
                                   icon: Icons.delete,
                                   label: 'Delete',
                                   backgroundColor: Colors.red,
@@ -171,6 +180,8 @@ class _MPTeamScreenState extends State<MPTeamScreen> {
                               ],
                             ),
                             child: MpTeamWidget(
+                              lastLogin: member.lastLogin ,
+                              member: member,
                               isActivated: member.isActive,
                               title: member.name,
                               role: member.type,
@@ -180,14 +191,26 @@ class _MPTeamScreenState extends State<MPTeamScreen> {
                           ),
                         );
                       },
-                    );
-                  } else {
-                    return Center(
-                      child: Text("No team members found"),
-                    );
-                  }
-                },
-              ),
+                    )
+                  );
+                } else {
+                  return RefreshIndicator(
+                    onRefresh: () async {
+                      await mpTeamProvider.fetchMpTeam();
+                    },
+
+                    child: Center(
+                      child: ListView(
+                        children: [
+                          SizedBox(height: 20,),
+                           Center(child: Text("No team members found")),
+                          SizedBox(height: 20,),
+                          ]
+                      ),
+                    ),
+                  );
+                }
+              },
             ),
           ),
         ],

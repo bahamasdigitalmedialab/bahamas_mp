@@ -1,9 +1,21 @@
 import 'package:flutter/material.dart';
 import 'dart:async';
 import '../../../core/utils/app_assets.dart';
+import '../../massage/models/message_model.dart';
 
 class ChatScreen extends StatefulWidget {
-  const ChatScreen({super.key});
+  final String chatId;
+  final String senderId;
+  final String receiverId;
+  final String receiverName;
+  final String receiverAvatar;
+  const ChatScreen({super.key,
+    required this.chatId,
+    required this.senderId,
+    required this.receiverId,
+    required this.receiverName,
+    required this.receiverAvatar,
+  });
 
   @override
   _ChatScreenState createState() => _ChatScreenState();
@@ -95,7 +107,7 @@ class _ChatScreenState extends State<ChatScreen> {
                 SizedBox(height: 8,),
                 Column(crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('Wade warrem',style: TextStyle(fontSize: 16,color: Colors.black,fontWeight: FontWeight.bold)),
+                    Text(widget.receiverName,style: TextStyle(fontSize: 16,color: Colors.black,fontWeight: FontWeight.bold)),
                     Text('2 min ago',style: TextStyle(fontSize: 16),),
                   ],
                 )
@@ -514,21 +526,4 @@ class _ChatScreenState extends State<ChatScreen> {
       ],
     );
   }
-}
-class ChatMessage {
-  final String sender;
-  final String message;
-  final String time;
-  final bool isYou;
-  final String imageUrl;
-  final ChatMessage? replyTo;
-
-  ChatMessage({
-    required this.sender,
-    required this.message,
-    required this.time,
-    required this.isYou,
-    required this.imageUrl,
-    this.replyTo,
-  });
 }

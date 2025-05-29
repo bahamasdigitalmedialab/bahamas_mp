@@ -1,6 +1,7 @@
 class ProfileModel {
   final bool status;
   final String message;
+  final String? statusText;
   final int exeTime;
   final UserModel data;
   final String? token;
@@ -8,6 +9,7 @@ class ProfileModel {
   ProfileModel({
     required this.status,
     required this.message,
+    required this.statusText,
     required this.exeTime,
     required this.data,
     this.token,
@@ -17,6 +19,7 @@ class ProfileModel {
     return ProfileModel(
       status: json['status'],
       message: json['message'],
+      statusText: json['statusText'],
       exeTime: json['exeTime'],
       token: json['token'],
       data: UserModel.fromJson(json['data']),
@@ -27,6 +30,7 @@ class ProfileModel {
     return {
       'status': status,
       'message': message,
+      'statusText': statusText,
       'exeTime': exeTime,
       'token': token ?? "",
       'data': data.toJson(),

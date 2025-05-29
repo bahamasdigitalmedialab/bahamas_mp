@@ -14,6 +14,8 @@ class AppRoutes {
   static const editMember = "/EditMember";
   static const accessForums = "/accessForums";
   static const issuesReported = "/issuesReported";
+  static const issueUpdates = "/issueUpdates";
+  static const assignIssue = "/assignIssue";
   static const issueDetailed = "/issueDetailed";
   static const eventCalender = "/eventCalender";
   static const liveEventDetails = "/liveEventDetails";
@@ -41,5 +43,8 @@ class AppRoutes {
   static const editThreadScreen = "/editThreadScreen";
   static const accessAnalyticsScreen = "/accessAnalyticsScreen";
   static const createNewEventScreen = "/createNewEventScreen";
+  static const createFeedbackScreen = "/createFeedbackScreen";
+  static const locationPickerScreen = "/locationPickerScreen";
+  static const testChart = "/testChart";
   static const reviewPage = "/reviewPage";
 }

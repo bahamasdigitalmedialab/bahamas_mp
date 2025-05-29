@@ -4,7 +4,7 @@ import 'dart:developer';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../../../modules/mp_team/mp_time_list_model.dart';
+import '../../../modules/mp_team/mp_team_list_model.dart';
 import '../../../modules/mp_team/provider/mp_team_add_edit_model.dart';
 import '../../utils/api_constants.dart';
 import '../../utils/utils.dart';
@@ -46,12 +46,12 @@ class MpteamRepo {
       return null;
     }
   }
-  Future<DeleteTeamMemberResponse?> addEditMpTeamMember( MpTeamAddEditModel model) async {
+  Future<DeleteTeamMemberResponse?> addMpTeamMember( MpTeamAddEditModel model) async {
     final sp = await SharedPreferences.getInstance();
     final token = sp.getString(LocalConfig.token);
     final mpid = sp.getString(LocalConfig.mpId);
-    final url = Uri.parse(BhamasaApiConstant.addEditMpTeam + mpid!);
-log("this is add edit api Endpoint $url");
+    final url = Uri.parse(BhamasaApiConstant.addEditMpTeam);
+log("this is add api Endpoint $url");
 
 
     if (token == null || token.isEmpty) {
@@ -81,7 +81,53 @@ log("this is add edit api Endpoint $url");
         return DeleteTeamMemberResponse.fromJson(jsonResponse);
       }
     } catch (e) {
-      print("Error adding/editing MP team member: $e");
+      print("Error adding MP team member: $e");
+      Utils.toastMessage("An error occurred");
+
+    }
+    return null;
+  }
+  Future<DeleteTeamMemberResponse?> editMpTeamMember( MpTeamAddEditModel model,  dynamic memberId) async {
+    final sp = await SharedPreferences.getInstance();
+    final token = sp.getString(LocalConfig.token);
+    // final mpid = sp.getString(LocalConfig.mpId);
+    final url = Uri.parse(BhamasaApiConstant.addEditMpTeam + memberId);
+log("this is edit api Endpoint $url");
+
+
+    if (token == null || token.isEmpty) {
+      Utils.toastMessage("Authentication token not found");
+      return null;
+    }
+    // final Map<String, dynamic>data = {
+    //   "email": email, "name": name, "roles" : [
+    //     'Forum Manager'
+    //   ]
+    // };
+    final headers = {
+      "Content-Type": "application/json",
+      "Authorization": "Bearer $token",
+    };
+
+    try {
+      final response = await http.post(
+        url,
+        headers: headers,
+        body:jsonEncode(model.toJson())
+        // body: jsonEncode(model.toJson()),
+      );
+
+      final jsonResponse = jsonDecode(response.body);
+
+      if (response.statusCode == 200 && jsonResponse["status"] == true) {
+        Utils.toastMessage(jsonResponse["message"] ?? "Success");
+        return DeleteTeamMemberResponse.fromJson(jsonResponse);
+      } else {
+        Utils.toastMessage(jsonResponse["message"] ?? "Failed to save member");
+        return DeleteTeamMemberResponse.fromJson(jsonResponse);
+      }
+    } catch (e) {
+      print("Error editing MP team member: $e");
       Utils.toastMessage("An error occurred");
 
     }

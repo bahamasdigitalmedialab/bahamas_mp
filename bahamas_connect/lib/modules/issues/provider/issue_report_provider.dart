@@ -1,0 +1,189 @@
+import 'package:bahamas_connect/core/services/repository/issue_repository.dart';
+import 'package:bahamas_connect/main.dart';
+import 'package:bahamas_connect/modules/issues/models/issue_detail_model.dart';
+import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:path/path.dart';
+
+import '../../../core/utils/utils.dart';
+import '../models/issue_report_model.dart';
+class IssueReportProvider with ChangeNotifier {
+  IssueReportModel? _issueReportModel;
+  IssueReportModel? _filteredIssueReportModel;
+  IssueDetailModel? _issueDetailModel;
+  IssueDetailModel? get issueDetailModel => _issueDetailModel;
+
+
+  bool _isLoading = false;
+
+  IssueReportModel? get issueReportModel => _issueReportModel;
+  IssueReportModel? get filteredIssueReportModel => _filteredIssueReportModel;
+  bool get isLoading => _isLoading;
+String selectedIssueId = "";
+
+
+  XFile? imagePath;
+  XFile? uploadImagePath;
+
+  final TextEditingController descriptionController = TextEditingController();
+
+  Future<void> getImageGallery(BuildContext context) async {
+    Navigator.of(context).pop();
+    final ImagePicker picker = ImagePicker();
+    final image = await picker.pickImage(source: ImageSource.gallery);
+    debugPrint("image >>>>>>>>>>>> : $image");
+    if (image != null) {
+      imagePath = image;
+      debugPrint("image pick >>>>>>>>>>>>>>> $imagePath");
+      notifyListeners();
+    }
+  }
+  Future<void> getImageCamera(BuildContext context) async {
+    Navigator.of(context).pop();
+    final ImagePicker picker = ImagePicker();
+    final image = await picker.pickImage(source: ImageSource.camera);
+    if (image != null) {
+      imagePath = image;
+      notifyListeners();
+    }
+  }
+
+  String getTimeAgoShort(String? startDate, String? completeDate) {
+    if (startDate == null || startDate.isEmpty) return "Unknown";
+
+    try {
+      final parsedstartDate = DateTime.parse(startDate);
+      final parsedCompleteDate = DateTime.parse(completeDate!);
+
+      final now = DateTime.now();
+      final diff = parsedCompleteDate.difference(parsedstartDate);
+
+      if (diff.inDays >= 1) {
+        int days = diff.inDays;
+        return "$days ${days == 1 ? 'day' : 'days'}";
+      } else if(diff.inMinutes >= 60){
+        int hours = diff.inHours;
+        return "$hours ${hours == 1 ? 'hour' : 'hours'} ";
+      }else {
+        int minutes = diff.inMinutes;
+        return "$minutes ${minutes == 1 ? 'minute' : 'minutes'} ";
+      }
+
+    } catch (e) {
+      return "Invalid date";
+    }
+  }
+
+
+
+  Future<void> fetchIssueReports(BuildContext context) async {
+    _isLoading = true;
+    notifyListeners();
+
+    final result = await IssueRepository().fetchIssueReportedList();
+
+    _isLoading = false;
+
+    if (result != null && result.status == 200) {
+      _issueReportModel = result;
+      _filteredIssueReportModel = result;
+    } else {
+      Utils.toastMessage("Failed to load issue reports");
+    }
+    notifyListeners();
+  }
+  Future<void> fetchIssueDetail() async {
+    _isLoading = true;
+    notifyListeners();
+
+    final result = await IssueRepository().fetchIssueDetail(selectedIssueId);
+
+
+
+    if (result != null && result.status == 200) {
+      _issueDetailModel = result;
+      _isLoading = false;
+      notifyListeners();
+    } else {
+      Utils.toastMessage("Failed to load issue reports");
+    }
+    _isLoading = false;
+
+    notifyListeners();
+  }
+  Future<void> changeIssueStatus(String stage, ) async {
+    _isLoading = true;
+    notifyListeners();
+final description = descriptionController.text;
+    final result = await IssueRepository().changeIssueStatus(selectedIssueId, stage, description);
+
+
+    if (result != null && result.status == 200) {
+      Navigator.pop(navKey.currentContext!);
+      descriptionController.clear();
+      _isLoading = false;
+notifyListeners();
+    } else {
+      Utils.toastMessage("Error changing issue status");
+    }
+    _isLoading = false;
+    notifyListeners();
+  }
+  Future<void> assignIssue(String assigneeId) async {
+    _isLoading = true;
+    notifyListeners();
+
+    final result = await IssueRepository().assignIssue(selectedIssueId ,assigneeId);
+
+
+
+    if (result != null && result.status == 200) {
+      _isLoading = false;
+notifyListeners();
+Navigator.pop(navKey.currentContext!);
+    } else {
+      Utils.toastMessage("Error changing issue status");
+    }
+    _isLoading = false;
+    notifyListeners();
+  }
+
+  void filterIssues(String query) {
+    if (_issueReportModel == null) return;
+
+    if (query.isEmpty) {
+      _filteredIssueReportModel = _issueReportModel; // Reset to all issues
+    } else {
+      final docs = _issueReportModel!.data.docs;
+
+      final filteredList = docs.where((issue) {
+        final idMatch = issue.titleId.toLowerCase().contains(query.toLowerCase());
+        final titleMatch = issue.title.toLowerCase().contains(query.toLowerCase());
+        final descMatch = issue.description.toLowerCase().contains(query.toLowerCase());
+
+        return idMatch || titleMatch || descMatch;
+      }).toList();
+
+      _filteredIssueReportModel = IssueReportModel(
+        status: _issueReportModel!.status,
+        statusText: _issueReportModel!.statusText,
+        message: _issueReportModel!.message,
+        exeTime: _issueReportModel!.exeTime,
+        data: IssueReportData(
+          docs: filteredList,
+          totalDocs: filteredList.length,
+          limit: _issueReportModel!.data.limit,
+          page: _issueReportModel!.data.page,
+          totalPages: _issueReportModel!.data.totalPages,
+          pagingCounter: _issueReportModel!.data.pagingCounter,
+          hasPrevPage: _issueReportModel!.data.hasPrevPage,
+          hasNextPage: _issueReportModel!.data.hasNextPage,
+          prevPage: _issueReportModel!.data.prevPage,
+          nextPage: _issueReportModel!.data.nextPage,
+        ),
+      );
+    }
+
+    notifyListeners();
+  }
+}
