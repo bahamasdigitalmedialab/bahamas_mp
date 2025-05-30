@@ -202,7 +202,7 @@ class _ReviewPageState extends State<ReviewPage> {
             log("this is response ==> $eventDetail");
             return feedbackProvider.isLoading ? Center(child: CircularProgressIndicator(),): Padding(
               padding: EdgeInsets.all(16.w),
-              child: event?.data==null ? Center(child: Text("No Data Found"),): Column(
+              child: event?.data==null ? Flexible(child: Center(child: Text("No Review Data Found"),)): Column(
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
                   Container(

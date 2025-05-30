@@ -20,7 +20,7 @@ class FeedbackListModel {
       status: json['status'],
       statusText: json['statusText'],
       message: json['message'],
-      data: FeedbackListData.fromJson(json['data']),
+      data: json['data'] != null ?FeedbackListData.fromJson(json['data']) : null,
       exeTime: json['exeTime'],
     );
   }
@@ -45,7 +45,7 @@ class FeedbackListData {
   final String createdAt;
   final String updatedAt;
   final int v;
-  final List<dynamic> userAnswers;
+  // final List<dynamic> userAnswers;
 
   FeedbackListData({
     required this.event,
@@ -57,7 +57,7 @@ class FeedbackListData {
     required this.createdAt,
     required this.updatedAt,
     required this.v,
-    required this.userAnswers,
+    // required this.userAnswers,
   });
 
   factory FeedbackListData.fromJson(Map<String, dynamic> json) {
@@ -74,7 +74,7 @@ class FeedbackListData {
       createdAt: json['created_at'],
       updatedAt: json['updated_at'],
       v: json['__v'],
-      userAnswers: json['user_answers'],
+      // userAnswers: json['user_answers'],
     );
   }
 
@@ -88,7 +88,7 @@ class FeedbackListData {
       'created_at': createdAt,
       'updated_at': updatedAt,
       '__v': v,
-      'user_answers': userAnswers,
+      // 'user_answers': userAnswers,
     };
   }
 }

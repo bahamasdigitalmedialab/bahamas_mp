@@ -156,7 +156,7 @@ Navigator.pop(navKey.currentContext!);
     } else {
       final docs = _issueReportModel!.data.docs;
 
-      final filteredList = docs.where((issue) {
+      final filteredList = docs?.where((issue) {
         final idMatch = issue.titleId.toLowerCase().contains(query.toLowerCase());
         final titleMatch = issue.title.toLowerCase().contains(query.toLowerCase());
         final descMatch = issue.description.toLowerCase().contains(query.toLowerCase());
@@ -171,7 +171,7 @@ Navigator.pop(navKey.currentContext!);
         exeTime: _issueReportModel!.exeTime,
         data: IssueReportData(
           docs: filteredList,
-          totalDocs: filteredList.length,
+          totalDocs: filteredList!.length,
           limit: _issueReportModel!.data.limit,
           page: _issueReportModel!.data.page,
           totalPages: _issueReportModel!.data.totalPages,

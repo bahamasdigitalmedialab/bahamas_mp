@@ -175,7 +175,7 @@ calenderProvider.setDate(selectedDay);
                     imageUrl: eventData.image!.isEmpty ? null : eventData.image?.first ,
                     eventType: "MP’s Public Appearance",
                     isRsvp: eventData.isRsvp ? true:false,
-                    isLive: true,
+                    // isLive: eventData.i,
                   );
                 },              ),
               completedEventList.isEmpty ?  Center(child: Text("No Completed Event Found"),):

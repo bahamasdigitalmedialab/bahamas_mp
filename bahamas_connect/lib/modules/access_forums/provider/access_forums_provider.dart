@@ -33,7 +33,7 @@ class AccessForumsProvider extends ChangeNotifier {
     } else {
       final allForums = _forumModel!.data.docs;
 
-      final filteredList = allForums.where((forum) {
+      final filteredList = allForums?.where((forum) {
         // final idMatch = forum.id.toLowerCase().contains(query.toLowerCase());
         final titleMatch = forum.name.toLowerCase().contains(query.toLowerCase());
         // final descMatch = forum..toLowerCase().contains(query.toLowerCase());
@@ -48,7 +48,7 @@ class AccessForumsProvider extends ChangeNotifier {
         exeTime: _forumModel!.exeTime,
         data: ForumData(
           docs: filteredList,
-          totalDocs: filteredList.length,
+          totalDocs: filteredList!.length,
           limit: _forumModel!.data.limit,
           page: _forumModel!.data.page,
           totalPages: _forumModel!.data.totalPages,

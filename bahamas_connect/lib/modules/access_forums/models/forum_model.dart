@@ -35,7 +35,7 @@ class ForumModel {
 }
 
 class ForumData {
-  final List<Forum> docs;
+  final List<Forum>? docs;
   final int totalDocs;
   final int limit;
   final int page;
@@ -64,7 +64,7 @@ class ForumData {
     List<Forum> forums = docList.map((item) => Forum.fromJson(item)).toList();
 
     return ForumData(
-      docs: forums,
+      docs: json['docs'] !=null ? forums : null,
       totalDocs: json['totalDocs'],
       limit: json['limit'],
       page: json['page'],
@@ -79,7 +79,7 @@ class ForumData {
 
   Map<String, dynamic> toJson() {
     return {
-      'docs': docs.map((v) => v.toJson()).toList(),
+      'docs': docs?.map((v) => v.toJson()).toList(),
       'totalDocs': totalDocs,
       'limit': limit,
       'page': page,

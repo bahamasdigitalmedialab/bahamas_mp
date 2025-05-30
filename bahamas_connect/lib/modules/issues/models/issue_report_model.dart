@@ -35,7 +35,7 @@ class IssueReportModel {
 }
 
 class IssueReportData {
-  final List<IssueReport> docs;
+  final List<IssueReport>? docs;
   final int totalDocs;
   final int limit;
   final int page;
@@ -61,10 +61,10 @@ class IssueReportData {
 
   factory IssueReportData.fromJson(Map<String, dynamic> json) {
     var docList = json['docs'] as List;
-    List<IssueReport> reports = docList.map((item) => IssueReport.fromJson(item)).toList();
+    List<IssueReport>? reports =  docList.map((item) => IssueReport.fromJson(item)).toList();
 
     return IssueReportData(
-      docs: reports,
+      docs: json['docs']!= null  ?reports : null,
       totalDocs: json['totalDocs'],
       limit: json['limit'],
       page: json['page'],
@@ -79,7 +79,7 @@ class IssueReportData {
 
   Map<String, dynamic> toJson() {
     return {
-      'docs': docs.map((v) => v.toJson()).toList(),
+      'docs': docs?.map((v) => v.toJson()).toList(),
       'totalDocs': totalDocs,
       'limit': limit,
       'page': page,

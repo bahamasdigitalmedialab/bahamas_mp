@@ -75,14 +75,14 @@ class _IssuesReportedScreenState extends State<IssuesReportedScreen> {
                  },
                  child: issueReportProvider.isLoading ? Center(child: CircularProgressIndicator()):
                  issueReportProvider.filteredIssueReportModel == null ||
-                     issueReport.isEmpty
+                     issueReport!.isEmpty
                      ? Center(child: Text("No issues found"))
                      :
                  issueReport.isEmpty ? Center(child: CircularProgressIndicator(),): ListView.builder( itemCount:  issueReport.length,
                    itemBuilder: (context, index) {
                      final issueData = issueReportProvider
-                         .filteredIssueReportModel!.data.docs[index];
-                   DateTime parsed = DateTime.parse(issueData.dateReported);
+                         .filteredIssueReportModel!.data.docs?[index];
+                   DateTime parsed = DateTime.parse(issueData!.dateReported);
                    String formattedTime = DateFormat('d MMM, yyyy hh:mm a').format(parsed.toLocal());
                      final date = changeDateFormatHs(parsed.toString());
                    log(formattedTime);

@@ -66,12 +66,12 @@ class IssueDetail {
     titleId = json['title_id'];
     description = json['description'];
     reportedBy = json['reported_by'] != null
-        ? new ReportedBy.fromJson(json['reported_by'])
+        ? ReportedBy.fromJson(json['reported_by'])
         : null;
     logs = json['logs'] != null ? Logs.fromJson(json['logs']) : null;
     status = json['status'];
     isDelete = json['is_delete'];
-    media = json['media'].cast<String>();
+    media = json['media'] != null ? json['media'].cast<String>() : null;
     attachments = json['attachments'].cast<String>();
     sId = json['_id'];
     assignedTo = json['assigned_to'];

@@ -55,21 +55,21 @@ class _AccessForumsScreenState extends State<AccessForumsScreen> {
                  ),
                ),
                hSizedBox1,
-               accessForums!.docs.isEmpty  ? Expanded(child: SingleChildScrollView(child: Center(child: Text("No Forums Found"),))) :Expanded(
-                 child: ListView.builder(itemCount: accessForums.docs.length,
+               accessForums!.docs!.isEmpty  ? Expanded(child: SingleChildScrollView(child: Center(child: Text("No Forums Found"),))) :Expanded(
+                 child: ListView.builder(itemCount: accessForums.docs?.length,
                    physics: AlwaysScrollableScrollPhysics(),
                    itemBuilder: (context, index) {
-                   final forumdata = accessForums.docs[index];
+                   final forumdata = accessForums.docs?[index];
 
                    dateformator(String dateTime) {
-                     DateTime parsed = DateTime.parse(forumdata.lastCheckedAt ?? DateTime.now().toString());
+                     DateTime parsed = DateTime.parse(forumdata?.lastCheckedAt ?? DateTime.now().toString());
                      String formattedTime = DateFormat('d MMM, yyyy hh:mm a')
                          .format(parsed.toLocal());
                      log(formattedTime);
                      return formattedTime;
                    }
                    return AccessForumsWidget(
-                     id: forumdata.id,
+                     id: forumdata!.id,
                  time: forumdata.lastCheckedAt==null   ? "No Data":dateformator(forumdata.lastCheckedAt ),
                      newThreadsNumber: "${forumdata.newThreadCount}",
                      commentsNumber:"${forumdata.totalComments}" ,

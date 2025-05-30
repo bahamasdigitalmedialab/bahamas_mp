@@ -50,7 +50,7 @@ void clearController(){
       final allMembers = _threadListModel!.data.docs;
 
       final filteredList = allMembers
-          .where((member) =>
+          ?.where((member) =>
       member.title.toLowerCase().contains(query.toLowerCase())
       )
           .toList();
@@ -62,7 +62,7 @@ void clearController(){
         exeTime: _threadListModel!.exeTime,
         data: ThreadListData(
           docs: filteredList,
-          totalDocs: filteredList.length,
+          totalDocs: filteredList!.length,
           limit: _threadListModel!.data.limit,
           page: _threadListModel!.data.page,
           totalPages: _threadListModel!.data.totalPages,

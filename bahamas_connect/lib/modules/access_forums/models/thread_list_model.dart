@@ -38,7 +38,7 @@ class ThreadListModel {
 }
 
 class ThreadListData {
-  final List<Thread> docs;
+  final List<Thread>? docs;
   final int totalDocs;
   final int limit;
   final int page;
@@ -67,7 +67,7 @@ class ThreadListData {
     List<Thread> threads = docList.map((item) => Thread.fromJson(item)).toList();
 
     return ThreadListData(
-      docs: threads,
+      docs: json['json']!= null ? threads : null,
       totalDocs: json['totalDocs'],
       limit: json['limit'],
       page: json['page'],
@@ -82,7 +82,7 @@ class ThreadListData {
 
   Map<String, dynamic> toJson() {
     return {
-      'docs': docs.map((v) => v.toJson()).toList(),
+      'docs': docs?.map((v) => v.toJson()).toList(),
       'totalDocs': totalDocs,
       'limit': limit,
       'page': page,

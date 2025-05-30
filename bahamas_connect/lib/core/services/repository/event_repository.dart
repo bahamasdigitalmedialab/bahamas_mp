@@ -70,13 +70,13 @@ log("${response.statusCode} <== this is response response");
         log("${response.statusCode} <== response");
         return FeedbackListModel.fromJson(jsonResponse);
       } else {
-        Utils.toastMessage(jsonResponse['message'] ?? "Failed to Save FeedBack Questions");
+        Utils.toastMessage(jsonResponse['message'] ?? "Failed to load FeedBack Questions");
         return null;
       }
     } catch (e ,stacked) {
-      print("Error Saving FeedBack Questions: $e");
-      print("Error Saving FeedBack Questions: $stacked");
-      Utils.toastMessage("An error occurred while Saving FeedBack Questions");
+      print("Error loading FeedBack Questions: $e");
+      print("Error loading FeedBack Questions: $stacked");
+      Utils.toastMessage("An error occurred while loading FeedBack Questions");
       return null;
     }
   }
@@ -265,7 +265,7 @@ log("${response.statusCode} <== this is response response");
 
     try {
 final response = await http.get(url, headers: headers);
-      final response1 = await http.get(url, headers: headers);
+
       final jsonResponse = jsonDecode(response.body);
 log("${response.statusCode} <== this is response response");
       if (jsonResponse['status'] == 200) {
