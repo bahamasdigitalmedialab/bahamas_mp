@@ -2,7 +2,7 @@ import 'dart:developer';
 
 import 'package:bahamas_connect/modules/authentication/biometric/biometric_config.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:firebase_messaging/firebase_messaging.dart';
+// import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -93,13 +93,13 @@ class LoginProvider extends ChangeNotifier{
   Future<void> login(BuildContext context) async {
     final prefs = await SharedPreferences.getInstance();
     final bool? isBiomatric = prefs.getBool(BiometricConfig.isBiometricEnabled);
-final fcmtoken = sp?.getString(LocalConfig.fcmToken);
+final fcmtoken = sp?.getString(LocalConfig.fcmToken)??"";
     setLoading(true);
     notifyListeners();
     final AuthRepository authRepo = AuthRepository();
     final email = emailController.text;
     final password = passwordController.text;
-log(fcmtoken);
+// log(fcmtoken);
     try {
       log("$email $password");
       final response = await authRepo.login(email,password);

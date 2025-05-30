@@ -2,11 +2,11 @@ import 'package:bahamas_connect/core/routes/route_manager.dart';
 import 'package:bahamas_connect/core/services/local/local_service.dart';
 import 'package:bahamas_connect/core/utils/app.provider.dart';
 import 'package:firebase_core/firebase_core.dart';
-import 'package:firebase_messaging/firebase_messaging.dart';
+// import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_downloader/flutter_downloader.dart';
-import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+// import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:provider/provider.dart';
 import 'core/routes/routes.dart';
@@ -62,45 +62,52 @@ Future<void> initStartUpServices() async {
   lockOrientation();
 }
 
-Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
-  await Firebase.initializeApp();
-  print('Handling a background message: ${message.messageId}');
-}
-@pragma('vm:entry-point')
-Future<void> backgroundHandler(RemoteMessage message) async {
-  await Firebase.initializeApp();
-}
+// Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
+//   await Firebase.initializeApp();
+//   print('Handling a background message: ${message.messageId}');
+// }
+// @pragma('vm:entry-point')
+// Future<void> backgroundHandler(RemoteMessage message) async {
+//   await Firebase.initializeApp();
+// }
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await Firebase.initializeApp();
-  FirebaseMessaging messaging = FirebaseMessaging.instance;
-
-  await messaging.requestPermission(
-    alert: true,
-    badge: true,
-    sound: true,
-  );
-
-  FirebaseMessaging.onMessage.listen((RemoteMessage message) {
-    print('📥 Foreground message received: ${message.notification?.title}');
-  });
-
-  FirebaseMessaging.onMessageOpenedApp.listen((RemoteMessage message) {
-    print('🔗 User tapped on notification');
-  });
-
-  FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
-
-  await FlutterDownloader.initialize(
-        debug: true // optional: show logs in console
+  try{
+    await Firebase.initializeApp(
+      options: DefaultFirebaseOptions.currentPlatform,
     );
-  sp = await SpUtil.getInstance();
-  String? token = await messaging.getToken();
-  print("fcmToken ==> $token");
+  }catch(e){
+    print("error=>$e");
+  }
 
-  sp?.putString(LocalConfig.fcmToken, token ?? "");
-  final token1 = sp?.getString(LocalConfig.fcmToken);
-  print("fcmToken ==> $token1");
+  // FirebaseMessaging messaging = FirebaseMessaging.instance;
+
+  // await messaging.requestPermission(
+  //   alert: true,
+  //   badge: true,
+  //   sound: true,
+  // );
+
+  // FirebaseMessaging.onMessage.listen((RemoteMessage message) {
+  //   print('📥 Foreground message received: ${message.notification?.title}');
+  // });
+  //
+  // FirebaseMessaging.onMessageOpenedApp.listen((RemoteMessage message) {
+  //   print('🔗 User tapped on notification');
+  // });
+  //
+  // FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
+
+  // await FlutterDownloader.initialize(
+  //       debug: true // optional: show logs in console
+  //   );
+  sp = await SpUtil.getInstance();
+  // String? token = await messaging.getToken();
+  // print("fcmToken ==> $token");
+  //
+  // sp?.putString(LocalConfig.fcmToken, token ?? "");
+  // final token1 = sp?.getString(LocalConfig.fcmToken);
+  // print("fcmToken ==> $token1");
   runApp(BahamasConnect());
 }
 
