@@ -80,7 +80,7 @@ placeholder: (context, url) => Center(child: CircularProgressIndicator(),),
                           child: Padding(
                             padding: const EdgeInsets.symmetric(
                                 horizontal: 12, vertical: 8),
-                            child: Row(
+                              child: Row(
                               children: List.generate(
                                 6,
                                     (index) => Container(

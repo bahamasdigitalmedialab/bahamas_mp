@@ -11,7 +11,7 @@ class FeedbackListModel {
     required this.status,
     required this.statusText,
     required this.message,
-    required this.data,
+    this.data,
     required this.exeTime,
   });
 

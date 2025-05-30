@@ -27,6 +27,7 @@ class BhamasaApiConstant {
   static final createFeedBackQuestion = "${BASE_URL}mp/event/create-feedback";
   static final eventCategoryList = "${BASE_URL}common/category-list";
   static final getFeedBackQuestion = "${BASE_URL}mp/event/get-feedback/";
+  static final getCategoryList = "${BASE_URL}common/category-list";
 
 
   //forum endpoints

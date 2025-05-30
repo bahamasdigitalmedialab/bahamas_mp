@@ -27,7 +27,15 @@ class CreateNewEventScreen extends StatefulWidget {
 
 
 class _CreateNewEventScreenState extends State<CreateNewEventScreen> {
-
+@override
+  void initState() {
+    // TODO: implement initState
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      final eventProvider = Provider.of<EventProvider>(context, listen: false);
+  await eventProvider.fetchCategoryList();
+    },);
+  }
   @override
   Widget build(BuildContext context) {
     final GlobalKey<FormState> formKey = GlobalKey<FormState>();
@@ -68,7 +76,7 @@ class _CreateNewEventScreenState extends State<CreateNewEventScreen> {
                          // value: eventProvider.category.isEmpty ? "Select Category": eventProvider.category,
                           // value: eventProvider.category,
                           icon: Icon(Icons.keyboard_arrow_down_outlined, color: AppColors.blackBlue, size: 27.r),
-                          items: eventProvider.categoryList.map((item) {
+                          items: eventProvider.categoryNames.map((item) {
                             return DropdownMenuItem(
                                 value: item,
                                 child: Text(
@@ -77,6 +85,8 @@ class _CreateNewEventScreenState extends State<CreateNewEventScreen> {
                                 ));
                           }).toList(),
                           onChanged: (value) {
+                            // final selected = eventProvider.categories
+                            //     .firstWhere((c) => c.name == value);
                             eventProvider.changeCategory((value ?? "").toString());
                             log("this is selected Category ==> ${eventProvider.category}");
                           },
@@ -85,7 +95,7 @@ class _CreateNewEventScreenState extends State<CreateNewEventScreen> {
                     ),
                     SizedBox(height: 10.h),
                     BahamasTextFormField(
-controller: eventProvider.eventTitleController,
+                    controller: eventProvider.eventTitleController,
                       label: "Event Title",
                       hintText: "Enter Event Title",
                     ),

@@ -14,6 +14,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../../core/services/network/networkapiServices.dart';
 import '../../../core/utils/api_constants.dart';
 import '../../../models/constituency_model.dart';
+import '../models/category_model.dart';
 import '../models/event_list_model.dart';
 import '../models/feedbackCreate_model.dart';
 
@@ -37,7 +38,11 @@ class EventProvider extends ChangeNotifier {
   EventListModel? get upcomingEventList => _upcomingEventList;
   EventListModel? _completedEventList;
   EventListModel? get completedEventList => _completedEventList;
-
+  List<Category> _categories = [];
+  List<Category> get categories => _categories;
+  List<String> get categoryNames {
+    return _categories.map((constituency) => constituency.name).toList();
+  }
   String startEndDateTime = "";
   String eventDate = "";
   String eventTime = "";
@@ -175,7 +180,19 @@ sp?.putString(LocalConfig.feedbackEventId, response?.id);
     setLoading(false);
   }
 
+  Future<void> fetchCategoryList() async {
+    final eventRepo = EventRepository();
+setLoading(true);
+      final response = await eventRepo.fetchCategoryList();
+      if (response != null && response.status) {
+        
+_categories = response.data;
+setLoading(false);
+log("this is constituecies list length ${_categories.length.toString()}");
+      }
+    setLoading(false);
 
+  }
 //Fetch Events
   Future<void> fetchEventDetail(String eventDetail) async {
   final eventRepo = EventRepository();

@@ -11,6 +11,7 @@ import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../../main.dart';
 import '../../../models/constituency_model.dart';
+import '../../../modules/event_calender/models/category_model.dart';
 import '../../../modules/event_calender/models/feedback_question_model.dart';
 import '../../utils/api_constants.dart';
 import '../../utils/utils.dart';
@@ -22,7 +23,27 @@ import '../network/networkapiServices.dart';
 class EventRepository {
 
 
+  Future<CategoryModel?> fetchCategoryList() async {
+    final headers = {
+      "Content-Type": "application/json",
+      "Authorization": "Bearer ${sp?.getString(LocalConfig.token)?.trim()}",
+    };
+    final apiServices = NetworkApiService();
+    final url = BhamasaApiConstant.getCategoryList;
 
+    try {
+      final response = await apiServices.getGetApiResponse(url, headers);
+      if (response != null && response.status) {
+        return CategoryModel.fromJson(response.body);
+      } else {
+        print("Failed to load constituencies");
+        return null;
+      }
+    } catch (e) {
+      print("Error fetching constituency list: $e");
+      return null;
+    }
+  }
   Future<FeedbackListModel?> getFeedback(String eventId) async {
     final url = Uri.parse(BhamasaApiConstant.getFeedBackQuestion + eventId);
 
