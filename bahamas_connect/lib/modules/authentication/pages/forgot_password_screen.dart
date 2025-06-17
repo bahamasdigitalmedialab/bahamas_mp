@@ -6,6 +6,7 @@ import 'package:bahamas_connect/core/utils/app_assets.dart';
 import 'package:bahamas_connect/modules/authentication/provider/authentication_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/utils/app_colors.dart';
@@ -63,12 +64,15 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                       color: AppColors.blackBlue,
                     ),
                     hSizedBox2,
-                    BahamasTextWidget(
-                      text:
-                          "Please Enter your email address to receive a verification code",
-                      fontSize: 14,
-                      fontWeight: FontWeight.w400,
-                      color: AppColors.grey,
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 25,vertical: 18),
+                      child: BahamasTextWidget(
+                        text:
+                            "Please Enter your email address to receive a verification code",
+                        fontSize: 14.sp,
+                        fontWeight: FontWeight.w400,
+                        color: AppColors.grey,
+                      ),
                     ),
                     hSizedBox3,
                     // Email

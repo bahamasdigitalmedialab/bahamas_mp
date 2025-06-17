@@ -1,8 +1,10 @@
 import 'package:bahamas_connect/components/bahamas_button.dart';
 import 'package:bahamas_connect/components/bahamas_text_widget.dart';
 import 'package:bahamas_connect/components/sizes_box.dart';
+import 'package:bahamas_connect/core/utils/app_assets.dart';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../core/utils/app_colors.dart';
 
@@ -11,7 +13,9 @@ class BahamasModal extends StatelessWidget {
   final String message;
   final String buttonText;
   final Color? topColor;
+  final bool isCloseBtn;
   final IconData? iconData;
+  final String iconImage;
   final VoidCallback? onButtonPressed;
 
   const BahamasModal({
@@ -21,6 +25,8 @@ class BahamasModal extends StatelessWidget {
     required this.buttonText,
     this.onButtonPressed,
     this.topColor,
+    this.isCloseBtn = true,
+    this.iconImage = '',
     this.iconData,
   });
 
@@ -42,7 +48,7 @@ class BahamasModal extends StatelessWidget {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Align(
+                isCloseBtn ?Align(
                   alignment: Alignment.topRight,
                   child: IconButton(
                     padding: EdgeInsets.zero,
@@ -60,12 +66,14 @@ class BahamasModal extends StatelessWidget {
                       ),
                     ),
                   ),
+                ) : SizedBox(
+                  height: 40.sp,
                 ),
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 15),
                   child: Column(
                     children: [
-                      Transform.translate(
+                      iconImage.isEmpty ? Transform.translate(
                         offset: Offset(0, -15),
                         child: Container(
                           height: 100,
@@ -82,12 +90,31 @@ class BahamasModal extends StatelessWidget {
                             ),
                           ),
                         ),
+                      ) : Transform.translate(
+                        offset: Offset(0, -15),
+                        child: Container(
+                          height: 100,
+                          width: 100,
+                          decoration: BoxDecoration(
+                            color: topColor ?? AppColors.secondary,
+                            shape: BoxShape.circle,
+                          ),
+                          child: Center(
+                            child: Image.asset(
+                              AppAssets.delete,
+                              color: AppColors.white,
+                              height: 50.h,
+                              width: 50.w,
+                            ),
+                          ),
+                        ),
                       ),
-                      BahamasTextWidget(
+
+                   BahamasTextWidget(
                         text: title,
                         fontWeight: FontWeight.w600,
                         fontSize: 20,
-                      ),
+                      ) ,
                       const SizedBox(height: 8),
                       BahamasTextWidget(
                         text: message,
@@ -96,11 +123,14 @@ class BahamasModal extends StatelessWidget {
                         fontWeight: FontWeight.w400,
                       ),
                       const SizedBox(height: 24),
-                      BahamasButton(
-                        radius: BorderRadius.circular(98),
-                        onTap: onButtonPressed ??
-                            () => Navigator.of(context).pop(),
-                        buttonText: buttonText,
+                      Padding(
+                        padding: EdgeInsets.symmetric(horizontal: 40.w),
+                        child: BahamasButton(
+                          radius: BorderRadius.circular(98),
+                          onTap: onButtonPressed ??
+                              () => Navigator.of(context).pop(),
+                          buttonText: buttonText,
+                        ),
                       ),
                       hSizedBox2,
                     ],

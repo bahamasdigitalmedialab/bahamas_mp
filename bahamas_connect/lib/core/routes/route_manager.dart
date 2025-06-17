@@ -1,4 +1,5 @@
 import 'package:bahamas_connect/core/routes/routes.dart';
+import 'package:bahamas_connect/modules/access_bill_proposed/screens/proposal_detail_screen.dart';
 import 'package:bahamas_connect/modules/access_forums/pages/access_forums_screen.dart';
 import 'package:bahamas_connect/modules/authentication/pages/account_created_successfully_screen.dart';
 import 'package:bahamas_connect/modules/authentication/pages/forgot_password_screen.dart';
@@ -14,11 +15,14 @@ import 'package:bahamas_connect/modules/event_calender/pages/review_screen.dart'
 import 'package:bahamas_connect/modules/home/pages/dashboard_tab_screen.dart';
 import 'package:bahamas_connect/modules/issues/pages/issue_detailed_screen.dart';
 import 'package:bahamas_connect/modules/issues/pages/issues_reported_screen.dart';
+import 'package:bahamas_connect/modules/manage_policy/widgets/edit_policy_screen.dart';
 import 'package:bahamas_connect/modules/mp_team/pages/add_member_screen.dart';
 import 'package:bahamas_connect/modules/onBoarding/onBoarding.dart';
 import 'package:flutter/material.dart';
 
 import '../../modules/access_analytics/access_analytics_screen.dart';
+import '../../modules/access_bill_proposed/screens/PdfViewerScreen.dart';
+import '../../modules/access_bill_proposed/screens/bill_proposal_list_screen.dart';
 import '../../modules/access_forums/widgets/comment_list_screen.dart';
 import '../../modules/access_forums/widgets/comment_reply_screen.dart';
 import '../../modules/access_forums/widgets/edit_thread_screen.dart';
@@ -34,13 +38,14 @@ import '../../modules/manage_policy/widgets/policy_details_screen.dart';
 import '../../modules/mp_team/pages/edit_member_screen.dart';
 import '../../modules/my_profile/my_profile_screen.dart';
 import '../../modules/notification/notification_screen.dart';
-import '../../modules/polls_and_surveys/polls_and_surveys_screen.dart';
-import '../../modules/polls_and_surveys/widgets/add_new_poll_screen.dart';
-import '../../modules/polls_and_surveys/widgets/create_polls_screen.dart';
-import '../../modules/polls_and_surveys/widgets/create_survey_screen.dart';
-import '../../modules/polls_and_surveys/widgets/edit_surveys_screen.dart';
-import '../../modules/polls_and_surveys/widgets/polls_download_screen.dart';
-import '../../modules/polls_and_surveys/widgets/survey_download_screen.dart';
+import '../../modules/polls_and_surveys/pages/add_new_survey_screen.dart';
+import '../../modules/polls_and_surveys/pages/add_new_poll_screen.dart';
+import '../../modules/polls_and_surveys/pages/edit_surveys_screen.dart';
+import '../../modules/polls_and_surveys/pages/polls_and_surveys_screen.dart';
+import '../../modules/polls_and_surveys/pages/polls_download_screen.dart';
+import '../../modules/polls_and_surveys/pages/polls_questions_screen.dart';
+import '../../modules/polls_and_surveys/pages/survey_download_screen.dart';
+import '../../modules/polls_and_surveys/pages/survey_questions_screen.dart';
 import '../../modules/review/pages/review_scrreen.dart';
 import '../../modules/splash/splashScreen.dart';
 import '../../modules/terms_and_policies/terms_and_policies_screen.dart';
@@ -93,20 +98,64 @@ class RouteManager {
       AppRoutes.aboutUsScreen: (context) => const AboutUsScreen(),
       AppRoutes.termsAndConditionScreen: (
           context) => const TermsAndConditionScreen(),
+      AppRoutes.billProposalListScreen: (
+          context) => const BillProposalListScreen(),
+      AppRoutes.proposalDetailScreen: (
+          context) {
+        Map argument = args as Map;
+        return ProposalDetailScreen(
+          proposalId : argument["proposalId"],
+        );
+      },
+      // AppRoutes.pdfViewerScreen: (context){
+      //   Map argument = args as Map;
+      //   return PdfViewerScreen(
+      //     pdfUrl: argument['pdfUrl'],
+      //   );
+      // },
       AppRoutes.changePasswordScreen: (context) => const ChangePasswordScreen(),
       AppRoutes.myProfileScreen: (context) => const MyProfileScreen(),
       AppRoutes.notificationScreen: (context) => const NotificationScreen(),
       AppRoutes.managePolicyScreen: (context) => const ManagePolicyScreen(),
-      AppRoutes.policyDetailsScreen: (context) => const PolicyDetailsScreen(),
-      AppRoutes.addNewPolicyScreen: (context) => const AddNewPolicyScreen(),
-      AppRoutes.addNewPollScreen: (context) => const AddNewPollScreen(),
-      AppRoutes.editSurveysScreen: (context) => const EditSurveysScreen(),
+      AppRoutes.policyDetailsScreen: (context){
+        Map argument = args as Map;
+        return PolicyDetailsScreen(policyId: argument["policyId"]);
+      },
+      AppRoutes.addNewPolicyScreen: (context) => AddNewPolicyScreen(),
+
+      AppRoutes.editPolicyScreen: (context){
+Map arguments = args as Map;
+        return EditPolicyScreen(policyId: arguments["policyId"],
+
+        );
+
+      },
+      AppRoutes.addNewPollScreen: (context) => AddNewPollScreen(),
+      AppRoutes.addNewSurveyScreen: (context) => const AddNewSurveyScreen(),
+      AppRoutes.editSurveysScreen: (context) =>  const EditSurveysScreen(),
       AppRoutes.pollsAndSurveysScreen: (
           context) => const PollsAndSurveysScreen(),
-      AppRoutes.createSurveyScreen: (context) => const CreateSurveyScreen(),
+      // AppRoutes.createSurveyScreen: (context) => const CreateSurveyScreen(),
       AppRoutes.createFeedbackScreen: (context) => CreateFeedbackScreen(),
-      AppRoutes.createPollsScreen: (context) => const CreatePollsScreen(),
-      AppRoutes.pollsDownloadScreen: (context) => const PollsDownloadScreen(),
+
+      AppRoutes.surveyQuestionScreen: (context) {
+        Map argument = args as Map;
+        return SurveyQuestionScreen(
+          pollSurveyId: argument['pollSurveyId'],
+        );
+      },
+      AppRoutes.pollsQuestionScreen: (context) {
+        Map argument = args as Map;
+        return PollsQuestionScreen(
+          pollSurveyId: argument['pollSurveyId'],
+        );
+      },
+      AppRoutes.pollsDownloadScreen: (context) {
+        Map argument = args as Map;
+        return  PollsDownloadScreen(
+          pollSurveyId: argument["pollSurveyId"],
+        );
+      },
       AppRoutes.surveyDownloadScreen: (context) => const SurveyDownloadScreen(),
       AppRoutes.commentReplyScreen: (context){
         Map argument = args as Map;

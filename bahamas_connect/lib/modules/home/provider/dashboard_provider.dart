@@ -6,7 +6,10 @@ class DashboardProvider extends ChangeNotifier {
     selectedIndex = index;
     notifyListeners();
   }
-
+setSelectedIndex(int value){
+    selectedIndex = value;
+    notifyListeners();
+}
   // Home Provider
 
   DateTime selectedDate = DateTime.now();

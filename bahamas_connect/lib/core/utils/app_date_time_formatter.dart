@@ -44,6 +44,37 @@ String changeDateFormatDHA(String? strDate) {
     return "Invalid Date";
   }
 }
+String formatDate(String? isoString) {
+if (isoString == null || isoString.isEmpty) return "";
+
+try {
+DateTime dt = DateTime.parse(isoString).toLocal();
+return "${dt.day} ${_getMonth(dt.month)} ${dt.year}";
+} catch (e) {
+return "";
+}
+}
+
+String _getMonth(int month) {
+final months = [
+"Jan",
+"Feb",
+"Mar",
+"Apr",
+"May",
+"Jun",
+"Jul",
+"Aug",
+"Sep",
+"Oct",
+"Nov",
+"Dec"
+];
+return months[month - 1];
+}
+
+
+
 // changeDateFormatDHA(String? strDate) {
 //
 // }

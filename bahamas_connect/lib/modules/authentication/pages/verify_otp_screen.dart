@@ -26,6 +26,7 @@ class _VerifyOtpScreenState extends State<VerifyOtpScreen> {
       Provider.of<AuthenticationProvider>(context, listen: false).initTimer();
     });
     super.initState();
+    
   }
 
   @override
@@ -106,10 +107,16 @@ class _VerifyOtpScreenState extends State<VerifyOtpScreen> {
                     hSizedBox2,
                     BahamasTextWidget(
                       text:
-                          "A 4 digit code has been sent to andrew*******@gmai.com",
+                          "A 4 digit code has been sent to ",
                       fontSize: 14.sp,
                       fontWeight: FontWeight.w400,
                       color: AppColors.grey,
+                    ), BahamasTextWidget(
+                      text:
+                          authProvider.hideEmail(authProvider.emailController.text),
+                      fontSize: 14.sp,
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.black,
                     ),
                     hSizedBox2,
                     Pinput(
@@ -118,6 +125,8 @@ class _VerifyOtpScreenState extends State<VerifyOtpScreen> {
                       focusedPinTheme: focusedPinTheme,
                       submittedPinTheme: submittedPinTheme,
                       showCursor: true,
+                      preFilledWidget: Text("-"),
+                      keyboardType: TextInputType.phone,
                       controller: authProvider.otpController,
                     ),
                     hSizedBox3,
@@ -135,11 +144,12 @@ class _VerifyOtpScreenState extends State<VerifyOtpScreen> {
                           onTap: () async {
                             await authProvider.resendOTP();
                           },
-                          buttonText: "Resend code",
+                          buttonText: "Resend OTP",
                           textColor: AppColors.black,
                         ),
+                        SizedBox(width: 5,),
                         BahamasTextWidget(
-                            fontSize: 12.sp,
+                            fontSize: 13.sp,
                             fontWeight: FontWeight.w700,
                             color: AppColors.secondary,
                             text:
@@ -147,7 +157,7 @@ class _VerifyOtpScreenState extends State<VerifyOtpScreen> {
                       ],
                     ),
                     hSizedBox2,
-                    BahamasButton(
+                    authProvider.isButtonLoading ? Center(child: CircularProgressIndicator(),):BahamasButton(
                       height: 60.h,
                       radius: BorderRadius.circular(98),
                       width: MediaQuery.of(context).size.width,

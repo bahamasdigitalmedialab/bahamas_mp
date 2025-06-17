@@ -46,6 +46,14 @@ class Utils {
       textColor: Colors.white,
       // toastLength: Toast.LENGTH_LONG,
     );
+  }  static greentoastMessage(String message) {
+
+    Fluttertoast.showToast(
+      msg: message,
+      backgroundColor: Colors.green,
+      textColor: Colors.white,
+      // toastLength: Toast.LENGTH_LONG,
+    );
   }
 
   static void flushbarErrorMessage(String message, BuildContext context) {
@@ -72,7 +80,7 @@ class Utils {
         )..show(context));
   }
 
-  static void flushbarSuccessMessage(String message, BuildContext context) {
+  static void flushbarSuccessMessage(String message,BuildContext context) {
     showFlushbar(
         context: context,
         flushbar: Flushbar(
@@ -96,7 +104,16 @@ class Utils {
         )..show(context));
   }
 
-  static snackBar(String message, BuildContext context) {
-    return ScaffoldMessenger.of(context).showSnackBar(SnackBar(backgroundColor: Colors.red, content: Text(message)));
+  static snackBar(String message,   BuildContext context) {
+    return ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        backgroundColor: Colors.red,
+
+        content: Text(message)));
+  }
+  static actionSnackBar(String message, SnackBarAction? action,  BuildContext context) {
+    return ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        backgroundColor: Colors.green,
+action: action,
+        content: Text(message)));
   }
 }

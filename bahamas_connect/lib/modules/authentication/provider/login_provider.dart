@@ -11,6 +11,7 @@ import '../../../core/routes/routes.dart';
 import '../../../core/services/local/local_config.dart';
 import '../../../core/services/remote/auth_response.dart';
 import '../../../core/services/repository/auth_repository.dart';
+import '../../../core/utils/utils.dart';
 import '../../../main.dart';
 
 class LoginProvider extends ChangeNotifier{
@@ -110,28 +111,31 @@ final fcmtoken = sp?.getString(LocalConfig.fcmToken)??"";
         sp?.putString(LocalConfig.rememberEmail, email);
         sp?.putString(LocalConfig.rememberPassword, password);
         sp?.putString(LocalConfig.constituencyId, response.user?.constituencyId ?? "");
+        sp?.putString(LocalConfig.userId, response.user?.id ?? "");
         setLoading(false);
         notifyListeners();
         log("account approve status is ${response.user?.approveStatus == "pending"}");
         if(response.user?.approveStatus == "pending"){
-
-          CustomSnackbar.redShowSnackBar("Account Approval", "Your Account Approval status is Pending");
+      Utils.greentoastMessage("Your Account Approval status is Pending",);
+          // CustomSnackbar.redShowSnackBar("Account Approval", "Your Account Approval status is Pending");
 
         }else if(response.user?.approveStatus == "deny"){
-          CustomSnackbar.redShowSnackBar("Account Approval", "Your Account Approval is Denied");
+          Utils.greentoastMessage("Your Account Approval is Denied",);
+
+          // CustomSnackbar.redShowSnackBar("Account Approval", "Your Account Approval is Denied");
 
         }else if(response.user?.approveStatus == "approve"){
           // CustomSnackbar.redShowSnackBar("Account Approval", "Your Account is Approved");
 
 log("account Approval ==> Account is Approved");
 
-setUserRoles( response.user!.roles);
-Future<void> saveStringList(List<String> list) async {
-  SharedPreferences prefs = await SharedPreferences.getInstance();
-  await prefs.setStringList(LocalConfig.roles, list);
-}
-saveStringList(response.user!.roles);
-final User = response.user;
+        setUserRoles( response.user!.roles);
+        Future<void> saveStringList(List<String> list) async {
+          SharedPreferences prefs = await SharedPreferences.getInstance();
+        await prefs.setStringList(LocalConfig.roles, list);
+          }
+              saveStringList(response.user!.roles);
+            final User = response.user;
 
 
 // await sp?.putStringList(LocalConfig.roles, response.user!.roles);
@@ -141,8 +145,8 @@ final User = response.user;
 
 
 sp?.putString(LocalConfig.loginType, response.user!.type);
-          await saveUserToFirestore(User!, fcmtoken);
-          await Navigator.pushNamedAndRemoveUntil(
+          // await saveUserToFirestore(User!, fcmtoken);
+           Navigator.pushNamedAndRemoveUntil(
             navKey.currentContext!,
             AppRoutes.dashboard,
                 (route) => false,
@@ -152,13 +156,16 @@ sp?.putString(LocalConfig.loginType, response.user!.type);
         return;
       } else {
         // Show error dialog
-        CustomSnackbar.redShowSnackBar("Error", response.message);
+        Utils.greentoastMessage(response.message);
+        // CustomSnackbar.redShowSnackBar("Error", response.message);
 
         // _showErrorDialog(context, "Else Login Failed", response.message);
       }
     } catch (e,stacked) {
       log("this stacked error ==> $stacked");
-      CustomSnackbar.redShowSnackBar("Catch Error", e.toString());
+      Utils.toastMessage(e.toString());
+
+      // CustomSnackbar.redShowSnackBar("Catch Error", e.toString());
 
       // _showErrorDialog(context, "Catch Error", e.toString());
     } finally {

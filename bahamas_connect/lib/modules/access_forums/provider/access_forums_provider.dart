@@ -6,6 +6,7 @@ import '../models/forum_model.dart';
 
 class AccessForumsProvider extends ChangeNotifier {
   bool isTextFieldStatus = false;
+  final TextEditingController queryController = TextEditingController();
   void openTextField(bool value) {
     isTextFieldStatus = value;
     notifyListeners();

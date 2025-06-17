@@ -81,7 +81,7 @@ class OnBoarding extends StatelessWidget {
                                 BahamasTextWidget(
                                   text: onBoardingData.title,
                                   textAlign: TextAlign.center,
-                                  fontSize: 16,
+                                  fontSize: 16.sp,
                                   fontWeight: FontWeight.w400,
                                   color: AppColors.grey,
                                   height: 1.5,

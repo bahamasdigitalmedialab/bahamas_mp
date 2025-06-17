@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:developer';
 
+import 'package:bahamas_connect/core/services/network/networkapiServices.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -14,7 +15,8 @@ import '../remote/mp_team_response.dart';
 class MpteamRepo {
   Future<MpTeamListModel?> fetchMpTeamList() async {
     final url = Uri.parse(BhamasaApiConstant.mpTeamList);
-
+    // final url1 = BhamasaApiConstant.mpTeamList;
+    // final apiServices = NetworkApiService();
     final sp = await SharedPreferences.getInstance();
     final token = sp.getString(LocalConfig.token); // Make sure token is saved correctly
 
@@ -29,6 +31,8 @@ class MpteamRepo {
     };
 
     try {
+      // final response1 = await apiServices.getGetApiResponse(url1, headers);
+      // log("this is new response ==> ${response1?.body}");
       final response = await http.get(url, headers: headers);
       final jsonResponse = jsonDecode(response.body);
 
@@ -73,8 +77,8 @@ log("this is add api Endpoint $url");
 
       final jsonResponse = jsonDecode(response.body);
 
-      if (response.statusCode == 200 && jsonResponse["status"] == true) {
-        Utils.toastMessage(jsonResponse["message"] ?? "Success");
+      if (response.statusCode == 201 || response.statusCode == 200 && jsonResponse["status"] == true) {
+        Utils.greentoastMessage(jsonResponse["message"] ?? "Success");
         return DeleteTeamMemberResponse.fromJson(jsonResponse);
       } else {
         Utils.toastMessage(jsonResponse["message"] ?? "Failed to save member");
@@ -120,10 +124,10 @@ log("this is edit api Endpoint $url");
       final jsonResponse = jsonDecode(response.body);
 
       if (response.statusCode == 200 && jsonResponse["status"] == true) {
-        Utils.toastMessage(jsonResponse["message"] ?? "Success");
+        // Utils.toastMessage(jsonResponse["message"] ?? "Success");
         return DeleteTeamMemberResponse.fromJson(jsonResponse);
       } else {
-        Utils.toastMessage(jsonResponse["message"] ?? "Failed to save member");
+        // Utils.toastMessage(jsonResponse["message"] ?? "Failed to save member");
         return DeleteTeamMemberResponse.fromJson(jsonResponse);
       }
     } catch (e) {
@@ -153,7 +157,7 @@ log("this is edit api Endpoint $url");
       final response = await http.put(url, headers: headers);
       final jsonResponse = jsonDecode(response.body);
 
-      if (response.statusCode == 200) {
+      if (response.statusCode == 200 || response.statusCode == 201) {
 
         return DeleteTeamMemberResponse.fromJson(jsonResponse);
 

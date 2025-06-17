@@ -17,7 +17,15 @@ class BhamasaApiConstant {
   // home data and Dashboard endpoint
   static final getHomeData = "${BASE_URL}mp/home/home-list?date=";
   static final getProfile = "${BASE_URL}mp/auth/get-profile";
-  static final updateStudentProfile = "app/user/update-profile";
+  static final updateProfile = "${BASE_URL}mp/auth/update-profile";
+
+
+  //Manage Policy
+  static final fetchPolicyList = "${BASE_URL}mp/policy/list";
+  static final fetchPolicyDetail = "${BASE_URL}mp/policy/view/";
+  static final changePolicyStatus = "${BASE_URL}mp/policy/status-change/";
+  static final createNewPolicy = "${BASE_URL}mp/policy/add-edit/";
+
 
   //calender - Event endpoints
   static final eventList = "${BASE_URL}mp/event/list?";
@@ -28,6 +36,17 @@ class BhamasaApiConstant {
   static final eventCategoryList = "${BASE_URL}common/category-list";
   static final getFeedBackQuestion = "${BASE_URL}mp/event/get-feedback/";
   static final getCategoryList = "${BASE_URL}common/category-list";
+
+
+  //Polls & Survey endpoints
+  static final pollsSurveyListApi = "${BASE_URL}mp/polls-surveys/list?type=";
+  static final deletePollSurveyApi = "${BASE_URL}mp/polls-surveys/delete/";
+  static final createPollApi = "${BASE_URL}mp/polls-surveys/add-edit/";
+  static final editPollSurveyApi = "${BASE_URL}mp/polls-surveys/add-edit/";
+  static final changeStatusPollSurveyApi = "${BASE_URL}mp/polls-surveys/status-change/";
+  static final pollSurveyQuestionListApi = "${BASE_URL}mp/polls-surveys/questions-list/";
+  static final pollResultApi = "${BASE_URL}mp/polls-surveys/question-options-average/";
+  static final submitQnaResponseApi = "${BASE_URL}mp/polls-surveys/submit-response/";
 
 
   //forum endpoints
@@ -43,6 +62,16 @@ class BhamasaApiConstant {
   static final editComment = "${BASE_URL}mp/forum/comment-add-edit/";
   static final threadWithComment = "${BASE_URL}mp/forum/thread-with-comments/";
 
+  //term Content
+  static final termContent = "${BASE_URL}common/content/";
+  //term Content
+  static final billProposalList = "${BASE_URL}mp/bill-propose/list";
+  static final billProposalDetail = "${BASE_URL}mp/bill-propose/view/";
+  static final changeProposalStatus = "${BASE_URL}mp/bill-propse/change-stage/";
+  static final assignProposal = "${BASE_URL}mp/bill-propose/assign-bill-propose/";
+  //analytics
+  static final analytics = "${BASE_URL}mp/dashboard/analytics";
+  static final metrics = "${BASE_URL}mp/dashboard/performance-metrics";
 
   //Issue report Endpoints
   static final issueReportList = "${BASE_URL}mp/issue-reported/list";
@@ -60,17 +89,23 @@ class BhamasaApiConstant {
   static final addEditMpTeam = "${BASE_URL}mp/mp-team/add-edit/";
   static final editMpTeam = "${BASE_URL}mp/mp-team/add-edit/";
   static final addStudent = "app/students/add";
-  static final changePassword = "app/user/change-password";
+  static final changePassword = "${BASE_URL}mp/auth/change-password";
   static final getStudentsList = "app/students/list";
   static final deleteStudent = "app/students/delete-account";
   static final updateParentProfile = "app/user/update-parent-profile";
   static final studentCreateUpdateProfile = "app/user/update-profile";
   static final occupationApiEndPoint = "app/common/occupation";
   static final deleteAccount = "app/user/delete-account";
-  static final termsContent = "app/content/list-app?slug=";
+  // static final termsContent = "app/content/list-app?slug=";
 
   static final occupationGetApi = "app/common/occupation";
-  static final notificationGetApi = "app/notification/get-list";
+
+  //Notifcation
+  static final notificationGetApi = "${BASE_URL}mp/notification/all-list";
+  static final readAllNotificationGetApi = "${BASE_URL}mp/notification/read/";
+  static final unReadAllNotificationGetApi = "${BASE_URL}mp/notification/unread/";
+  static final deleteNotificationGetApi = "${BASE_URL}mp/notification/delete/";
+  static final turnOnOffApiPostApi = "${BASE_URL}mp/notification/turn-on-off";
   static final readNotificationPutApi =
       "app/notification/read-notification?notificationId=";
   static final notificationDeleteApi =

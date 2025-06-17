@@ -10,6 +10,7 @@ import 'package:bahamas_connect/modules/authentication/provider/login_provider.d
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:local_auth/local_auth.dart';
 import 'package:provider/provider.dart';
@@ -100,7 +101,7 @@ class _SigninScreenState extends State<SigninScreen> {
                     BahamasTextWidget(
                       text:
                           "Get ready to unlock a world of possibilities, Sign in to your account now",
-                      fontSize: 14,
+                      fontSize: 14.sp,
                       fontWeight: FontWeight.w400,
                       color: AppColors.grey,
                     ),
@@ -226,14 +227,12 @@ class _SigninScreenState extends State<SigninScreen> {
                           log("log in pressed");
                           FocusManager.instance.primaryFocus
                               ?.unfocus();
-                          // final List<String> userRoles = loginProvider.;
 
-                          final formValid =
-                              signInKey.currentState?.validate() ??
-                                  false;
+                          if(signInKey.currentState!.validate()){
+                            await loginProvider.login(context);
+                          }
 
-                          if (!formValid) return;
-                          await loginProvider.login(context);
+
 
 
                         },
@@ -250,12 +249,12 @@ class _SigninScreenState extends State<SigninScreen> {
                         Center(
                           child: InkWell(
                             onTap: () async {
-await sp?.putString(LocalConfig.token, "Guest Account");
-                             await Navigator.pushNamedAndRemoveUntil(
-                                navKey.currentContext!,
-                                AppRoutes.dashboard,
-                                    (route) => false,
-                              );
+// await sp?.putString(LocalConfig.token, "SignIn");
+//                              await Navigator.pushNamedAndRemoveUntil(
+//                                 navKey.currentContext!,
+//                                 AppRoutes.dashboard,
+//                                     (route) => false,
+//                               );
                             },
                             child: BahamasTextWidget(
                               text: "Continue as Guest",

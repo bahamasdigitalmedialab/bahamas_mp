@@ -2,8 +2,10 @@ import 'package:bahamas_connect/components/Bahamas_modal.dart';
 import 'package:bahamas_connect/components/bahamas_button.dart';
 import 'package:bahamas_connect/components/sizes_box.dart';
 import 'package:bahamas_connect/core/routes/routes.dart';
+import 'package:bahamas_connect/core/utils/app_assets.dart';
 import 'package:bahamas_connect/modules/mp_team/provider/mp_team_add_edit_model.dart';
 import 'package:bahamas_connect/modules/mp_team/provider/mp_team_provider.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:provider/provider.dart';
 import '../../../core/services/local/local_config.dart';
 import '../../../core/utils/app_colors.dart';
@@ -91,21 +93,23 @@ final String? lastLogin;
             padding: EdgeInsets.symmetric(vertical: 5, horizontal: 10),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(6),
-              color: AppColors.secondaryLight,
+              color: isActivated ? AppColors.secondaryLight: AppColors.white,
             ),
             child: Row(
               children: [
                 Container(
+                  padding: EdgeInsets.all(5),
                   height: 30,
                   width: 30,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
                     color: AppColors.white,
                   ),
-                  child: Icon(
-                    Icons.mail,
-                    size: 18,
-                  ),
+                  child: Image.asset(AppAssets.iconMail, height: 17.sp, width: 17.sp,)
+                  // Icon(
+                  //   Icons.mail,
+                  //   size: 18,
+                  // ),
                 ),
                 wSizedBox1,
                 Expanded(
@@ -132,7 +136,7 @@ final String? lastLogin;
                       height: 1.5),
                 ),
                 TextSpan(
-                    text: lastLogin ?? "Null",
+                    text: lastLogin ?? "Time 09:10:02 AM",
                     style: GoogleFonts.montserrat(
                         fontSize: 10,
                         fontWeight: FontWeight.w600,
@@ -160,6 +164,7 @@ final String? lastLogin;
                           message: 'Do you want to Activate this member now?',
                           buttonText: 'Yes, Confirm',
                           topColor: AppColors.green,
+
                           iconData: Icons.power_settings_new_rounded,
                           onButtonPressed: () {
                             mpProvider.memberStatusChange(memberId).then((value) {
@@ -203,7 +208,7 @@ final String? lastLogin;
                   } : Utils.unAuthtoastMessage();
                   },
                   buttonColor:
-                      isActivated ? AppColors.green : AppColors.primary,
+                      isActivated ?  AppColors.primary : AppColors.green ,
                   buttonText: isActivated ? "Deactivate" :"Activate" ,
                   fontWeight: FontWeight.w700,
                 ),

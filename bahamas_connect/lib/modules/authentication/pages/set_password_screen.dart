@@ -86,14 +86,18 @@ class _SetPasswordScreenState extends State<SetPasswordScreen> {
                       isPassword: true,
                       obscureText: authProvider.isPasswordObscured,
                       validator: (value) {
-        if (value == null || value.isEmpty) {
-        return 'Please enter your password';
-        }
-        if (value.length < 8) {
-        return 'Password must be at least 8 characters';
-        }
-        return null;
-        },
+                        RegExp regex =
+                        RegExp(r'^(?=.*?[A-Z])(?=.*?[a-z]).{8,}$');
+                        if (value!.isEmpty) {
+                          return 'Please enter password';
+                        } else {
+                          if (!regex.hasMatch(value)) {
+                            return 'Enter valid password [password Must Contain 1 UpperCase 1 Lower Case And Minimm 8 Character]';
+                          } else {
+                            return null;
+                          }
+                        }
+                      },
                       onVisibilityIconTap: () {
                         authProvider.togglePasswordVisibility();
                       },
@@ -118,9 +122,7 @@ validator: (value) {
   if (value == null || value.isEmpty) {
     return 'Please enter your password';
   }
-  if (value.length < 8) {
-    return 'Password must be at least 8 characters';
-  }
+
   return null;
 },
                       obscureText: authProvider.isConfirmPasswordObscured,
@@ -157,15 +159,15 @@ if(authProvider.passwordController.text == authProvider.confirmPasswordControlle
     log("use for ${authProvider.userForValue} and classed set password");
     authProvider.setPassword();
   }
-  else {
-    authProvider.signUp();
-    CustomSnackbar.redShowSnackBar("Error", "Use For Value not Defined");
-  }
+  // else {
+  //   authProvider.signUp();
+  //   CustomSnackbar.redShowSnackBar("Error", "Use For Value not Defined");
+  // }
 }
 else {
   CustomSnackbar.redShowSnackBar("Error", "Password Does Not Match");
 }}},
-                      buttonText: "Set Password",
+                      buttonText: "Continue",
                     ),
                   ],
                 ),

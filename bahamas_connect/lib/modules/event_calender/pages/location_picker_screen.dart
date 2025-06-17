@@ -90,7 +90,8 @@ class _MapPickerScreenState extends State<MapPickerScreen> {
 
     if (placemarks.isNotEmpty) {
       final place = placemarks[0];
-      String fullAddress = "${place.name},${place.subLocality}, ${place.locality}, ${place.administrativeArea},${place.postalCode},${place.country}";
+      String fullAddress = "${place.name},${place.subLocality},"
+          " ${place.locality}, ${place.administrativeArea},${place.postalCode},${place.country}";
       eventProvider.setLocation(latLng.latitude.toString(), latLng.longitude.toString(), fullAddress);
 eventProvider.setVenueController(fullAddress);
     }

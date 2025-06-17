@@ -43,7 +43,8 @@ class _ReviewPageState extends State<ReviewPage> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) async{
       final feedbackProvider = Provider.of<FeedbackProvider>(context, listen: false);
-     await  feedbackProvider.getFeedback(widget.eventId);
+
+      await feedbackProvider.getFeedback(widget.eventId);
     },);
   }
 
@@ -197,7 +198,7 @@ class _ReviewPageState extends State<ReviewPage> {
       body: SingleChildScrollView(
         child: Consumer<FeedbackProvider>(
           builder: (context, feedbackProvider, child) {
-            final eventDetail = feedbackProvider.completeFeedbackList?.data;
+            final eventDetail = feedbackProvider.completeFeedbackList?.data?.data;
             final event= feedbackProvider.completeFeedbackList;
             log("this is response ==> $eventDetail");
             return feedbackProvider.isLoading ? Center(child: CircularProgressIndicator(),): Padding(
@@ -205,67 +206,68 @@ class _ReviewPageState extends State<ReviewPage> {
               child: event?.data==null ? Flexible(child: Center(child: Text("No Review Data Found"),)): Column(
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
-                  Container(
-                    padding: EdgeInsets.all(16.r),
-                    decoration: BoxDecoration(
-                      color: AppColors.primaryLight,
-                      borderRadius: BorderRadius.circular(8.0),
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              eventDetail?.event.title ?? "N/a ",
-                              style: GoogleFonts.poppins(fontSize: 14.sp, fontWeight: FontWeight.w600, color: AppColors.blackBlue),
-                            ),
-                            Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                              decoration: BoxDecoration(
-                                color: AppColors.green,
-                                borderRadius: BorderRadius.circular(4.0),
-                              ),
-                              child: Text(
-                                'General Event',
-                                style: GoogleFonts.poppins(color: Colors.white, fontWeight: FontWeight.w600, fontSize: 12.sp),
-                              ),
-                            ),
-                          ],
-                        ),
-                        SizedBox(height: 15.h),
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Text(
-                              'Date & time',
-                              style: GoogleFonts.poppins(fontSize: 14.sp, fontWeight: FontWeight.w600, color: AppColors.blackBlue),
-                            ),
-                            Text(
-                              "${eventDetail?.event.time} "+changeDateYMD(eventDetail!.event.date),
-                              style: GoogleFonts.poppins(fontSize: 12.sp, fontWeight: FontWeight.w500, color: AppColors.grey),
-                            ),
-                          ],
-                        ),
-                        SizedBox(height: 15.h),
-                        Text(
-                          'Brief Description',
-                          style: GoogleFonts.poppins(fontSize: 14.sp, fontWeight: FontWeight.w600, color: AppColors.blackBlue),
-                        ),
-                        SizedBox(height: 5.h),
-                        Text(
-                        eventDetail.event.description ?? "N/a",
-                          style: GoogleFonts.poppins(fontSize: 12.sp, color: AppColors.grey, fontWeight: FontWeight.normal),
-                        ),
-                      ],
-                    ),
-                  ),
+                  // Container(
+                  //   padding: EdgeInsets.all(16.r),
+                  //   decoration: BoxDecoration(
+                  //     color: AppColors.primaryLight,
+                  //     borderRadius: BorderRadius.circular(8.0),
+                  //   ),
+                  //   child: Column(
+                  //     crossAxisAlignment: CrossAxisAlignment.start,
+                  //     children: [
+                  //       Row(
+                  //         mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  //         crossAxisAlignment: CrossAxisAlignment.start,
+                  //         children: [
+                  //           Text(
+                  //             eventDetail?.event.title ?? "N/a ",
+                  //             style: GoogleFonts.poppins(fontSize: 14.sp, fontWeight: FontWeight.w600, color: AppColors.blackBlue),
+                  //           ),
+                  //           Container(
+                  //             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                  //             decoration: BoxDecoration(
+                  //               color: AppColors.green,
+                  //               borderRadius: BorderRadius.circular(4.0),
+                  //             ),
+                  //             child: Text(
+                  //               'General Event',
+                  //               style: GoogleFonts.poppins(color: Colors.white, fontWeight: FontWeight.w600, fontSize: 12.sp),
+                  //             ),
+                  //           ),
+                  //         ],
+                  //       ),
+                  //       SizedBox(height: 15.h),
+                  //       Row(
+                  //         mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  //         children: [
+                  //           Text(
+                  //             'Date & time',
+                  //             style: GoogleFonts.poppins(fontSize: 14.sp, fontWeight: FontWeight.w600, color: AppColors.blackBlue),
+                  //           ),
+                  //           Text(
+                  //             "${eventDetail?.event.time} "+changeDateYMD(eventDetail!.event.date),
+                  //             style: GoogleFonts.poppins(fontSize: 12.sp, fontWeight: FontWeight.w500, color: AppColors.grey),
+                  //           ),
+                  //         ],
+                  //       ),
+                  //       SizedBox(height: 15.h),
+                  //       Text(
+                  //         'Brief Description',
+                  //         style: GoogleFonts.poppins(fontSize: 14.sp, fontWeight: FontWeight.w600, color: AppColors.blackBlue),
+                  //       ),
+                  //       SizedBox(height: 5.h),
+                  //       Text(
+                  //       eventDetail.event.description ?? "N/a",
+                  //         style: GoogleFonts.poppins(fontSize: 12.sp, color: AppColors.grey, fontWeight: FontWeight.normal),
+                  //       ),
+                  //     ],
+                  //   ),
+                  // ),
                   SizedBox(height: 20.h),
                  Column(
                     children: [
-                      for (var q in eventDetail.qna)
+                      Text("${eventDetail?.length.toString()}"),
+                      for (var q in eventDetail!)
 
                         Container(
                           width: double.infinity,
@@ -282,7 +284,7 @@ class _ReviewPageState extends State<ReviewPage> {
 
 
                               Text(
-                                "${eventDetail.qna.indexOf(q) + 1}. ${q.question}",
+                                "${eventDetail!.indexOf(q) + 1}. ${q.question}",
                                 style: GoogleFonts.montserrat(fontSize: 14.sp, fontWeight: FontWeight.w500, color: AppColors.blackBlue),
                               ),
                               SizedBox(height: 8.h),

@@ -1,6 +1,10 @@
 import 'dart:async';
 import 'dart:developer';
+import 'package:animated_custom_dropdown/custom_dropdown.dart';
+import 'package:bahamas_connect/core/utils/app_colors.dart';
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../../components/Bahamas_modal.dart';
 import '../../../components/customSnackBar.dart';
@@ -8,8 +12,10 @@ import '../../../core/routes/routes.dart';
 import '../../../core/services/local/local_config.dart';
 import '../../../core/services/repository/auth_repository.dart';
 import '../../../core/utils/api_constants.dart';
+import '../../../core/utils/utils.dart';
 import '../../../main.dart';
 import '../biometric/biometric_config.dart';
+import 'dart:io';
 
 class AuthenticationProvider extends ChangeNotifier {
   bool tcPP = false;
@@ -46,11 +52,38 @@ class AuthenticationProvider extends ChangeNotifier {
     notifyListeners();
   }
   //
+  String hideEmail( String email ,{int visibleChars = 2}) {
+    // Split email into local-part and domain
+    // final email = "devesh31@yopmail.com";
+    final parts = email.split('@');
+    if (parts.length != 2) return email; // Invalid email
+
+    final localPart = parts[0];
+    final domain = parts[1];
+
+    // Determine how much to show
+    final shownPart = localPart.length > visibleChars
+        ? localPart.substring(0, visibleChars)
+        : localPart;
+
+    // Replace the rest with stars
+    final hiddenPartLength = localPart.length - shownPart.length;
+    final hiddenPart = '*' * hiddenPartLength;
+
+    return '$shownPart$hiddenPart@$domain';
+  }
+
   bool isLoading = false;
   bool isLoggedIn = false;
 
   void setLoading(bool status) {
     isLoading = status;
+    notifyListeners();
+  }
+  bool isButtonLoading = false;
+
+  void setButtonLoading(bool status) {
+    isButtonLoading = status;
     notifyListeners();
   }
 
@@ -84,15 +117,17 @@ class AuthenticationProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+
   Timer? _timer;
   final GlobalKey<FormState> formKey = GlobalKey<FormState>();
-  int _sendOTPCount = 60;
-  bool isTimerVisible = true;
+
+
   String getSendOTPCount() {
     return '${_sendOTPCount.toString().padLeft(2, '0')}s';
   }
 
   int get sendOTPCount => _sendOTPCount;
+  bool isTimerVisible = true;
   void initTimer() {
     isTimerVisible = true; // Make the timer visible when starting the timer
     _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
@@ -112,7 +147,7 @@ class AuthenticationProvider extends ChangeNotifier {
     _timer?.cancel();
     notifyListeners();
   }
-
+  int _sendOTPCount = 60;
   void resetTimer() {
     // Reset the OTP countdown and reinitialize the timer
     _sendOTPCount = 60;
@@ -163,6 +198,7 @@ class AuthenticationProvider extends ChangeNotifier {
   Future<Future<Object?>> sendOtp() async {
     final AuthRepository authRepo = AuthRepository();
     // final url = BhamasaApiConstant.sendOtpApi;
+    setLoading(true);
 // final email = emailController.text;
 final useFor = userForValue;
     final email = emailController.text;
@@ -177,7 +213,9 @@ final useFor = userForValue;
     log("response code is ${response.status.toString()}");
     if (response.status) {
       log("sentotp code ${response.message}");
-      return Navigator.pushNamed(
+      setLoading(false);
+Utils.greentoastMessage("OTP has been sent successfully");
+      return Navigator.popAndPushNamed(
         navKey.currentContext!,
         AppRoutes.otpVerification,
       );
@@ -185,14 +223,19 @@ final useFor = userForValue;
     } else {
       CustomSnackbar.redShowSnackBar("Error", response.message);
       // return null ;
+      setLoading(false);
+      notifyListeners();
       throw Exception("Failed to login");
+
     }
+
   }
   Future<void> verifyOtp() async {
     final url = BhamasaApiConstant.verifyOtpApi;
     final otp = int.parse(otpController.text);
     final email = emailController.text;
     final useFor = userForValue;
+    setLoading(true);
 
     log("use for value in verify otp $userForValue");
 
@@ -205,23 +248,29 @@ final useFor = userForValue;
 
     if (response.status) {
       log("verify otp code ${response.message}");
+      setLoading(false);
 
       if (userForValue == "ForgetPassword") {
-        Navigator.pushNamedAndRemoveUntil(
+        Navigator.popAndPushNamed(
           navKey.currentContext!,
           AppRoutes.setPassword,
-              (route) => false,
-        );
-      } else if (userForValue == "SignUp") {
-        // ✅ Call signup function here
-        // final authProvider = Provider.of<AuthenticationProvider>(navKey.currentContext!, listen: false);
-        Navigator.pushNamedAndRemoveUntil(
-          navKey.currentContext!,
-          AppRoutes.setPassword,
-              (route) => false,
+
         );
       }
+      else if (userForValue == "SignUp") {
+        final authProvider = Provider.of<AuthenticationProvider>(navKey.currentContext!, listen: false);
+        await authProvider.signUp().then((value) {
+          Navigator.popAndPushNamed(
+            navKey.currentContext!,
+            AppRoutes.setPassword,
+
+          );
+        },);
+
+      }
       else {
+        setLoading(false);
+
         // Default case, e.g., login
         Navigator.pushNamedAndRemoveUntil(
           navKey.currentContext!,
@@ -230,6 +279,8 @@ final useFor = userForValue;
         );
       }
     } else {
+      setLoading(false);
+Utils.toastMessage(response.message ?? "Invalid OTP");
       throw Exception("Failed to verify OTP");
     }
   }
@@ -258,7 +309,7 @@ final useFor = userForValue;
     log("this is remember password ${prefs.getString(LocalConfig.rememberPassword)}");
 
   }
-  //Set Password
+  // Set/Change Password
   Future<void> setPassword() async {
     final prefs = await SharedPreferences.getInstance();
     final bool? isBiomatric = prefs.getBool(BiometricConfig.isBiometricEnabled);
@@ -275,31 +326,37 @@ final useFor = userForValue;
 
       if (response.status) {
         if (isRegister) {
-          Navigator.pushNamed(
+          Navigator.popAndPushNamed(
             navKey.currentContext!,
             AppRoutes.accountSuccessfully,
+
           );
         } else
         {
           showDialog(
             context: navKey.currentContext!,
             barrierDismissible: false,
+
             builder: (context) => BahamasModal(
+isCloseBtn: false,
+              topColor: AppColors.green,
               title: 'Successfully Changed',
               message:
               'Your password has been successfully changed!',
               buttonText: 'Back to Login',
               onButtonPressed: () {
-                Navigator.pop(context);
+               Navigator.pushNamed(context, AppRoutes.signin);
               },
             ),
           );
+
         }
         // await Navigator.pushNamedAndRemoveUntil(
         //   navKey.currentContext!,
         //   AppRoutes.dashboard,
         //       (route) => false,
         // );
+
         return;
       } else {
         // Show error dialog
@@ -311,14 +368,14 @@ final useFor = userForValue;
       CustomSnackbar.redShowSnackBar("Catch Error", e.toString());
       // _showErrorDialog(context, "Catch Error", e.toString());
     } finally {
+      emailController.clear();
+      confirmPasswordController.clear();
+      passwordController.clear();
+      otpController.clear();
       setLoading(false);
       notifyListeners();
     }
   }
-
-
-
-
 //login
   Future<void> login() async {
     final prefs = await SharedPreferences.getInstance();
@@ -343,12 +400,18 @@ final useFor = userForValue;
         notifyListeners();
         log("account approve status is ${response.user?.approveStatus == "pending"}");
         if(response.user?.approveStatus == "pending"){
-          CustomSnackbar.redShowSnackBar("Account Approval", "Your Account Approval status is Pending");
+          Utils.snackBar("Your Account Approval status is Pending", navKey.currentContext!);
+
+          // CustomSnackbar.redShowSnackBar("Account Approval", "Your Account Approval status is Pending");
         }else if(response.user?.approveStatus == "deny"){
-          CustomSnackbar.redShowSnackBar("Account Approval", "Your Account Approval is Denied");
+          // CustomSnackbar.redShowSnackBar("Account Approval", "Your Account Approval is Denied");
+          Utils.snackBar("Your Account Approval is Denied", navKey.currentContext!);
+
 
         }else if(response.user?.approveStatus == "approve"){
-          CustomSnackbar.redShowSnackBar("Account Approval", "Your Account is Approved");
+          Utils.snackBar("Your Account is Approved", navKey.currentContext!);
+
+          // CustomSnackbar.redShowSnackBar("Account Approval", "Your Account is Approved");
 
         // await Navigator.pushNamedAndRemoveUntil(
         //   navKey.currentContext!,
@@ -392,16 +455,17 @@ final useFor = userForValue;
       if (response.status) {
         log("sign up else status ${response.status}");
         log("${response.token} in login provider");
-        sp?.putString(LocalConfig.token, response.token ?? "");
+        // sp?.putString(LocalConfig.token, response.token ?? "");
+        sp?.putString(LocalConfig.token, "SignIn");
         sp?.putString(LocalConfig.rememberEmail, email);
         sp?.putString(LocalConfig.rememberPassword, password);
         setLoading(false);
         notifyListeners();
-        await Navigator.pushNamed(
-          navKey.currentContext!,
-          AppRoutes.accountSuccessfully,
-
-        );
+        // await Navigator.pushNamed(
+        //   navKey.currentContext!,
+        //   AppRoutes.accountSuccessfully,
+        //
+        // );
         return;
       } else {
         // Show error dialog

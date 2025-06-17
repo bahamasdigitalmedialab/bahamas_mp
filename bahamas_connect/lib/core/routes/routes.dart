@@ -13,9 +13,12 @@ class AppRoutes {
   static const addMember = "/addMember";
   static const editMember = "/EditMember";
   static const accessForums = "/accessForums";
+  static const billProposalListScreen = "/billProposalListScreen";
+  static const proposalDetailScreen = "/proposalDetailScreen";
   static const issuesReported = "/issuesReported";
   static const issueUpdates = "/issueUpdates";
   static const assignIssue = "/assignIssue";
+  static const pdfViewerScreen = "/pdfViewerScreen";
   static const issueDetailed = "/issueDetailed";
   static const eventCalender = "/eventCalender";
   static const liveEventDetails = "/liveEventDetails";
@@ -31,10 +34,14 @@ class AppRoutes {
   static const managePolicyScreen = "/managePolicyScreen";
   static const policyDetailsScreen = "/policyDetailsScreen";
   static const addNewPolicyScreen = "/addNewPolicyScreen";
+  static const editPolicyScreen = "/editPolicyScreen";
   static const addNewPollScreen = "/addNewPollScreen";
+  static const addNewSurveyScreen = "/addNewSurveyScreen";
   static const editSurveysScreen = "/editSurveysScreen";
   static const pollsAndSurveysScreen = "/pollsAndSurveysScreen";
   static const createSurveyScreen = "/createSurveyScreen";
+  static const pollsQuestionScreen = "/pollsQuestionScreen";
+  static const surveyQuestionScreen = "/surveyQuestionScreen";
   static const createPollsScreen = "/createPollsScreen";
   static const pollsDownloadScreen = "/pollsDownloadScreen";
   static const surveyDownloadScreen = "/surveyDownloadScreen";

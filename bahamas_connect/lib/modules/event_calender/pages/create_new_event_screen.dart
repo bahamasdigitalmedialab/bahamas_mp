@@ -17,6 +17,7 @@ import 'package:omni_datetime_picker/omni_datetime_picker.dart';
 import 'package:provider/provider.dart';
 import '../../../core/utils/app_assets.dart';
 import '../../../core/utils/app_colors.dart';
+import '../../../core/utils/utils.dart';
 
 class CreateNewEventScreen extends StatefulWidget {
   const CreateNewEventScreen({super.key});
@@ -25,6 +26,7 @@ class CreateNewEventScreen extends StatefulWidget {
   State<CreateNewEventScreen> createState() => _CreateNewEventScreenState();
 }
 
+final GlobalKey<FormState> formKey = GlobalKey<FormState>();
 
 class _CreateNewEventScreenState extends State<CreateNewEventScreen> {
 @override
@@ -34,11 +36,13 @@ class _CreateNewEventScreenState extends State<CreateNewEventScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       final eventProvider = Provider.of<EventProvider>(context, listen: false);
   await eventProvider.fetchCategoryList();
+  // eventProvider.clearFormData();
+
     },);
   }
   @override
   Widget build(BuildContext context) {
-    final GlobalKey<FormState> formKey = GlobalKey<FormState>();
+    final GlobalKey<FormState> formKeyEvent = GlobalKey<FormState>();
     return Scaffold(
       appBar: CommonAppbar(title: 'Create new event'),
       body: Consumer<EventProvider>(
@@ -47,7 +51,7 @@ class _CreateNewEventScreenState extends State<CreateNewEventScreen> {
             child: Padding(
               padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 20.h),
               child: Form(
-                key: formKey,
+                key: formKeyEvent,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -130,7 +134,8 @@ controller: eventProvider.eventDateController,
                       readOnly: true,
                       label: "Date & Time (Start to Stop)",
 
-                      hintText: eventProvider.startEndDateTime.isNotEmpty ? eventProvider.startEndDateTime: "Enter date & time",
+                      hintText: eventProvider.startEndDateTime.isNotEmpty
+                          ? eventProvider.startEndDateTime: "Enter date & time",
                       suffixIcon: InkWell(
                         onTap: () async {
                           print("clicked");
@@ -172,7 +177,7 @@ controller: eventProvider.eventDateController,
                             // controller.getUploadGallery(context);
                           },
                           child: eventProvider.imageFile != null ? SizedBox(
-                              height: 200,width: 200,
+                              height: 200,width: 250,
                               child: Center(child: Image.file(eventProvider.imageFile!),)):
                           Container(
                             width: w,
@@ -236,9 +241,20 @@ controller: eventProvider.eventDateController,
                         ),
                         radius: BorderRadius.circular(100.r),
                         onTap: () async {
-                         if( formKey.currentState!.validate()){
-                           await eventProvider.createEvent().then((value) =>
-                               Navigator.pushNamed(context, AppRoutes.createFeedbackScreen));
+                         if( formKeyEvent.currentState!.validate()){
+                           if(eventProvider.imageFile == null) {
+                             Utils.greentoastMessage("Please Upload a Image");
+                           }
+                           else if(eventProvider.category.isEmpty){
+                             Utils.greentoastMessage("Please Select Event Category");
+
+                           }else {
+                             await eventProvider.createEvent();
+                           }
+                           // if(eventProvider)
+                           // await eventProvider.createEvent();
+                           // then((value) =>
+                           //     Navigator.pushNamed(context, AppRoutes.createFeedbackScreen));
 
 
                          }

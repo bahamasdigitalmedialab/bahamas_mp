@@ -26,6 +26,7 @@ class LocalConfig {
   static const uploadedImage = 'uploadImage';
   static const selectConstituency = 'selectConstituency';
   static const token = 'token';
+  static const notiOnOff = "false";
   static const mpId = 'mpId';
   static const rememberEmail = 'rememberEmail';
   static const rememberPassword = 'rememberPassword';
@@ -38,7 +39,7 @@ class LocalConfig {
 class LocalDataBase {
   static String? userId;
   static String? roles;
-
+  static String? notiOnOff;
   static String? id;
   static String? name;
   static String? email;

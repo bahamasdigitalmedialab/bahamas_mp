@@ -1,6 +1,8 @@
 import 'dart:developer';
 
 import 'package:animated_custom_dropdown/custom_dropdown.dart';
+import 'package:bahamas_connect/components/customSnackBar.dart';
+import 'package:bahamas_connect/core/routes/routes.dart';
 import 'package:bahamas_connect/core/services/repository/mpTeam_repository.dart';
 import 'package:bahamas_connect/main.dart';
 import 'package:path/path.dart';
@@ -22,8 +24,24 @@ class MpTeamProvider with ChangeNotifier {
   final TextEditingController emailController = TextEditingController();
   final TextEditingController roleController = TextEditingController();
   MultiSelectController<String> roleMultiSelectController = MultiSelectController([]);
-  // final SingleSelectController<String> roleController = SingleSelectController("");
 
+emptyController(){
+      log("Clear Controller Called");
+     nameController.text = "";
+     roleController.text = "";
+    emailController.text = '';
+    notifyListeners();
+}
+clearController(){
+  log("Clear Controller Called");
+ nameController.clear();
+
+  roleController.clear();
+
+emailController.clear();
+
+notifyListeners();
+}
   bool _isLoading = false;
   bool get isLoading => _isLoading;
 setSelectedValue(dynamic value){
@@ -41,6 +59,8 @@ setSelectedValue(dynamic value){
   MpTeamListModel? get mpTeamList => _mpTeamList;
   List<MpTeam> _filteredByRole = [];
   List<MpTeam> get filteredByRole => _filteredByRole;
+  List<MpTeam> _teamMemberList = [];
+  List<MpTeam> get teamMemberList => _teamMemberList;
   MpTeamListModel? _filteredMpTeamList;
   MpTeamListModel? get filteredMpTeamList => _filteredMpTeamList;
 
@@ -71,10 +91,19 @@ setIsDeleted(bool value){
 
     notifyListeners();
   }
+
+  void memberList() {
+log("this is member list Function");
+    _teamMemberList = _mpTeamList!.data.docs
+        .where((member) => member.isActive)
+        .toList();
+    log("this is first member name ==> ${_teamMemberList[0].name}");
+    notifyListeners();
+  }
   void filterByRole() {
 
     _filteredByRole = _mpTeamList!.data.docs
-        .where((member) => member.roles.contains("Issue Manager"))
+        .where((member) => member.roles.contains("Issue Manager") && member.isActive)
         .toList();
     log(_filteredByRole[0].name);
     notifyListeners();
@@ -146,7 +175,7 @@ log("$_mpTeamList");
       fetchMpTeam();
 setIsDeleted(true);
 notifyListeners();
-      Utils.toastMessage("Member Successfully Deleted");
+      Utils.greentoastMessage("Member Successfully Deleted");
 
     } else {
       Utils.toastMessage("Failed to Delete Member");
@@ -167,7 +196,8 @@ notifyListeners();
 
     if (result?.status == 200 && result?.statusText == "SUCCESS") {
       fetchMpTeam();
-      Utils.toastMessage("Member Status Successfully Changed");
+       CustomSnackbar.greenShowSnackBar('', "Member Status Successfully Changed");
+      // Utils.toastMessage();
     } else {
       Utils.toastMessage("Failed to Change Status");
     }
@@ -183,18 +213,25 @@ notifyListeners();
     final result = await MpteamRepo().addMpTeamMember(model);
 
     if (result != null && result.statusText == "SUCCESS" ) {
-      Utils.toastMessage(result.statusText );
+      // CustomSnackbar.greenShowSnackBar('', result.statusText);
 
-      _isLoading = false;
+      // Utils.toastMessage(result.statusText );
+      nameController.clear();
+      roleController.clear();
+      emailController.clear();
+
 
       // Optionally refresh list
+      _isLoading = false;
       fetchMpTeam();
       notifyListeners();
-Navigator.pop(navKey.currentContext!);
+        Navigator.pop(navKey.currentContext!);
 
     } else {
       Utils.toastMessage(result?.statusText ?? "Failed to save member");
     }
+    _isLoading = false ;
+    notifyListeners();
   }
   Future<void> editTeamMember(MpTeamAddEditModel model,memberId) async {
     _isLoading = true;
@@ -204,9 +241,12 @@ Navigator.pop(navKey.currentContext!);
     final result = await MpteamRepo().editMpTeamMember(model , memberId);
 
     if (result != null && result.statusText == "SUCCESS") {
+      Utils.greentoastMessage("Member Status Successfully Changed");
+      // CustomSnackbar.greenShowSnackBar('', "Member Status Successfully Changed");
 
-      Utils.toastMessage(result.statusText );
+      // Utils.toastMessage(result.statusText );
       _isLoading = false;
+      // Navigator.popAndPushNamed(context, AppRoutes.)
       notifyListeners();
 // Navigator.pop(navKey.currentContext!);
       // Optionally refresh list

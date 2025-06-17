@@ -29,181 +29,191 @@ class _EventCalenderScreenState extends State<EventCalenderScreen> with TickerPr
   @override
   void initState() {
     _tabController = TabController(length: 3, vsync: this);
-    super.initState();
+
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       final eventProvider = Provider.of<EventProvider>(context, listen: false);
       await eventProvider.fetchEventByDate();
       await eventProvider.fetchCompletedEvent();
       await eventProvider.fetchUpcomingEvent();
     });
+    super.initState();
   }
 DateTime selected = DateTime.now();
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    final eventProvider = Provider.of<EventProvider>(context, listen: false);
+        return Scaffold(
       backgroundColor: AppColors.whiteFB,
-      body: NestedScrollView(
-        headerSliverBuilder: (context, innerBoxIsScrolled) {
-          return [
-            SliverAppBar(
-              backgroundColor: AppColors.whiteFB,
-              pinned: true,
-              floating: true,
-              elevation: 0,
-              automaticallyImplyLeading: false,
-              expandedHeight: 480,
-              flexibleSpace: FlexibleSpaceBar(
-                background: Column(
-                  children: [
-                    CommonAppbar(
-                      title: "Calendar",
-                      actions: InkWell(
-                        onTap: () {
-                          Navigator.pushNamed(context, AppRoutes.createNewEventScreen);
-                        },
-                        child: Container(
-                          margin: EdgeInsets.only(right: 15),
-                          padding: EdgeInsets.all(3),
-                          decoration: BoxDecoration(
-                            color: AppColors.primaryLight,
-                            shape: BoxShape.circle,
-                          ),
-                          child: Icon(
-                            Icons.add,
-                            color: AppColors.blackBlue,
+      body: RefreshIndicator(
+        onRefresh: () async{
+          await eventProvider.fetchEventByDate();
+          await eventProvider.fetchCompletedEvent();
+          await eventProvider.fetchUpcomingEvent();
+        },
+        child: NestedScrollView(
+          headerSliverBuilder: (context, innerBoxIsScrolled) {
+            return [
+              SliverAppBar(
+                backgroundColor: AppColors.whiteFB,
+                pinned: true,
+                floating: true,
+                elevation: 0,
+                automaticallyImplyLeading: false,
+                expandedHeight: 480,
+                flexibleSpace: FlexibleSpaceBar(
+                  background: Column(
+                    children: [
+                      CommonAppbar(
+                        title: "Calendar",
+                        actions: InkWell(
+                          onTap: () {
+                            Navigator.pushNamed(context, AppRoutes.createNewEventScreen);
+                          },
+                          child: Container(
+                            margin: EdgeInsets.only(right: 15),
+                            padding: EdgeInsets.all(3),
+                            decoration: BoxDecoration(
+                              color: AppColors.primaryLight,
+                              shape: BoxShape.circle,
+                            ),
+                            child: Icon(
+                              Icons.add,
+                              color: AppColors.blackBlue,
+                            ),
                           ),
                         ),
                       ),
-                    ),
-                    hSizedBox1,
-                    Container(
-                      margin: EdgeInsets.all(15),
-                      padding: EdgeInsets.symmetric(horizontal: 15),
-                      decoration: BoxDecoration(
-                        color: AppColors.white,
-                        borderRadius: BorderRadius.circular(10),
-                        boxShadow: [BoxShadow(color: AppColors.shadow, blurRadius: 4)],
-                      ),
-                      child: Consumer<CalenderProvider>(builder: (context, calenderProvider, child) {
-                        return TableCalendar(
-                          focusedDay: calenderProvider.selectedDate,
-                          firstDay: DateTime(2020),
-                          lastDay: DateTime(2030),
-                          headerStyle: HeaderStyle(
-                            formatButtonVisible: false,
-                            titleCentered: true,
-                            leftChevronIcon: Icon(Icons.arrow_back_ios, size: 14),
-                            rightChevronIcon: Icon(Icons.arrow_forward_ios, size: 14),
-                          ),
-                          calendarStyle: CalendarStyle(
-                            todayDecoration: BoxDecoration(color: AppColors.primary, shape: BoxShape.circle),
-                            selectedDecoration: BoxDecoration(color: AppColors.secondary, shape: BoxShape.circle),
-                          ),
-                          selectedDayPredicate: (day) => isSameDay(day, calenderProvider.selectedDate),
-                          onDaySelected: (selectedDay, focusedDay) {
-                            log(" selected Date = $selectedDay");
-calenderProvider.setDate(selectedDay);
+                      hSizedBox1,
+                      Container(
+                        margin: EdgeInsets.all(15),
+                        padding: EdgeInsets.symmetric(horizontal: 15),
+                        decoration: BoxDecoration(
+                          color: AppColors.white,
+                          borderRadius: BorderRadius.circular(10),
+                          boxShadow: [BoxShadow(color: AppColors.shadow, blurRadius: 4)],
+                        ),
+                        child: Consumer<CalenderProvider>(builder: (context, calenderProvider, child) {
+                          return TableCalendar(
+                            focusedDay: calenderProvider.selectedDate,
+                            firstDay: DateTime(2020),
+                            lastDay: DateTime(2030),
+                            headerStyle: HeaderStyle(
+                              formatButtonVisible: false,
+                              titleCentered: true,
+                              leftChevronIcon: Icon(Icons.arrow_back_ios, size: 14),
+                              rightChevronIcon: Icon(Icons.arrow_forward_ios, size: 14),
+                            ),
+                            calendarStyle: CalendarStyle(
+                              todayDecoration: BoxDecoration(color: AppColors.primary, shape: BoxShape.circle),
+                              selectedDecoration: BoxDecoration(color: AppColors.secondary, shape: BoxShape.circle),
+                            ),
+                            selectedDayPredicate: (day) => isSameDay(day, calenderProvider.selectedDate),
+                            onDaySelected: (selectedDay, focusedDay) {
+                              log(" selected Date = $selectedDay");
+        calenderProvider.setDate(selectedDay);
 
-                          },
-                        );
-                      },
+                            },
+                          );
+                        },
 
+                        ),
                       ),
-                    ),
-                  ],
-                ),
-              ),
-              bottom: PreferredSize(
-                preferredSize: Size.fromHeight(55),
-                child: Container(
-                  color: AppColors.whiteFB,
-                  child: TabBar(
-                    controller: _tabController,
-                    labelColor: AppColors.blackBlue,
-                    unselectedLabelColor: AppColors.grey,
-                    indicatorColor: AppColors.secondary,
-                    tabs: const [
-                      Tab(text: "Today's Event"),
-                      Tab(text: "Upcoming"),
-                      Tab(text: "Completed"),
                     ],
                   ),
                 ),
+                bottom: PreferredSize(
+                  preferredSize: Size.fromHeight(55),
+                  child: Container(
+                    color: AppColors.whiteFB,
+                    child: TabBar(
+                      controller: _tabController,
+                      labelColor: AppColors.blackBlue,
+                      unselectedLabelColor: AppColors.grey,
+                      indicatorColor: AppColors.secondary,
+                      tabs: const [
+                        Tab(text: "Today's Event"),
+                        Tab(text: "Upcoming"),
+                        Tab(text: "Completed"),
+                      ],
+                    ),
+                  ),
+                ),
               ),
-            ),
-          ];
-        },
-        body: Consumer<EventProvider>(
-
-          builder: (context, eventProvider, child) {
-            final eventProvider = context.watch<EventProvider>();
-            final eventListData = eventProvider.eventListModel?.data.list.docs ?? [];
-            final completedEventList = eventProvider.completedEventList?.data.list.docs ?? [];
-            final upcomingEventList = eventProvider.upcomingEventList?.data.list.docs ?? [];
-            log('${eventListData.length} <== data log');
-            return TabBarView(controller: _tabController, children: [
-
-              eventListData.isEmpty ?  Center(child: Text("No Event Found"),):
-              ListView.builder(itemCount: eventListData.length,
-                itemBuilder: (context, index) {
-
-                  final eventData = eventListData[index];
-                  log('${eventData.id} <== data log');
-                  return  eventCard(
-                    id: eventData.id,
-                    title: eventData.title ?? "N/a",
-                    address: eventData.venue,
-                    description: eventData.description,
-                    imageUrl: eventData.image!.isEmpty ? null : eventData.image?.first ,
-                    eventType: "MP’s Public Appearance",
-                    isRsvp: eventData.isRsvp ? true:false,
-                    isLive: true,
-                  );
-                },              ),
-
-              upcomingEventList.isEmpty ?  Center(child: Text("No Upcoming Event Found"),):
-              ListView.builder(itemCount: upcomingEventList.length,
-                itemBuilder: (context, index) {
-
-                  final eventData = upcomingEventList[index];
-                  log('${eventData.id} <== data log');
-                  return  eventCard(
-                    id: eventData.id,
-                    title: eventData.title ?? "N/a",
-                    address: eventData.venue,
-                    description: eventData.description,
-                    imageUrl: eventData.image!.isEmpty ? null : eventData.image?.first ,
-                    eventType: "MP’s Public Appearance",
-                    isRsvp: eventData.isRsvp ? true:false,
-                    // isLive: eventData.i,
-                  );
-                },              ),
-              completedEventList.isEmpty ?  Center(child: Text("No Completed Event Found"),):
-              ListView.builder(
-                itemCount: completedEventList.length,
-                itemBuilder: (context, index) {
-
-                  final eventData = completedEventList[index];
-                  log('${eventData.id} <== data log');
-                  return  eventCard(
-                    id: eventData.id,
-                    title: eventData.title ?? "N/a",
-                    address: eventData.venue ?? "N/a",
-                    description: eventData.description,
-                    isCompleted: true,
-
-                    imageUrl: eventData.image!.isNotEmpty ?eventData.image?.first : "",
-                    eventType: "MP’s Public Appearance",
-                    isRsvp: eventData.isRsvp,
-                    isLive: false,
-                  );
-                },
-
-
-              ),
-            ]);
+            ];
           },
+          body: Consumer<EventProvider>(
 
+            builder: (context, eventProvider, child) {
+              final eventProvider = context.watch<EventProvider>();
+              final eventListData = eventProvider.eventListModel?.data.list.docs ?? [];
+              final completedEventList = eventProvider.completedEventList?.data.list.docs ?? [];
+              final upcomingEventList = eventProvider.upcomingEventList?.data.list.docs ?? [];
+              log('${eventListData.length} <== data log');
+              return TabBarView(controller: _tabController, children: [
+
+                eventListData.isEmpty ?  Center(child: Text("No Event Found"),):
+                ListView.builder(itemCount: eventListData.length,
+                  itemBuilder: (context, index) {
+
+                    final eventData = eventListData[index];
+                    log('${eventData.id} <== data log');
+                    return  eventCard(
+                      id: eventData.id,
+                      title: eventData.title ?? "N/a",
+                      address: eventData.venue,
+                      description: eventData.description,
+                      imageUrl: eventData.image?.isEmpty ?? true ? null : eventData.image?.first ,
+                      eventType: "MP’s Public Appearance",
+                      isRsvp: eventData.isRsvp ? true:false,
+                      isLive: true,
+                    );
+                  },              ),
+
+                upcomingEventList.isEmpty ?  Center(child: Text("No Upcoming Event Found"),):
+                ListView.builder(itemCount: upcomingEventList.length,
+                  itemBuilder: (context, index) {
+
+                    final eventData = upcomingEventList[index];
+                    log('${eventData.id} <== data log');
+                    return  eventCard(
+                      id: eventData.id,
+                      title: eventData.title,
+                      address: eventData.venue,
+                      description: eventData.description,
+                      imageUrl: eventData.image!.isNotEmpty ?eventData.image?.first : "N/a",
+                      eventType: "MP’s Public Appearance",
+                      isRsvp: eventData.isRsvp ? true:false,
+                      // isLive: eventData.i,
+                    );
+                  },              ),
+                completedEventList.isEmpty ?  Center(child: Text("No Completed Event Found"),):
+                ListView.builder(
+                  itemCount: completedEventList.length,
+                  itemBuilder: (context, index) {
+
+                    final eventData = completedEventList[index];
+                    log("this is completed Data ==> ${eventData.status}");
+                    log('${eventData.id} <== data log');
+                    return  eventCard(
+                      id: eventData.id,
+                      title: eventData.title ?? "N/a",
+                      address: eventData.venue ?? "N/a",
+                      description: eventData.description,
+                      isCompleted: true,
+
+                      imageUrl: eventData.image?.isEmpty ?? true ? "N/a":eventData.image?.firstOrNull,
+                      eventType: "MP’s Public Appearance",
+                      isRsvp: eventData.isRsvp,
+                      isLive: false,
+                    );
+                  },
+
+
+                ),
+              ]);
+            },
+
+          ),
         ),
       ),
     );

@@ -1,9 +1,14 @@
+import 'dart:developer';
+
 import 'package:bahamas_connect/components/bahamas_text_widget.dart';
 import 'package:bahamas_connect/components/sizes_box.dart';
 import 'package:bahamas_connect/core/routes/routes.dart';
 import 'package:bahamas_connect/core/services/local/local_config.dart';
 import 'package:bahamas_connect/core/utils/app_assets.dart';
 import 'package:bahamas_connect/modules/my_profile/provider/profile_provider.dart';
+import 'package:bahamas_connect/modules/notification/providers/notification_provider.dart';
+import 'package:google_fonts/google_fonts.dart';
+import '../../../components/bahamas_button.dart';
 import '../../../core/utils/app_colors.dart';
 import 'package:bahamas_connect/modules/my_profile/provider/my_profile_provider.dart';
 import 'package:flutter/material.dart';
@@ -23,6 +28,7 @@ class ProfileDrawer extends StatefulWidget {
 class _ProfileDrawerState extends State<ProfileDrawer> {
   @override
   Widget build(BuildContext context) {
+
     return Stack(
       children: [
         Container(
@@ -58,10 +64,11 @@ class _ProfileDrawerState extends State<ProfileDrawer> {
                             child: ClipRRect(
                               borderRadius: BorderRadius.circular(100),
                               child: Image.network(
-                                "",
+                                profile?.image ?? "",
                                 height: 100,
                                 width: 100,
                                 fit: BoxFit.cover,
+
                                 errorBuilder: (context, error, stackTrace) {
                                   return Image.asset(
                                     AppAssets.user1,
@@ -70,23 +77,24 @@ class _ProfileDrawerState extends State<ProfileDrawer> {
                                     fit: BoxFit.cover,
                                   );
                                 },
+
                               ),
                             ),
                           ),
-                          // Positioned(
-                          //   right: 0,
-                          //   bottom: 4,
-                          //   child: Container(
-                          //     height: 30,
-                          //     width: 30,
-                          //     decoration: BoxDecoration(color: AppColors.primary, shape: BoxShape.circle),
-                          //     child: Icon(
-                          //       Icons.camera_alt_outlined,
-                          //       color: AppColors.white,
-                          //       size: 20,
-                          //     ),
-                          //   ),
-                          // ),
+                          Positioned(
+                            right: 0,
+                            bottom: 4,
+                            child: Container(
+                              height: 30,
+                              width: 30,
+                              decoration: BoxDecoration(color: AppColors.primary, shape: BoxShape.circle),
+                              child: Icon(
+                                Icons.camera_alt_outlined,
+                                color: AppColors.white,
+                                size: 20,
+                              ),
+                            ),
+                          ),
                         ],
                       ),
                     ),
@@ -117,6 +125,16 @@ class _ProfileDrawerState extends State<ProfileDrawer> {
                         Navigator.pushNamed(
                           context,
                           AppRoutes.accessForums,
+                        );
+                      },
+                    ),
+                    profileTile(
+                      title: "Access Bill Proposed",
+                      image: AppAssets.accessFourmsProfileIcon,
+                      onTap: () {
+                        Navigator.pushNamed(
+                          context,
+                          AppRoutes.billProposalListScreen,
                         );
                       },
                     ),
@@ -164,9 +182,15 @@ class _ProfileDrawerState extends State<ProfileDrawer> {
                         );
                       },
                     ),
-                    profileTile(title: "Notifications", image: AppAssets.notificationIcon, onTap: () {}, isNotification: true),
+                    Consumer(
+                      builder: (context, value, child) {
+                        return profileTile(title: "Notifications", image: AppAssets.notificationIcon,
+                            onTap: () {}, isNotification: true);
+                      },
+
+                    ),
                     profileTile(
-                      title: "About us",
+                      title: "Terms & policies",
                       image: AppAssets.policyProfileIcon,
                       onTap: () {
                         Navigator.pushNamed(
@@ -189,8 +213,75 @@ class _ProfileDrawerState extends State<ProfileDrawer> {
                       title: "Logout",
                       image: AppAssets.logoutIcon,
                       onTap: () {
-                        sp?.putString(LocalConfig.token, "SignIn");
-                        Navigator.pushNamedAndRemoveUntil(context,AppRoutes.signin,(route) => false);
+                        showDialog(
+                          context:
+                          context,
+                          builder:
+                              (BuildContext
+                          context) {
+                            return AlertDialog(
+                              contentPadding: EdgeInsets.symmetric(
+                                  vertical: 10.h,
+                                  horizontal: 10.w),
+                              backgroundColor:
+                              AppColors.white,
+                              content:
+                              SizedBox(
+                                height:
+                                250.h,
+                                child:
+                                Column(
+                                  crossAxisAlignment: CrossAxisAlignment.center,
+                                  children: [
+                                    Row(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                      children: [
+                                        SizedBox(height: 30.h, width: 30.w),
+                                        Image.asset(AppAssets.lockIcon, height: 100.w, width: 100.w),
+                                        InkWell(
+                                            onTap: () {
+                                              Navigator.of(context).pop();
+                                            },
+                                            child: Image.asset(AppAssets.iconClear, height: 35.w, width: 35.w, fit: BoxFit.fill)),
+                                      ],
+                                    ),
+                                    SizedBox(height: 10.h),
+                                    BahamasTextWidget(
+                                      text: "Are you sure?",
+                                      fontSize: 20.sp,
+                                      fontWeight: FontWeight.w600,
+                                      color: AppColors.blackBlue,
+                                    ),
+                                    BahamasTextWidget(
+                                      text: "Are you sure you want to Logout",
+                                      fontSize: 16.sp,
+                                      fontWeight: FontWeight.w400,
+                                      color: AppColors.grey,
+                                    ),
+                                    SizedBox(height: 15.h),
+                                    Padding(
+                                      padding: EdgeInsets.symmetric(horizontal: 45.w),
+                                      child: BahamasButton(
+                                        height: 40.h,
+                                        textStyle: GoogleFonts.montserrat(fontSize: 14.sp, fontWeight: FontWeight.w700, color: AppColors.white),
+                                        radius: BorderRadius.circular(50.r),
+                                        onTap: () {
+                                          sp?.putString(LocalConfig.token, "SignIn");
+                                          Navigator.of(context).pop();
+                                          Navigator.pushNamedAndRemoveUntil(context,AppRoutes.signin,(route) => false);
+                                          // log("confirm Delete thread");
+                                        },
+                                        buttonText: 'Yes, Confirm',
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            );
+                          },
+                        );
+
                       },
                     ),
                   ],
@@ -356,6 +447,8 @@ class _ProfileDrawerState extends State<ProfileDrawer> {
   }
 
   Widget profileTile({required String title, required String image, required VoidCallback onTap, bool? isNotification}) {
+    final notiValue = sp?.getBool(LocalConfig.notiOnOff);
+
     return InkWell(
       onTap: onTap,
       child: Container(
@@ -391,16 +484,19 @@ class _ProfileDrawerState extends State<ProfileDrawer> {
                     width: 40.w,
                     child: FittedBox(
                         fit: BoxFit.fill,
-                        child: Consumer<ProfileProvider>(
-                          builder: (BuildContext context, profileProvider, Widget? child) {
+                        child: Consumer<NotificationProvider>(
+                          builder: (BuildContext context, notificationProvider, Widget? child) {
                             return Switch(
                                 activeTrackColor: AppColors.primary,
                                 overlayColor: WidgetStateProperty.all(AppColors.primary),
                                 inactiveTrackColor: AppColors.primary.withOpacity(.2),
                                 trackOutlineColor: WidgetStateProperty.all(AppColors.primary),
                                 inactiveThumbColor: AppColors.primary,
-                                value: profileProvider.isNotification,
-                                onChanged: (value) => profileProvider.updateNotification(value));
+                                value: notiValue ?? true,
+                                onChanged: (value) {
+                                  notificationProvider.turnOnOff();
+                                  notificationProvider.updateNotification(value);
+                                });
                           },
                         )),
                   )

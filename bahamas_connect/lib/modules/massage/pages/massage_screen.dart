@@ -1,14 +1,22 @@
 import 'dart:developer';
-
+import 'package:bahamas_connect/core/services/local/local_config.dart';
 import 'package:bahamas_connect/core/utils/app_assets.dart';
+import 'package:bahamas_connect/core/utils/app_date_time_formatter.dart';
 import 'package:bahamas_connect/modules/calendar/pages/calendar_screen.dart';
+import 'package:bahamas_connect/modules/massage/models/ChatListItem_model.dart';
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_slidable/flutter_slidable.dart';
+import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
-import '../../chats/pages/chat_screen.dart';
-import '../../mp_team/provider/mp_team_provider.dart';
-import '../provider/massage_provider.dart';
+import '../../../main.dart';
+import '../models/chat_model.dart';
+import '../models/user_model.dart';
+import '../provider/chat_provider.dart';
+import 'chat_screen.dart';
+
+
 class ChatListItem1 {
   final ImageProvider<Object> avatar;
   final String name;
@@ -30,23 +38,31 @@ class MassageScreen extends StatefulWidget {
 }
 
 class _HomeTwoState extends State<MassageScreen> {
-  @override
-  void dispose() {
-    super.dispose();
-  }
-@override
-  void initState() {
-    // TODO: implement initState
-    super.initState();
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        final messageProvider = Provider.of<MessageProvider>(context, listen: false);
-messageProvider.fetchUsers();
-      });
-
-  }
+  // @override
+  // void dispose() {
+  //   super.dispose();
+  // }
+// @override
+//   void initState() {
+//     // TODO: implement initState
+//     super.initState();
+//       WidgetsBinding.instance.addPostFrameCallback((_) async {
+//         final chatProvider = Provider.of<ChatProvider>(context, listen: false);
+//         final userId = sp?.getString(LocalConfig.userId);
+//         // chatProvider.fetchAllUsers(userId);
+//         // chatProvider.getRealTimeChatList(userId);
+//         log("this is users Length ==> ${chatProvider.chatListItems.length}");
+// //       messageProvider.
+//       });
+//
+//   }
   @override
   Widget build(BuildContext context) {
-    final messageProvider = Provider.of<MessageProvider>(context);
+
+    final chatProvider = Provider.of<ChatProvider>(context);
+    final users = chatProvider.chatListItems;
+    final userId = sp?.getString(LocalConfig.userId);
+
     final screenWidth = MediaQuery.of(context).size.width;
     double responsiveSize(double size) {
       return size * (screenWidth / 375);
@@ -92,13 +108,13 @@ messageProvider.fetchUsers();
             ),
           ],
         ),
-        body: Consumer<MessageProvider>(
-          builder: (context, messageProvider,child) {
-            log("user's length ==> ${messageProvider.chatUsers.length}");
 
+        body: Consumer<ChatProvider>(
+          builder: (context, chatProvider,child) {
             return SingleChildScrollView(
               child: Column(
                 children: [
+
                   const Padding(padding: EdgeInsets.only(top: 12)),
                   Row(
                     children: [
@@ -114,6 +130,9 @@ messageProvider.fetchUsers();
                               padding: EdgeInsets.symmetric(
                                   horizontal: responsiveSize(8.0)),
                               child: TextField(
+                                onChanged: (value) {
+                                  chatProvider.updateSearchQuery(value);
+                                },
                                 decoration: InputDecoration(
                                   hintText: 'Search name,email,role',
                                   prefixIcon: const Icon(Icons.search),
@@ -168,166 +187,56 @@ messageProvider.fetchUsers();
                   ),
                   SizedBox(height: responsiveSize(10.0)),
 
-
-               ListView.builder(
-                 itemCount: messageProvider.chatUsers.length,
-                 shrinkWrap: true,
-                 itemBuilder: (context, index) {
-
-                 final user = messageProvider.chatUsers[index];
-
-                 final lastMessage = user.messages.isNotEmpty ? user.messages : 'No messages yet';
-                 return    InkWell(
-                   onTap: () {
-                     Navigator.push(
-                       context,
-                       MaterialPageRoute(
-                         builder: (context) => ChatScreen(
-                           chatId: messageProvider.generateChatId(
-                             user.id,
-                             user.id,
-                           ), // or generate from user.uid + currentUserId
-                           senderId: user.id,
-                           receiverId: user.id,
-                           receiverName: user.name,
-                           receiverAvatar: "",
-                         ),
-                       ),
-                     );
-                   },
-                   child: Container(
-                     decoration: BoxDecoration(
-                       color: Colors.orange[100],
-
-                       // color: (index == 0 || index == 1)
-                       //     ? Colors.orange[100]
-                       //     : const Color(0xFFF3F2FE),
-                       borderRadius: BorderRadius.circular(responsiveSize(8.0)),
-                     ),
-                     padding: EdgeInsets.all(responsiveSize(8.0)),
-                     child: Row(
-                       crossAxisAlignment: CrossAxisAlignment.start,
-                       children: [
-                       // AssetImage("assets/icons/user-profile.png",),
-                         CircleAvatar(
-                           backgroundImage: NetworkImage(user.image ??""),
-                           radius: responsiveSize(25),
-                           // backgroundImage:  AssetImage("bahamas_connect/assets/icons/user-profile.png",),
-                           // child: Image.asset("assets/icons/user-profile.png", fit: BoxFit.cover,),
-                         ),
-                         SizedBox(width: responsiveSize(16.0)),
-                         Expanded(
-                           child: Column(
-                             crossAxisAlignment: CrossAxisAlignment.start,
-                             children: [
-                               Text(
-                                 user.name,
-                                 style: TextStyle(
-                                   fontSize: responsiveSize(16.0),
-                                   fontWeight: FontWeight.w500,
-                                 ),
-                               ),
-                               Row(
-                                 crossAxisAlignment: CrossAxisAlignment.end,
-                                 children: [
-                                   Expanded(
-                                     child: Text(
-                                       user.name,
-                                       style: TextStyle(
-                                         fontSize: responsiveSize(14.0),
-                                         color: Colors.grey,
-                                       ),
-                                       overflow: TextOverflow.ellipsis,
-                                     ),
-                                   ),
-                                   SizedBox(width: responsiveSize(8.0)),
-                                   const Text(
-                                     "20:20",
-                                     style: TextStyle(
-                                       fontSize: 12.0,
-                                       color: Colors.grey,
-                                     ),
-                                   )
-                                   // if (index == 0 || index == 1)
-                                   //   const Text(
-                                   //     "20:20",
-                                   //     style: TextStyle(
-                                   //       fontSize: 12.0,
-                                   //       color: Colors.grey,
-                                   //     ),
-                                   //   )
-                                   // else
-                                   //   const Text(
-                                   //     "",
-                                   //     style: TextStyle(
-                                   //       fontSize: 12.0,
-                                   //       color: Colors.grey,
-                                   //       fontWeight: FontWeight.bold,
-                                   //     ),
-                                   //   ),
-                                 ],
-                               ),
-                             ],
-                           ),
-                         ),
-                         SizedBox(width: responsiveSize(8.0)),
-                         // if (index == 0 || index == 1)
-                         //   Align(
-                         //     alignment: Alignment.topRight,
-                         //     child: Padding(
-                         //       padding: EdgeInsets.only(bottom: responsiveSize(6.0)),
-                         //       child: Container(
-                         //         padding: EdgeInsets.symmetric(
-                         //           horizontal: responsiveSize(8),
-                         //           vertical: responsiveSize(2),
-                         //         ),
-                         //         decoration: BoxDecoration(
-                         //           color: Colors.orange,
-                         //           borderRadius: BorderRadius.circular(responsiveSize(10)),
-                         //         ),
-                         //         constraints: const BoxConstraints(minWidth: 20),
-                         //         child: Center(
-                         //           child: Text(
-                         //             item.unreadCount > 999 ? '999+' : '${item.unreadCount}',
-                         //             style: const TextStyle(
-                         //               color: Colors.white,
-                         //               fontSize: 12.0,
-                         //             ),
-                         //           ),
-                         //         ),
-                         //       ),
-                         //     ),
-                         //   )
-                         // else
-                         Align(
-                           alignment: Alignment.topRight,
-                           child: Padding(
-                             padding: EdgeInsets.only(bottom: responsiveSize(6.0)),
-                             child: const Center(
-                               child: Text(
-                                 'Monday', // This is now redundant as it's already in the time/date section
-                                 style: TextStyle(
-                                   color: Colors.black,
-                                   fontWeight: FontWeight.bold,
-                                   fontSize: 12.0,
-                                 ),
-                               ),
-                             ),
-                           ),
-                         ),
-                       ],
-                     ),
-                   ),
-                 );
-               },)
-                ],
-              ),
-            );
+            chatProvider.isLoading ? Center(child: CircularProgressIndicator(),):
+            StreamBuilder<List<ChatListItem>>(
+              stream: chatProvider.getRealTimeChatList(userId),
+              builder: (context, snapshot) {
+                if (snapshot.hasData) {
+                  final chatListItems = snapshot.data!;
+                  return ListView.builder(
+                    itemCount: chatListItems.length ?? 0,
+                    shrinkWrap: true,
+                    physics: const NeverScrollableScrollPhysics(),
+                    itemBuilder: (context, index) {
+                      final item = snapshot.data![index]; // Use data from stream
+                      return InkWell(
+                        onTap: () {
+                          final currentUserId = sp?.getString(LocalConfig.userId);
+                          final chatId = chatProvider.generateChatId(currentUserId, item.userId);
+                          chatProvider.markMessagesAsRead(chatId, currentUserId);
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => ChatScreen(
+                                chatId: chatId,
+                                senderId: currentUserId,
+                                receiverId: item.userId,
+                                receiverName: item.name,
+                                receiverAvatar: item.image,
+                              ),
+                            ),
+                          );
+                        },
+                        child: buildGroupChatItem(context, item, index, chatProvider, responsiveSize),
+                      );
+                    },
+                  );
+                } else if (snapshot.hasError) {
+                  return Text("Error: ${snapshot.error}");
+                } else {
+                  return Center(child: CircularProgressIndicator());
+                }
+              },
+            ),
+            ]
+            ));
           },
         ),
         floatingActionButtonLocation: FloatingActionButtonLocation.endFloat,
         floatingActionButton: FloatingActionButton(
-          onPressed: () {},
+          onPressed: () {
+
+          },
           backgroundColor: const Color(0XFFF97316),
           shape: const CircleBorder(),
           child: const Icon(Icons.add, size: 49, color: Colors.white),
@@ -338,7 +247,7 @@ messageProvider.fetchUsers();
 
   Widget buildGroupChatList(
       BuildContext context,
-      MessageProvider messageProvider,
+      ChatProvider chatProvider,
       double Function(double) responsiveSize,
       ) {
     return GestureDetector(
@@ -351,9 +260,9 @@ messageProvider.fetchUsers();
       child: ListView.builder(
         shrinkWrap: true,
         physics: const NeverScrollableScrollPhysics(),
-        itemCount: messageProvider.chatUsers.length,
+        itemCount: chatProvider.allUsers.length,
         itemBuilder: (context, index) {
-          final item = messageProvider.chatUsers[index];
+          final item = chatProvider.allUsers[index];
 
           return Padding(
             padding: EdgeInsets.symmetric(vertical: responsiveSize(1.0)),
@@ -361,22 +270,37 @@ messageProvider.fetchUsers();
               context,
               item,
               index,
-              messageProvider,
+              chatProvider,
               responsiveSize,
             ),
           );
         },
       ),
-    );
-  }
+    );  }
 
   Widget buildGroupChatItem(
       BuildContext context,
       item,
       int index,
-      MessageProvider messageProvider,
+      ChatProvider messageProvider,
       double Function(double) responsiveSize,
       ) {
+    DateTime dateTime = DateTime.parse(item.lastMessageTime.toString());
+    String formattedTime = DateFormat('HH:mm').format(dateTime);
+    String formatChatTimestamp(DateTime messageTime) {
+      final now = DateTime.now();
+      final messageDate = DateTime(messageTime.year, messageTime.month, messageTime.day);
+      final today = DateTime(now.year, now.month, now.day);
+      final yesterday = today.subtract(Duration(days: 1));
+
+      if (messageDate == today) {
+        return DateFormat('HH:mm').format(messageTime); // "20:20"
+      } else if (messageDate == yesterday) {
+        return 'Yesterday ${DateFormat('HH:mm').format(messageTime)}'; // "Yesterday 20:20"
+      } else {
+        return DateFormat('dd MMM yyyy HH:mm').format(messageTime); // "10 Apr 2025 20:20"
+      }
+    }
     return Slidable(
       startActionPane: ActionPane(
         motion: const ScrollMotion(),
@@ -428,9 +352,9 @@ messageProvider.fetchUsers();
                   );
                 },
               );
-              if (confirmDelete == true) {
-                // messageProvider.removeItem(index);
-              }
+              // if (confirmDelete == true) {
+              //   messageProvider.deleteMessage(chatId);
+              // }
             },
             backgroundColor: const Color(0xFFFE4A49),
             foregroundColor: Colors.white,
@@ -440,9 +364,10 @@ messageProvider.fetchUsers();
       ),
       child: Container(
         decoration: BoxDecoration(
-          color: (index == 0 || index == 1)
-              ? Colors.orange[100]
-              : const Color(0xFFF3F2FE),
+          color: Color(0xFFFFFFFF),
+          // (index == 0 || index == 1)
+              // ? const Color(0xFFF3F2FE)
+              // : const Color(0xFFFFFFFF),
           borderRadius: BorderRadius.circular(responsiveSize(8.0)),
         ),
         padding: EdgeInsets.all(responsiveSize(8.0)),
@@ -450,7 +375,7 @@ messageProvider.fetchUsers();
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             CircleAvatar(
-              backgroundImage: item.avatar,
+              backgroundImage: CachedNetworkImageProvider(item.image),
               radius: responsiveSize(25),
             ),
             SizedBox(width: responsiveSize(16.0)),
@@ -479,9 +404,25 @@ messageProvider.fetchUsers();
                         ),
                       ),
                       SizedBox(width: responsiveSize(8.0)),
+
+                    ],
+                  ),
+                ],
+              ),
+            ),
+            SizedBox(width: responsiveSize(8.0)),
+            if (index == 0 || index == 1)
+              Align(
+                alignment: Alignment.topRight,
+                child: Padding(
+                  padding: EdgeInsets.only(bottom: responsiveSize(6.0)),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
                       if (index == 0 || index == 1)
-                        const Text(
-                          "20:20",
+                        Text(
+
+                          formatChatTimestamp(item.lastMessageTime) ??"20:20",
                           style: TextStyle(
                             fontSize: 12.0,
                             color: Colors.grey,
@@ -496,36 +437,28 @@ messageProvider.fetchUsers();
                             fontWeight: FontWeight.bold,
                           ),
                         ),
+                      // Container(
+                      //   padding: EdgeInsets.symmetric(
+                      //     horizontal: responsiveSize(8),
+                      //     vertical: responsiveSize(2),
+                      //   ),
+                      //   decoration: BoxDecoration(
+                      //     color: Colors.orange,
+                      //     borderRadius: BorderRadius.circular(responsiveSize(10)),
+                      //   ),
+                      //   constraints: const BoxConstraints(minWidth: 20),
+                      //   child: Center(
+                      //     child: Text(
+                      //      "0",
+                      //       // item.unreadCount > 999 ? '999+' : '${item.unreadCount}',
+                      //       style: const TextStyle(
+                      //         color: Colors.white,
+                      //         fontSize: 12.0,
+                      //       ),
+                      //     ),
+                      //   ),
+                      // ),
                     ],
-                  ),
-                ],
-              ),
-            ),
-            SizedBox(width: responsiveSize(8.0)),
-            if (index == 0 || index == 1)
-              Align(
-                alignment: Alignment.topRight,
-                child: Padding(
-                  padding: EdgeInsets.only(bottom: responsiveSize(6.0)),
-                  child: Container(
-                    padding: EdgeInsets.symmetric(
-                      horizontal: responsiveSize(8),
-                      vertical: responsiveSize(2),
-                    ),
-                    decoration: BoxDecoration(
-                      color: Colors.orange,
-                      borderRadius: BorderRadius.circular(responsiveSize(10)),
-                    ),
-                    constraints: const BoxConstraints(minWidth: 20),
-                    child: Center(
-                      child: Text(
-                        item.unreadCount > 999 ? '999+' : '${item.unreadCount}',
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 12.0,
-                        ),
-                      ),
-                    ),
                   ),
                 ),
               )
@@ -534,9 +467,9 @@ messageProvider.fetchUsers();
                 alignment: Alignment.topRight,
                 child: Padding(
                   padding: EdgeInsets.only(bottom: responsiveSize(6.0)),
-                  child: const Center(
+                  child: Center(
                     child: Text(
-                      'Monday', // This is now redundant as it's already in the time/date section
+                      formatChatTimestamp(item.lastMessageTime), // This is now redundant as it's already in the time/date section
                       style: TextStyle(
                         color: Colors.black,
                         fontWeight: FontWeight.bold,
@@ -549,9 +482,9 @@ messageProvider.fetchUsers();
           ],
         ),
       ),
-    );
-  }
+    );  }
 }
+
 class CustomBottomNavigationBar extends StatefulWidget {
   final ValueChanged<int> onIndexChanged;
 
@@ -631,3 +564,228 @@ class _CustomBottomNavigationBarState extends State<CustomBottomNavigationBar> {
   }
 }
 
+// ListView.builder(
+// itemCount: users.length,
+// shrinkWrap: true,
+// physics: AlwaysScrollableScrollPhysics(),
+// itemBuilder: (context, index) {
+//
+// ChatListItem user = users[index];
+// return Slidable(
+// startActionPane: ActionPane(
+// motion: const ScrollMotion(),
+// children: [
+// SlidableAction(
+// onPressed: (_) {},
+// backgroundColor: const Color(0XFFF97316),
+// foregroundColor: Colors.white,
+// icon: Icons.push_pin,
+// ),
+// ],
+// ),
+// key: Key(user.name),
+// endActionPane: ActionPane(
+// motion: const ScrollMotion(),
+// children: [
+// SlidableAction(
+// onPressed: (_) async {
+// bool? confirmDelete = await showDialog<bool>(
+// context: context,
+// builder: (BuildContext context) {
+// return
+// AlertDialog(
+// title: Column(
+// children: [
+// Image.asset(AppAssets.delete),
+// Text("Are you sure ",style: TextStyle(color: Colors.black,fontWeight: FontWeight.bold),)
+// ],
+// ),
+// content: const Text(textAlign: TextAlign.center,
+// 'Are you sure you want to delete this chat?'),
+// actions:[
+// Center(
+// child: TextButton(
+// onPressed: () => Navigator.of(context).pop(true),
+// style: ButtonStyle(
+// backgroundColor: WidgetStateProperty.all<Color>(const Color(0xFF00778B)),
+// padding: WidgetStateProperty.all<EdgeInsetsGeometry>(
+// const EdgeInsets.symmetric(horizontal: 20.0, vertical: 12.0),
+// ),
+// ),
+// child: const Text(
+// 'Yes, Confirm',
+// style: TextStyle(color: Colors.white, fontSize: 16.0),
+// ),
+// ),
+// )
+// ],
+// );
+// },
+// );
+// // if (confirmDelete == true) {
+// //   messageProvider.deleteMessage(chatId);
+// // }
+// },
+// backgroundColor: const Color(0xFFFE4A49),
+// foregroundColor: Colors.white,
+// icon: Icons.delete,
+// ),
+// ],
+// ),
+// child: InkWell(
+// onTap: () {
+//
+// final currentUserId = sp?.getString(LocalConfig.userId);
+// final chatId = chatProvider.generateChatId(sp?.getString(LocalConfig.userId), user.userId);
+//
+// log("this is users image url &&  current user Id ==>  ==> ${user.userId} $currentUserId");
+//
+// chatProvider.markMessagesAsRead(chatId, currentUserId);
+//
+// Navigator.push(
+// context,
+// MaterialPageRoute(
+// builder: (_) => ChatScreen(
+// chatId:
+// chatId,
+// senderId:
+// currentUserId,
+// receiverId:
+// user.userId,
+// receiverName:
+// user.name,
+// receiverAvatar:
+// user.image,
+// ),
+// ));
+// },
+// child: Container(
+// decoration: BoxDecoration(
+// color: (index == 0 || index == 1)
+// ? Colors.orange[100]
+//     : const Color(0xFFF3F2FE),
+// borderRadius: BorderRadius.circular(responsiveSize(8.0)),
+// ),
+// padding: EdgeInsets.all(responsiveSize(8.0)),
+// child: Row(
+// crossAxisAlignment: CrossAxisAlignment.start,
+// children: [
+// CircleAvatar(
+// backgroundImage: CachedNetworkImageProvider(user.image),
+// radius: responsiveSize(25),
+// ),
+// SizedBox(width: responsiveSize(16.0)),
+// Expanded(
+// child: Column(
+// crossAxisAlignment: CrossAxisAlignment.start,
+// children: [
+// Text(
+// user.name,
+// style: TextStyle(
+// fontSize: responsiveSize(16.0),
+// fontWeight: FontWeight.w500,
+// ),
+// ),
+// Row(
+// crossAxisAlignment: CrossAxisAlignment.end,
+// children: [
+// Expanded(
+// child: Text(
+// user.lastMessage ?? '',
+// style: TextStyle(
+// fontSize: responsiveSize(14.0),
+// color: Colors.grey,
+// ),
+// overflow: TextOverflow.ellipsis,
+// ),
+// ),
+// SizedBox(width: responsiveSize(8.0)),
+// if (index == 0 || index == 1)
+// Text(
+// user.formattedTime,
+// style: TextStyle(
+// fontSize: 12.0,
+// color: Colors.grey,
+// ),
+// )
+// else
+// const Text(
+// "",
+// style: TextStyle(
+// fontSize: 12.0,
+// color: Colors.grey,
+// fontWeight: FontWeight.bold,
+// ),
+// ),
+// ],
+// ),
+// ],
+// ),
+// ),
+// SizedBox(width: responsiveSize(8.0)),
+// user.unreadCount != 0 ? Align(
+// alignment: Alignment.topRight,
+// child: Padding(
+// padding: EdgeInsets.only(bottom: responsiveSize(6.0)),
+// child: Container(
+// padding: EdgeInsets.symmetric(
+// horizontal: responsiveSize(8),
+// vertical: responsiveSize(2),
+// ),
+// decoration: BoxDecoration(
+// color: Colors.orange,
+// borderRadius: BorderRadius.circular(responsiveSize(10)),
+// ),
+// constraints: const BoxConstraints(minWidth: 20),
+// child: Center(
+// child: Text(
+// // user.unreadCount.toString(),
+// user.unreadCount > 999 ? '999+' : '${user.unreadCount}',
+// style: const TextStyle(
+// color: Colors.white,
+// fontSize: 12.0,
+// ),
+// ),
+// ),
+// ),
+// ),
+// ): SizedBox(),
+//
+// ],
+// ),
+// ),
+// ),
+// );
+// // InkWell(
+// //   onTap: () {
+// //     final currentUserId = sp?.getString(LocalConfig.userId);
+// //     final chatId = chatProvider.generateChatId(sp?.getString(LocalConfig.userId), user.id);
+// //
+// //     log("this is users image url ==> ${user.id}");
+// //
+// //     Navigator.push(
+// //         context,
+// //         MaterialPageRoute(
+// //         builder: (_) => ChatScreen(
+// //           chatId:
+// //           chatId,
+// //               senderId:
+// //               currentUserId,
+// //              receiverId:
+// //              user.id,
+// //              receiverName:
+// //              user.name,
+// //                receiverAvatar:
+// //                user.image,
+// //             ),
+// //     ));
+// //   },
+// //   child: ListTile(
+// //   leading: CircleAvatar(backgroundImage: CachedNetworkImageProvider(user.image ?? "N/a",)),
+// //   title: Text(user.name),
+// //   subtitle: Text("Start a conversation"),
+// //   ),
+// // );
+// },
+//
+// ),

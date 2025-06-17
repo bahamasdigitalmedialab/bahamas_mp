@@ -6,6 +6,7 @@ import 'dart:io';
 import 'package:bahamas_connect/core/services/network/networkapiServices.dart';
 import 'package:bahamas_connect/modules/authentication/provider/authentication_provider.dart';
 import 'package:http/http.dart' as http;
+import 'package:shared_preferences/shared_preferences.dart';
 import '../../../main.dart';
 import '../../utils/api_constants.dart';
 import '../../utils/utils.dart';
@@ -50,6 +51,30 @@ final url = BhamasaApiConstant.resetPassword;
       throw Exception("Failed to reset Password");
     }
   }
+   Future<ApiResponse> changePassword(String oldPassword, String newPassword) async {
+                          final url = BhamasaApiConstant.changePassword;
+                               final Map<String, dynamic>data = {
+                                 "old_password": oldPassword, "new_password": newPassword
+                               };
+                          final sp = await SharedPreferences.getInstance();
+                          final token = sp.getString(LocalConfig.token);
+                          final headers = {
+                            "Content-Type": "application/json",
+                            "Authorization": "Bearer $token",
+                          };
+                              final response = await http.post(
+                                Uri.parse(url),
+                                headers: headers,
+                                body: jsonEncode(data),
+                              ) ;
+                              if (response.statusCode == 200) {
+                                return ApiResponse.fromJson(jsonDecode(response.body));
+                              } else {
+                                return ApiResponse.fromJson(jsonDecode(response.body));
+
+                                // throw Exception("Failed to Change Password");
+    }
+  }
 
    Future<AuthResponse> sendOtp(String email ,String useFor ) async {
 final url = BhamasaApiConstant.sendOtpApi;
@@ -65,7 +90,7 @@ final url = BhamasaApiConstant.sendOtpApi;
     if (response.statusCode == 200) {
       return AuthResponse.fromJson(jsonDecode(response.body));
     } else {
-      throw Exception("Failed to send otp");
+      throw Exception("Failed to send OTP");
     }
   }
    Future<AuthResponse> verifyOtp(String email ,String useFor,int otp ) async {
@@ -185,14 +210,16 @@ log("signup authrepo called");
 }
 class ApiResponse {
   final dynamic status;
+  final dynamic statusText;
   final dynamic user;
   final String? message;
 
-  ApiResponse({required this.status, this.user, this.message});
+  ApiResponse({required this.status, this.user,this.statusText, this.message});
 
   factory ApiResponse.fromJson(Map<String, dynamic> json) {
     return ApiResponse(
       status: json['status'],
+      statusText: json['statusText'],
       user: json['token'],
       message: json['message'],
     );

@@ -6,9 +6,10 @@
     <uses-permission android:name="android.permission.ACCESS_BACKGROUND_LOCATION"/>
     <uses-permission android:name="android.permission.INTERNET" />
     <application
+
         android:label="bahamas_connect"
         android:name="${applicationName}"
-        android:icon="@mipmap/ic_launcher">
+        android:icon="@mipmap/launcher_icon">
         <provider
             android:name="vn.hunghd.flutterdownloader.DownloadedFileProvider"
             android:authorities="${applicationId}.flutter_downloader.downloadedFileProvider"
@@ -49,6 +50,7 @@
         <meta-data
             android:name="com.google.android.geo.API_KEY"
             android:value="AIzaSyD4goaCKhf2T1kmA_7O_aL-M7TPnvT5IJ4"/>
+        android:enableOnBackInvokedCallback="true"
     </application>
     <!-- Required to query activities that can process text, see:
          https://developer.android.com/training/package-visibility and

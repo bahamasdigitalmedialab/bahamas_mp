@@ -67,7 +67,7 @@ class ThreadListData {
     List<Thread> threads = docList.map((item) => Thread.fromJson(item)).toList();
 
     return ThreadListData(
-      docs: json['json']!= null ? threads : null,
+      docs: json['docs']!= null ? threads : null,
       totalDocs: json['totalDocs'],
       limit: json['limit'],
       page: json['page'],
@@ -137,7 +137,7 @@ class Thread {
   final String title;
   final String forumId;
   final ThreadCreatedBy createdBy;
-  final String content;
+  final String? content;
   final int commentCount;
   final bool isActive;
   final bool isDelete;
@@ -150,7 +150,7 @@ class Thread {
     required this.title,
     required this.forumId,
     required this.createdBy,
-    required this.content,
+    this.content,
     required this.commentCount,
     required this.isActive,
     required this.isDelete,

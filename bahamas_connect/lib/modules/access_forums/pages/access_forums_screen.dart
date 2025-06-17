@@ -43,23 +43,33 @@ class _AccessForumsScreenState extends State<AccessForumsScreen> {
            },
            child: Column(
              children: [
-               SizedBox(height:100,
+               SizedBox(
+                 // height:100,
                  child: BahamasTextFormField(
-
+// validator: null,
+                 controller: accessForumsProvider.queryController,
+                 isValidator: false,
                    onChanged: (value) {
 
                      accessForumsProvider.filterForums(value);
                    },
                    hintText: "Search",
                    prefixIcon: Icon(Icons.search),
+                   suffixIcon: accessForumsProvider.queryController.text != "" ? InkWell(
+                       onTap: () {
+                         FocusManager.instance.primaryFocus?.unfocus();
+accessForumsProvider.queryController.clear();
+                         accessForumsProvider.filterForums("");
+                       },
+                       child: Icon(Icons.cancel_outlined)) : SizedBox(),
                  ),
                ),
                hSizedBox1,
-               accessForums!.docs!.isEmpty  ? Expanded(child: SingleChildScrollView(child: Center(child: Text("No Forums Found"),))) :Expanded(
-                 child: ListView.builder(itemCount: accessForums.docs?.length,
+               accessForums?.docs?.isEmpty ?? true  ? Expanded(child: SingleChildScrollView(child: Center(child: Text("No Forums Found"),))) :Expanded(
+                 child: ListView.builder(itemCount: accessForums?.docs?.length,
                    physics: AlwaysScrollableScrollPhysics(),
                    itemBuilder: (context, index) {
-                   final forumdata = accessForums.docs?[index];
+                   final forumdata = accessForums?.docs?[index];
 
                    dateformator(String dateTime) {
                      DateTime parsed = DateTime.parse(forumdata?.lastCheckedAt ?? DateTime.now().toString());

@@ -1,5 +1,9 @@
+import 'dart:developer';
+
 import 'package:bahamas_connect/components/sizes_box.dart';
+import 'package:bahamas_connect/core/routes/routes.dart';
 import 'package:bahamas_connect/core/utils/app_assets.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../../../core/utils/app_colors.dart';
 import 'package:bahamas_connect/modules/home/pages/home_screen.dart';
 import 'package:bahamas_connect/modules/home/provider/dashboard_provider.dart';
@@ -9,7 +13,12 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 
+import '../../../core/utils/app_date_time_formatter.dart';
+import '../../authentication/biometric/biometric_config.dart';
+import '../../authentication/biometric/biometric_helper.dart';
 import '../../massage/pages/massage_screen.dart';
+import '../../my_profile/provider/profile_provider.dart';
+import '../provider/home_provider.dart';
 
 class DashboardTabScreen extends StatefulWidget {
   const DashboardTabScreen({super.key});
@@ -20,18 +29,46 @@ class DashboardTabScreen extends StatefulWidget {
 
 class _DashboardTabScreenState extends State<DashboardTabScreen> {
   final GlobalKey<FormState> formKey = GlobalKey<FormState>();
+  authenticate() async {
+
+    log("dashboard Opened");
+    final prefs = await SharedPreferences.getInstance();
+final biometricHelper = BiometricHelper();
+    final bool? isBiomatric = prefs.getBool(BiometricConfig.isBiometricEnabled);
+    log('is biometric available ==> $isBiomatric and can auth ${biometricHelper.canAuthenticate()}');
+    if(await biometricHelper.canAuthenticate()){
+      final isAuthenticated = await biometricHelper.authenticate();
+if(isAuthenticated == false){
+  Navigator.pushNamedAndRemoveUntil(context, AppRoutes.signin, (route) => false,);
+}
+    }else {
+      return null ;
+    }
+  }
   @override
   void initState() {
-    super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-
+    authenticate();
+    WidgetsBinding.instance.addPostFrameCallback((_)async {
+      final profileProvider = Provider.of<ProfileProvider>(context, listen: false);
+      final homeProvider = Provider.of<HomeProvider>(context, listen: false);
+      // final String date = "2025-05-20";
+      final DateTime date = DateTime.now();
+      final formatedDate =  DateTime.parse(date.toString()).toString();
+      final date1 =  changeDateYMD(formatedDate);
+      homeProvider.dateSelected = date1;
+      await homeProvider.fetchHome(context,);
+      await profileProvider.fetchProfile();
     });
+    super.initState();
   }
 
   @override
   Widget build(BuildContext context) {
     ///Bottom Bar Screen List
     final List<Widget> widgetOptions = <Widget>[
+
+// Center(child: Text("data"),),
+
       HomeScreen(),
       MPTeamScreen(),
       MassageScreen(),

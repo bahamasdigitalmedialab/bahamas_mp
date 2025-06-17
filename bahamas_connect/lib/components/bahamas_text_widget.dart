@@ -37,7 +37,7 @@ class BahamasTextWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     final defaultStyle = GoogleFonts.montserrat(
       fontSize: fontSize,
-      fontWeight: fontWeight,
+      fontWeight: fontWeight ?? FontWeight.w500,
       color: color ?? AppColors.blackBlue,
       decoration: decoration,
       letterSpacing: letterSpacing,

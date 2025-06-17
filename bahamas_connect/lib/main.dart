@@ -1,6 +1,6 @@
 import 'package:bahamas_connect/core/routes/route_manager.dart';
 import 'package:bahamas_connect/core/services/local/local_service.dart';
-import 'package:bahamas_connect/core/utils/app.provider.dart';
+import 'package:bahamas_connect/core/utils/app_provider.dart';
 import 'package:firebase_core/firebase_core.dart';
 // import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
@@ -22,7 +22,7 @@ SpUtil? sp;
 void lockOrientation() {
   SystemChrome.setPreferredOrientations([
     DeviceOrientation.portraitUp,
-    DeviceOrientation.portraitDown,
+    // DeviceOrientation.portraitDown,
   ]);
 }
 
@@ -72,6 +72,7 @@ Future<void> initStartUpServices() async {
 // }
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  initStartUpServices();
   try{
     await Firebase.initializeApp(
       options: DefaultFirebaseOptions.currentPlatform,
@@ -103,7 +104,7 @@ Future<void> main() async {
   //   );
   sp = await SpUtil.getInstance();
   // String? token = await messaging.getToken();
-  // print("fcmToken ==> $token");
+  // print("fcmToken ==> $token");dass
   //
   // sp?.putString(LocalConfig.fcmToken, token ?? "");
   // final token1 = sp?.getString(LocalConfig.fcmToken);

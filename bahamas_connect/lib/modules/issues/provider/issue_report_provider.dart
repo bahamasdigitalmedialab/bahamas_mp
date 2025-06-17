@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:bahamas_connect/core/services/repository/issue_repository.dart';
 import 'package:bahamas_connect/main.dart';
 import 'package:bahamas_connect/modules/issues/models/issue_detail_model.dart';
@@ -24,8 +26,24 @@ String selectedIssueId = "";
 
   XFile? imagePath;
   XFile? uploadImagePath;
+  String _selectedCategory = "";
+  String get selectedCategory => _selectedCategory;
+  setSelectedCategory(String value){
+    print('$value selected');
+    _selectedCategory = value;
+
+
+    notifyListeners();
+  }
+  DateTime filterSelectedDate = DateTime.now();
+  setFilterDate(DateTime value){
+    filterSelectedDate = value;
+    notifyListeners();
+  }
+
 
   final TextEditingController descriptionController = TextEditingController();
+  final TextEditingController queryController = TextEditingController();
 
   Future<void> getImageGallery(BuildContext context) async {
     Navigator.of(context).pop();
@@ -140,6 +158,7 @@ notifyListeners();
     if (result != null && result.status == 200) {
       _isLoading = false;
 notifyListeners();
+Utils.greentoastMessage("Issue Assigned");
 Navigator.pop(navKey.currentContext!);
     } else {
       Utils.toastMessage("Error changing issue status");
@@ -147,7 +166,6 @@ Navigator.pop(navKey.currentContext!);
     _isLoading = false;
     notifyListeners();
   }
-
   void filterIssues(String query) {
     if (_issueReportModel == null) return;
 
@@ -159,9 +177,46 @@ Navigator.pop(navKey.currentContext!);
       final filteredList = docs?.where((issue) {
         final idMatch = issue.titleId.toLowerCase().contains(query.toLowerCase());
         final titleMatch = issue.title.toLowerCase().contains(query.toLowerCase());
+        final statusMatch = issue.status.toLowerCase().contains(query.toLowerCase());
         final descMatch = issue.description.toLowerCase().contains(query.toLowerCase());
 
-        return idMatch || titleMatch || descMatch;
+        return idMatch || titleMatch || descMatch || statusMatch;
+      }).toList();
+
+      _filteredIssueReportModel = IssueReportModel(
+        status: _issueReportModel!.status,
+        statusText: _issueReportModel!.statusText,
+        message: _issueReportModel!.message,
+        exeTime: _issueReportModel!.exeTime,
+        data: IssueReportData(
+          docs: filteredList,
+          totalDocs: filteredList!.length,
+          limit: _issueReportModel!.data.limit,
+          page: _issueReportModel!.data.page,
+          totalPages: _issueReportModel!.data.totalPages,
+          pagingCounter: _issueReportModel!.data.pagingCounter,
+          hasPrevPage: _issueReportModel!.data.hasPrevPage,
+          hasNextPage: _issueReportModel!.data.hasNextPage,
+          prevPage: _issueReportModel!.data.prevPage,
+          nextPage: _issueReportModel!.data.nextPage,
+        ),
+      );
+    }
+
+    notifyListeners();
+  }
+
+  void filterReports() {
+    if (_issueReportModel == null) return;
+
+    if (selectedCategory.isEmpty || selectedCategory == "All") {
+      _filteredIssueReportModel = _issueReportModel; // Reset to all issues
+    } else {
+      final docs = _issueReportModel!.data.docs;
+
+      final filteredList = docs?.where((issue) {
+        final idMatch = issue.status.toLowerCase().contains(selectedCategory.toLowerCase());
+        return idMatch;
       }).toList();
 
       _filteredIssueReportModel = IssueReportModel(

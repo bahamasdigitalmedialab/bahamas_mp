@@ -14,6 +14,7 @@ import 'package:provider/provider.dart';
 
 import '../../../components/bahamas_text_widget.dart';
 import '../../../core/utils/app_colors.dart';
+import '../../../core/utils/utils.dart';
 import '../provider/mp_team_add_edit_model.dart';
 
 class AddMemberScreen extends StatefulWidget {
@@ -27,34 +28,19 @@ class AddMemberScreen extends StatefulWidget {
 class _AddMemberScreenState extends State<AddMemberScreen> {
   final _formKey = GlobalKey<FormState>();
 
-  // Future<void> _saveMember(BuildContext context) async {
-  //   // final mpTeamProvider = navKey.currentContext!.watch()<MpTeamProvider>();
-  //   if (_formKey.currentState?.validate() ?? false) {
-  //     final model = MpTeamAddEditModel(
-  //       email: mpTeamProvider.emailController.text.trim(),
-  //       name: mpTeamProvider.nameController.text.trim(),
-  //       role: mpTeamProvider.roleController.text.trim(),
-  //     );
-  //
-  //     final mpTeamProvider = context.read<MpTeamProvider>();
-  //     await mpTeamProvider.addOrEditMember(context, widget.memberId, model);
-  //
-  //     Navigator.pop(context); // Go back after save
-  //   }
-  // }
+
   @override
   void initState() {
     // TODO: implement initState
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       // context.read<MpTeamProvider>().fetchMpTeam();
-      final mpTeamProvider = context.read<MpTeamProvider>();
-      mpTeamProvider.nameController.clear();
-      mpTeamProvider.roleController.clear();
-      mpTeamProvider.emailController.clear();
-      // context.read<ProfileProvider>().fetchProfile();
+      final mpTeamProvider = Provider.of<MpTeamProvider>(context, listen: false);
+      mpTeamProvider.clearController();
+
     });
   }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -97,11 +83,15 @@ return Form(
         controller: mpTeamProvider.emailController,
         label: "Email Address",
         hintText: "Enter Email address",
-        inputFormatters: [LengthLimitingTextInputFormatter(25)],
-        validator: (value) {
-          if (value == null || value.isEmpty) {
-            return "Email is required";
-          } else if (!value.contains('@')) {
+        keyboardType: TextInputType.emailAddress,
+        inputFormatters: [LengthLimitingTextInputFormatter(50)],
+        validator: (val) {
+          if ((val ?? "").isEmpty) {
+            return "Please enter your email";
+          }
+          if (!RegExp(
+              r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$')
+              .hasMatch(val!)) {
             return "Please enter a valid email";
           }
           return null;
@@ -122,7 +112,7 @@ return Form(
         height: 20.h,
       ),
       BahamasTextWidget(
-          text: "Select Member Role", color: AppColors.blackBlue, fontSize: 14.sp, fontWeight: FontWeight.w600),
+          text: "Assign Role", color: AppColors.blackBlue, fontSize: 14.sp, fontWeight: FontWeight.w600),
       SizedBox(height: 10.h),
       Container(
         decoration: BoxDecoration(
@@ -140,6 +130,8 @@ return Form(
             padding: EdgeInsets.symmetric(horizontal: 15.w),
             child:
             CustomDropdown<String>.multiSelect(
+hintText: "Select Role",
+
  onListChanged: (values) {
    log("Selected roles: $values");
    mpTeamProvider.selectedMultiRole = values;
@@ -189,7 +181,7 @@ return Form(
       //   // controller: authProvider.emailController,
       // ),
       SizedBox(
-        height: h * 0.75,
+        height: h * 0.3,
       ),
       mpTeamProvider.isLoading ?  Center(child: CircularProgressIndicator(),):BahamasButton(
         height: 55,
@@ -206,7 +198,13 @@ return Form(
               name: mpTeamProvider.nameController.text,
               roles: mpTeamProvider.selectedMultiRole,
             );
-            mpTeamProvider.addTeamMember(model);
+            if(mpTeamProvider.selectedMultiRole.isEmpty) {
+              Utils.toastMessage("Please Select Role for Member");
+
+            }
+            if(mpTeamProvider.selectedMultiRole.isNotEmpty){
+              mpTeamProvider.addTeamMember(model);
+            }
           }},
         textSize: 16,
         buttonText: "Add Team Member",
@@ -224,4 +222,6 @@ return Form(
       ),
     );
   }
+
 }
+

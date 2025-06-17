@@ -46,6 +46,9 @@ class UserModel {
   final String? image;
   final String? city;
   final String? country;
+  final String? bio;
+  final String? working_in;
+  final String? working_out;
   final String? area;
   final String constituencyId;
   final String type;
@@ -63,6 +66,9 @@ class UserModel {
     this.image,
     this.city,
     this.country,
+    this.bio,
+    this.working_in,
+    this.working_out,
     this.area,
     required this.constituencyId,
     required this.type,
@@ -82,6 +88,9 @@ class UserModel {
       image: json['image'] as String?,
       city: json['city'] as String?,
       country: json['country'] as String?,
+      bio: json['bio'] as String?,
+      working_in: json['working_in'] as String?,
+      working_out: json['working_out'] as String?,
       area: json['area'] as String?,
       constituencyId: json['constituency_id'] ?? '',
       type: json['type'] ?? '',
@@ -102,6 +111,9 @@ class UserModel {
       'image': image,
       'city': city,
       'country': country,
+      'bio': bio,
+      'working_in': working_in,
+      'working_out': working_out,
       'area': area,
       'constituency_id': constituencyId,
       'type': type,

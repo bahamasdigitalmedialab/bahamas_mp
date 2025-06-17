@@ -25,11 +25,9 @@ import '../../../core/utils/utils.dart';
 
 class IssueDetailedScreen extends StatefulWidget {
   const IssueDetailedScreen({super.key});
-
   @override
   State<IssueDetailedScreen> createState() => _IssueDetailedScreenState();
 }
-
 class _IssueDetailedScreenState extends State<IssueDetailedScreen> {
   @override
   void initState() {
@@ -135,24 +133,25 @@ RefreshIndicator(
           ),
           child: Column(
             children: [
+              // Row(
+              //   mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              //   children: [
+              //     BahamasTextWidget(
+              //       text: "Issue Title",
+              //       fontWeight: FontWeight.w700,
+              //       fontSize: 14,
+              //     ),
+              //     BahamasTextWidget(
+              //       text: issueReportProvider.issueDetailModel?.data?.title??"",
+              //       fontWeight: FontWeight.w500,
+              //       color: AppColors.grey,
+              //       fontSize: 13,
+              //       overflow: TextOverflow.ellipsis,
+              //     ),
+              //   ],
+              // ),
+              // hSizedBox,
               Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  BahamasTextWidget(
-                    text: "Issue Title",
-                    fontWeight: FontWeight.w700,
-                    fontSize: 14,
-                  ),
-                  BahamasTextWidget(
-                    text: issueReportProvider.issueDetailModel?.data?.title??"",
-                    fontWeight: FontWeight.w500,
-                    color: AppColors.grey,
-                    fontSize: 13,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ],
-              ),
-              hSizedBox,      Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   BahamasTextWidget(
@@ -237,16 +236,20 @@ RefreshIndicator(
                       title: "Received",
                       time:  issueData?.logs?.open !=null ?changeDateFormatDHA(issueData?.logs?.open??DateTime.now().toString()) : "",
                       status: "Received",
-                      dotColor: issueData?.logs?.open !=null ? AppColors.primary :AppColors.greenLight),
+                      dotColor: issueData?.logs?.open ==null ? AppColors.primary :AppColors.greenLight),
                   issueProgressWidget(
                       title: "In Progress",
                       time: issueData?.logs?.inProgress !=null ?issueReportProvider.getTimeAgoShort(issueData?.dateReported, issueData?.logs?.inProgress) : "",
                       status: issueData?.logs?.resolved !=null ?"Processed" :issueData?.logs?.inProgress !=null ? "Ongoing" : "Pending" ,
+                      dotColor: issueData?.logs?.inProgress !=null ? AppColors.primary :AppColors.greenLight,
+
                       statusColor: AppColors.greenLight),
                   issueProgressWidget(
                       title: "Resolved",
                       time: issueData?.logs?.resolved !=null ?issueReportProvider.getTimeAgoShort(issueData?.logs?.inProgress, issueData?.logs?.resolved) : "",
                       status: issueData?.logs?.resolved !=null ?"Resolved" : "Pending",
+                      dotColor: issueData?.logs?.resolved !=null ? AppColors.primary :AppColors.greenLight,
+
                       statusColor:AppColors.greenLight,
                       height: 30),
                 ],
@@ -294,9 +297,9 @@ RefreshIndicator(
                 fontWeight: FontWeight.w700,
               ),
               hSizedBox,
-    Column(children: issueData!.media!.map((image) {
+    issueData?.media != null ?Column(children: issueData!.media!.map((image) {
       return   uploadedImageWidget();
-    }).toList(),),
+    }).toList(),) : Center(child: CircularProgressIndicator(),),
 
 
               hSizedBox,
@@ -323,7 +326,7 @@ RefreshIndicator(
               BahamasTextWidget(
                 textAlign: TextAlign.left,
                 text:
-                issueData.description ?? "",
+                issueData?.description ?? "",
                 fontSize: 13,
                 color: AppColors.grey,
                 fontWeight: FontWeight.w500,
@@ -337,7 +340,7 @@ RefreshIndicator(
           textSize: 16,
           radius: BorderRadius.circular(100),
           onTap: () {
-  log(issueData.status ?? "");
+  log(issueData?.status ?? "");
             showBahamasBottomSheet(
                 context,
                 Container(
@@ -349,7 +352,7 @@ RefreshIndicator(
                     children: [
 
 
-                      if(issueData.status == "Open")
+                      if(issueData?.status == "Open")
                       BahamasButton(
                         height: 50,
                         textSize: 15,
@@ -365,7 +368,7 @@ RefreshIndicator(
                         buttonColor: AppColors.yellowLight,
                       )
 
-                     else if(issueData.status == "In Progress")
+                     else if(issueData?.status == "In Progress")
                       BahamasButton(
                         height: 50,
                         textSize: 15,
@@ -380,13 +383,13 @@ RefreshIndicator(
                         textColor: AppColors.black,
                         buttonColor: AppColors.yellowLight,
                       )
-                    else if(issueData.status == "Resolved")
+                    else if(issueData?.status == "Resolved")
                       BahamasButton(
                         height: 50,
                         textSize: 15,
                         radius: BorderRadius.circular(100),
                         onTap: () {
-                          Utils.toastMessage("Issue Already Resolved");
+                          Utils.greentoastMessage("Issue Already Resolved");
                           // Navigator.pushNamed(context, AppRoutes.issueUpdates);
                         },
                         buttonText: "Issue Resolved",
@@ -414,21 +417,37 @@ RefreshIndicator(
             showBahamasBottomSheet(
                 context,
                 Consumer<MpTeamProvider>(builder: (context, mpTeamProvider, child) {
-return Container(
-  padding: EdgeInsets.symmetric(
-      horizontal: 15, vertical: 15),
-  height: 340,
-  child: Form(
-    key: _formKey,
-    child: Column(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: [
-    SizedBox(height: 10,),
-        Padding(
-            padding: EdgeInsets.symmetric(horizontal: 15.w),
+                               return Container(
+                                 padding: EdgeInsets.symmetric(
+                                        horizontal: 15, vertical: 15),
+                                    height: 340,
+                                    child: Form(
+                                      key: _formKey,
+                                      child: Column(
+                                        mainAxisAlignment: MainAxisAlignment.center,
+                                        children: [
+                                      SizedBox(height: 10,),
+                                          BahamasTextWidget(text: "Select Team Member",
+                                            fontSize: 16,
+                                            fontWeight: FontWeight.w600,
+                                          ),
+                                          hSizedBox2,
+                                          Padding(
+                                              padding: EdgeInsets.symmetric(horizontal: 15.w),
             child:
             CustomDropdown(hintText: "Select Member",
+decoration: CustomDropdownDecoration(
+closedShadow:  [
 
+  BoxShadow(
+    color: Colors.grey.withOpacity(0.4),
+    blurRadius: 4,
+    offset: Offset(0, 0),
+  ),
+
+],
+
+),
               items: mpTeamProvider.filteredByRole.map((member) => member.name).toList(),
               validator: (value) {
                 if (value == null || value.isEmpty) {
@@ -450,6 +469,8 @@ return Container(
             )
 
         ),
+        hSizedBox2,
+
         issueReportProvider.isLoading ?  Center(child: CircularProgressIndicator(),):Padding(
           padding: const EdgeInsets.only(bottom:  25.0),
           child: BahamasButton(

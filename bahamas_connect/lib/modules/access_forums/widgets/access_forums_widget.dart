@@ -60,6 +60,7 @@ threadProvider.selectedThread = id;
                       BahamasTextWidget(
                         text: title,
                         fontSize: 16,
+                textAlign: TextAlign.start,
                         fontWeight: FontWeight.w700,
                       ),
                       BahamasTextWidget(

@@ -1,24 +1,48 @@
+import 'dart:developer';
+import 'dart:io';
+
+import 'package:bahamas_connect/core/routes/routes.dart';
+import 'package:bahamas_connect/core/services/repository/policy_repository.dart';
 import 'package:flutter/material.dart';
+import 'package:http/http.dart' as http;
+import 'package:omni_datetime_picker/omni_datetime_picker.dart';
+import 'package:open_file/open_file.dart';
+import 'package:path_provider/path_provider.dart';
+
+import '../../../core/utils/utils.dart';
+import '../../../main.dart';
+import '../models/policydetail_model.dart';
+import '../models/policylist_model.dart';
 
 class PolicyProvider extends ChangeNotifier {
   TextEditingController policyContentController = TextEditingController();
+
+  List<PolicyItem?> _policyList = [];
+  List<PolicyItem?> get policyList => _policyList;
+ PolicyDetailData? _policyDetails ;
+  PolicyDetailData? get policyDetails => _policyDetails;
+
+  TextEditingController titleController = TextEditingController();
+  TextEditingController descriptionController = TextEditingController();
+  TextEditingController contentController = TextEditingController();
+  List<String> categoryTags = [];
+
   policyProviderSS() {
     policyContentController.addListener(() {
       notifyListeners(); // 🔥 This makes the UI update as the text changes
     });
   }
 
-  List categoryList = ["Category 1", "Category 2", "Category 3", "Category 4", "Category 5"];
+  final List<String> categoryList = ["News", "Article", "Privacy", "Policy",];
   String? category;
   void changeCategory(String categoryS) {
     category = categoryS;
     notifyListeners();
   }
-
   // show calender
   DateTime? selectedDate;
   Future<void> pickDate(BuildContext context) async {
-    final DateTime? picked = await showDatePicker(
+    final DateTime? picked = await showOmniDateTimePicker(
       context: context,
       initialDate: selectedDate ?? DateTime.now(),
       firstDate: DateTime(2000),
@@ -26,11 +50,13 @@ class PolicyProvider extends ChangeNotifier {
     );
     if (picked != null) {
       selectedDate = picked;
+      debugPrint("this is SelectedDate ==> $picked");
+      debugPrint("this is SelectedDate ==> ${DateTime.now()}");
       notifyListeners();
     }
   }
 
-  int count = 1;
+  int count =0;
   void add() {
     count++;
     notifyListeners();
@@ -41,5 +67,182 @@ class PolicyProvider extends ChangeNotifier {
       count--;
     }
     notifyListeners();
+  }
+bool _isLoading = false;
+  bool get isLoading => _isLoading;
+  setLoading (bool value){
+    _isLoading = value;
+  }
+  bool _isButtonLoading = false;
+  bool get isButtonLoading => _isButtonLoading;
+  setButtonLoading (bool value){
+    _isLoading = value;
+  }
+
+  Future<void> downloadAndSaveImage(String url) async {
+    setButtonLoading(true);
+    final response = await http.get(Uri.parse(url));
+    final documentDirectory = await getApplicationDocumentsDirectory();
+    final localPath = '${documentDirectory.path}/youth-plan.png';
+
+    final file = File(localPath);
+    await file.writeAsBytes(response.bodyBytes);
+    if(response.statusCode == 200){
+      setButtonLoading(false);
+      if(localPath.isNotEmpty ){
+        Utils.actionSnackBar("file Downloaded", SnackBarAction(
+          label: "Open",
+
+          onPressed: () {
+            OpenFile.open(localPath); // Opens file using open_file package
+          },
+        )  ,navKey.currentContext!);
+      }else {
+        Utils.snackBar("File Not Downloaded", navKey.currentContext!);
+      }
+      notifyListeners();
+    }else {
+      Utils.toastMessage("Error Download File");
+    }
+
+    notifyListeners();
+  }
+
+  Future<void> fetchPolicyList()async{
+    setLoading(true);
+          final response = await PolicyRepo().fetchPolicyList();
+          log("fetch policy response code ==> ${response?.statusText}");
+          if(response != null && response.status == 200){
+          setLoading(false);
+          _policyList = response.data.docs;
+          log("Successfully Fetched Policy List ${policyList.length}");
+          }else {
+            Utils.toastMessage("Failed to Load Policy List");
+            log("failed to Fetched Policy List");
+
+   }
+    setLoading(false);
+          notifyListeners();
+
+  }
+  Future<void> fetchPolicyDetail(String policyId)async{
+    setLoading(true);
+          final response = await PolicyRepo().fetchPolicyDetail(policyId);
+          if(response != null && response.status == 200){
+          setLoading(false);
+          _policyDetails = response.data;
+          titleController.text = response.data.title;
+          descriptionController.text = response.data.description;
+          contentController.text = response.data.content;
+          titleController.text = response.data.title;
+          categoryTags = response.data.categoryTags;
+          notifyListeners();
+          // selectedDate = DateTime.parse(response.data.effectiveDate);
+          log("Successfully Fetched Policy Details");
+          }else {
+            Utils.toastMessage("Failed to Load Policy Details");
+            log("failed to Fetched Policy Details");
+
+   }
+  }
+  Future<void> changeStatus(String policyId)async{
+    setButtonLoading(true);
+          final response = await PolicyRepo().changePolicyStatus(policyId);
+          if(response != null && response.status == 200){
+            setButtonLoading(false);
+          Utils.greentoastMessage(response.message ?? "Policy Status Changed Successfully");
+fetchPolicyList();
+          log("Successfully Changed Policy Status");
+          }else {
+            Utils.toastMessage("Failed to Change Policy Status");
+            log("failed to Change Policy Status");
+
+   }
+    setButtonLoading(false);
+
+  }
+  Future<void> editPolicy(String policyId)async{
+if(categoryTags.isEmpty){
+  Utils.toastMessage("Please Select Category Tags");
+  
+}else if(selectedDate == null){
+  Utils.toastMessage("Please Select Effective Date");
+}else {
+  setButtonLoading(true);
+  final Map<String , dynamic> data = {
+    "title": titleController.text.trim(),
+    "description": descriptionController.text.trim(),
+    "content": contentController.text.trim(),
+    "category_tags": categoryTags,
+    "effective_date": selectedDate.toString(),
+
+  };
+
+
+  final response = await PolicyRepo().editPolicy(data, policyId);
+  if(response != null && response.status == 200){
+    setButtonLoading(false);
+    Utils.greentoastMessage(response.message ?? "Policy Updated successfully");
+    log("Successfully Updated Policy");
+    Navigator.pop(navKey.currentContext!);
+    disponseValue();
+
+  }else {
+
+    Utils.toastMessage("Failed to Update Policy");
+    log("failed to Update Policy");
+    setButtonLoading(false);
+
+  }
+}
+
+  }
+  Future<void> createPolicy()async{
+if(categoryTags.isEmpty){
+  Utils.toastMessage("Please Select Category Tags");
+
+}else if(selectedDate == null){
+  Utils.toastMessage("Please Select Effective Date");
+}else {
+  setButtonLoading(true);
+  final Map<String , dynamic> data = {
+    "title": titleController.text.trim(),
+    "description": descriptionController.text.trim(),
+    "content": contentController.text.trim(),
+    "category_tags": categoryTags,
+    "effective_date": selectedDate.toString(),
+
+  };
+  final data1 = PolicyModel(title: titleController.text.trim() ,
+  description: descriptionController.text.trim(),
+    content: contentController.text.trim(),
+    categorytags: categoryTags,
+    effectivedate: selectedDate.toString(),
+
+  );
+
+  final response = await PolicyRepo().createPolicy(data,);
+  if(response != null && response.status == 200){
+    setButtonLoading(false);
+    Utils.greentoastMessage(response.message ?? "Policy created successfully");
+    log("Successfully Created New Policy");
+    Navigator.pushNamed(navKey.currentContext!, AppRoutes.managePolicyScreen);
+    disponseValue();
+
+  }else {
+    Utils.toastMessage("Failed to Create New Policy");
+    log("failed to Create New Policy");
+
+  }
+}
+
+  }
+  void disponseValue  (){
+    titleController.clear();
+    contentController.clear();
+    descriptionController.clear();
+    selectedDate == null ;
+    categoryTags.clear();
+
   }
 }

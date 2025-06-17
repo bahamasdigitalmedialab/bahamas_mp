@@ -15,8 +15,10 @@ class AppColors {
   static const placeholder = Color(0xFF676769);
   static const secondary = Color(0xFFE07819);
   static const secondaryLight = Color(0xFFFCF1E8);
+  static const secondaryMail = Color(0xFFFCF1E8);
   static const brightGreen = Color(0xFF25B836);
   static const shadow = Color(0x33000000);
+  static const brown = Color(0xFF555555);
   static const yellow = Color(0xFFFFC72C);
   static const yellowLight = Color(0xFFFEF6DB);
   static const green = Color(0xFF2C8B00);

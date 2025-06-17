@@ -11,6 +11,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:pinput/pinput.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/services/local/local_config.dart';
@@ -48,6 +49,7 @@ class _CommentReplyScreenState extends State<CommentReplyScreen> {
   @override
   Widget build(BuildContext context) {
     final  userId = sp?.getString(LocalConfig.mpId);
+    log("this is userId $userId");
     final threadProvider =
     Provider.of<ThreadProvider>(context, listen: false);
     return Scaffold(
@@ -66,6 +68,7 @@ class _CommentReplyScreenState extends State<CommentReplyScreen> {
                       children: [
                         Expanded(
                             child: BahamasTextFormField(
+                              isValidator: false,
                     controller: threadProvider.commentController,
                           hintText: 'Type a message...',
 
@@ -73,21 +76,22 @@ class _CommentReplyScreenState extends State<CommentReplyScreen> {
                         )),
                         SizedBox(width: 10),
                         threadProvider.isLoading ? Center(child: CircularProgressIndicator()):InkWell(
-                          onTap: threadProvider.commentController.text.isNotEmpty ?() async {
-                            log('add reply called $userId and ${widget.threadId}');
+                          onTap:
+                              () async {
+                            if(threadProvider.commentController.text.trim().isNotEmpty){
+                              if(threadProvider.isEditingComment == false){
+                                await threadProvider.commentOnthread(widget.threadId,);
 
-                            threadProvider.isEditingComment ?await threadProvider.editComment(threadProvider.selectedCommentId, widget.threadId,)
-                                : await threadProvider.commentOnthread(widget.threadId, userId);
-                            threadProvider.fetchThreadComments(widget.threadId);
+                              }else {
+                                await threadProvider.editComment(threadProvider.selectedCommentId, widget.threadId,);
+
+                              }
+                            }else {log('empty controller add reply called $userId and ${widget.threadId} & ${threadProvider.isEditingComment}');
 
                             FocusManager.instance.primaryFocus?.unfocus();
-
-
-                          }: (){
-
-                            FocusManager.instance.primaryFocus?.unfocus();
-                            threadProvider.openTextField(false);
-                          },
+                            threadProvider.openTextField(false);}
+                            // log('add reply called $userId and ${widget.threadId} & is edit ${threadProvider.isEditingComment}');
+ },
                           child: Container(
                             height: 50.h,
                             width: 50.w,
@@ -112,6 +116,7 @@ class _CommentReplyScreenState extends State<CommentReplyScreen> {
         child: Consumer<ThreadProvider>(
           builder: (context, threadProvider, child) {
             final threadDetails = threadProvider.threadDetailModel?.data;
+            final threadcommments = threadProvider.threadWithCommentModel?.data;
             final thread = threadProvider.threadWithCommentModel?.data.docs;
 
             return threadProvider.isLoading? Center(child: CircularProgressIndicator(),):
@@ -152,7 +157,7 @@ class _CommentReplyScreenState extends State<CommentReplyScreen> {
                                           CachedNetworkImage(
                                               placeholder: (context, url) =>
                                                   CircularProgressIndicator(),
-                                              imageUrl: threadDetails!.createdBy.image,
+                                              imageUrl: threadDetails?.createdBy.image ?? "",
                                               fit: BoxFit.cover,
                                               width: 35.w,
                                               height: 35.w),
@@ -201,7 +206,7 @@ class _CommentReplyScreenState extends State<CommentReplyScreen> {
                                                         SizedBox(height: 40.h),
                                                         InkWell(
                                                           onTap: () {
-                                                            controller.changeEdit(true);
+                                                            controller.changeEdit(true, );
                                                             Navigator.of(context).pop();
                                                             Navigator.pushNamed(
                                                                 context,
@@ -478,7 +483,7 @@ class _CommentReplyScreenState extends State<CommentReplyScreen> {
                                 InkWell(
                                   onTap: () {
                                threadProvider.clearController();
-                                    threadProvider.openTextField(true);
+                                    threadProvider.openTextField(true,isEditing: false);
                                   },
                                   child: Row(
                                     children: [
@@ -496,25 +501,26 @@ class _CommentReplyScreenState extends State<CommentReplyScreen> {
                               ],
                             ),
                             SizedBox(height: 20.h),
-                            thread!.isEmpty ? Center(child: Text("No Replies for this thread"),):
+
+                            thread?.isEmpty?? true ? Center(child: Text("No Replies for this thread"),):
                             ListView.builder(
 
-                              physics: AlwaysScrollableScrollPhysics(),
-                              itemCount: thread.length,
+                              physics: NeverScrollableScrollPhysics(),
+                              itemCount: thread?.length,
                               shrinkWrap: true,
                               itemBuilder: (context, index) {
-                                final replies = thread[index];
+                                final replies = thread?[index];
                                 return ListTile(
 
                                   contentPadding: EdgeInsets.zero,
                                   horizontalTitleGap: 7.w,
-                                  titleAlignment: ListTileTitleAlignment.top,
+                                  titleAlignment: ListTileTitleAlignment.center,
                                   leading: ClipRRect(
                                     borderRadius: BorderRadius.circular(35.r),
                                     child: CachedNetworkImage(
                                         placeholder: (context, url) =>
                                             CircularProgressIndicator(),
-                                        imageUrl: replies.userImage,
+                                        imageUrl: replies?.userImage ?? "",
                                         fit: BoxFit.cover,
                                         width: 35.w,
                                         height: 35.w),
@@ -523,7 +529,7 @@ class _CommentReplyScreenState extends State<CommentReplyScreen> {
                                   title: Row(
                                     children: [
                                       BahamasTextWidget(
-                                          text: replies.userName,
+                                          text: replies?.userName,
                                           color: AppColors.blackBlue,
                                           fontSize: 15.sp,
                                           fontWeight: FontWeight.w700),
@@ -532,7 +538,7 @@ class _CommentReplyScreenState extends State<CommentReplyScreen> {
                                           width: 14.w, height: 14.w),
                                       SizedBox(width: 5.w),
                                       BahamasTextWidget(
-                                          text: changeDateFormatDHA(replies.createdAt),
+                                          text: changeDateFormatDHA(replies?.createdAt),
                                           color: AppColors.grey,
                                           fontSize: 11.sp,
                                           overflow: TextOverflow.ellipsis,
@@ -540,7 +546,7 @@ class _CommentReplyScreenState extends State<CommentReplyScreen> {
                                     ],
                                   ),
                                   subtitle: BahamasTextWidget(
-                                      text: replies.content,
+                                      text: replies?.content,
                                       textAlign: TextAlign.start,
                                       color: AppColors.blackBlue,
                                       fontSize: 12.sp,
@@ -574,7 +580,7 @@ class _CommentReplyScreenState extends State<CommentReplyScreen> {
                                                 onTap: () {
                                                   controller.changeEdit(true);
                                                   Navigator.of(context).pop();
-                                                  threadProvider.commentController.text = replies.content;
+                                                  threadProvider.commentController.text = replies!.content;
 threadProvider.selectedCommentId = replies.id;
 threadProvider.openTextField(true,isEditing: true);
                                                   // threadProvider.editComment(replies.id, threadDetails!.id);
@@ -745,7 +751,7 @@ threadProvider.openTextField(true,isEditing: true);
                                                                   onTap: () {
                                                                     log("confirm Delete comment");
                                                                     // log(replies.id);
-                                                                    threadProvider.deleteComment(replies.id);
+                                                                    threadProvider.deleteComment(replies!.id);
                                                                     Navigator.of(
                                                                         context)
                                                                         .pop();

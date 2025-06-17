@@ -1,7 +1,10 @@
+
 import 'package:animated_custom_dropdown/custom_dropdown.dart';
 import 'package:bahamas_connect/components/sizes_box.dart';
-import '../../../core/utils/app_colors.dart';
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
+import '../core/utils/app_colors.dart';
+
 
 class BahamasDropDown extends StatelessWidget {
   final List<String>? items;
@@ -18,148 +21,198 @@ class BahamasDropDown extends StatelessWidget {
 
   const BahamasDropDown(
       {super.key,
-      required this.items,
-      this.hintText,
-      this.initialItem,
-      this.textEditingController,
-      this.borderColor,
-      this.headerPadding,
-      this.isSearch = false,
-      required this.onChanged,
-      this.radiusTop = 8,
-      this.radiusBottom = 8,
-      this.label});
+        required this.items,
+        this.hintText,
+        this.initialItem,
+        this.textEditingController,
+        this.borderColor,
+        this.headerPadding,
+        this.isSearch = false,
+        required this.onChanged,
+        this.radiusTop = 12,
+        this.radiusBottom = 12,
+        this.label});
 
   @override
   Widget build(BuildContext context) {
     return isSearch
         ? Container(
+
+      // decoration: BoxDecoration(
+      //     color: AppColors.white,
+      //     borderRadius: BorderRadius.only(
+      //       topRight: Radius.circular(radiusTop!),
+      //       topLeft: Radius.circular(radiusTop!),
+      //       bottomLeft: Radius.circular(radiusBottom!),
+      //       bottomRight: Radius.circular(radiusBottom!),
+      //     )),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          hSizedBox,
+          if (label != null)
+            Padding(
+              padding:
+              const EdgeInsets.only(left: 12.0, right: 12, top: 6),
+              child: label!,
+            ),
+          Container(
             decoration: BoxDecoration(
-                color: AppColors.secondary,
-                borderRadius: BorderRadius.only(
-                  topRight: Radius.circular(radiusTop!),
-                  topLeft: Radius.circular(radiusTop!),
-                  bottomLeft: Radius.circular(radiusBottom!),
-                  bottomRight: Radius.circular(radiusBottom!),
-                )),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                hSizedBox,
-                if (label != null)
-                  Padding(
-                    padding:
-                        const EdgeInsets.only(left: 12.0, right: 12, top: 6),
-                    child: label!,
-                  ),
-                CustomDropdown<String>.search(
-                  controller: textEditingController,
-
-                  decoration: CustomDropdownDecoration(
-                    headerStyle: Theme.of(context)
-                        .textTheme
-                        .titleMedium
-                        ?.copyWith(
-                            fontSize: 14,
-                            fontWeight: FontWeight.w400,
-                            color: AppColors.black),
-                    listItemStyle: Theme.of(context)
-                        .textTheme
-                        .titleSmall
-                        ?.copyWith(
-                            fontSize: 14,
-                            fontWeight: FontWeight.w400,
-                            color: AppColors.black),
-                    closedFillColor: AppColors.white,
-                    expandedFillColor: AppColors.white,
-                    hintStyle: Theme.of(context)
-                        .textTheme
-                        .titleMedium
-                        ?.copyWith(
-                            fontSize: 14,
-                            fontWeight: FontWeight.w400,
-                            color: AppColors.black),
-                    errorStyle: Theme.of(context)
-                        .textTheme
-                        .titleLarge
-                        ?.copyWith(
-                            fontSize: 14,
-                            fontWeight: FontWeight.w400,
-                            color: AppColors.white),
-                  ),
-
-                  initialItem: initialItem ?? items?[0],
-                  excludeSelected: false,
-
-                  hintText: hintText ?? 'hint text',
-                  items: items,
-                  onChanged: onChanged, // No change needed here
-                  overlayHeight: MediaQuery.of(context).size.height * 0.5,
-                  closedHeaderPadding: EdgeInsets.symmetric(
-                      vertical: 12.0, horizontal: headerPadding ?? 10.0),
+              color: AppColors.white,
+              borderRadius: BorderRadius.only(
+                topRight: Radius.circular(radiusTop!),
+                topLeft: Radius.circular(radiusTop!),
+                bottomLeft: Radius.circular(radiusBottom!),
+                bottomRight: Radius.circular(radiusBottom!),
+              ),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.grey.withOpacity(0.4),
+                  blurRadius: 4,
+                  offset: Offset(0, 0),
                 ),
+
               ],
             ),
-          )
+            child: CustomDropdown<String>.search(
+              controller: textEditingController,
+
+              decoration: CustomDropdownDecoration(
+
+                headerStyle: Theme.of(context)
+                    .textTheme
+                    .titleMedium
+                    ?.copyWith(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w400,
+                    color: AppColors.black),
+                listItemStyle: Theme.of(context)
+                    .textTheme
+                    .titleSmall
+                    ?.copyWith(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w400,
+                    color: AppColors.black),
+                closedFillColor: AppColors.white,
+                expandedFillColor: AppColors.white,
+                hintStyle: GoogleFonts.montserrat(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w500,
+                    color: AppColors.placeholder),
+                // hintStyle: Theme.of(context)
+                //     .textTheme
+                //     .titleMedium
+                //     ?.copyWith(
+                //         fontSize: 14,
+                //         fontWeight: FontWeight.w400,
+                //         color: AppColors.black),
+                errorStyle: Theme.of(context)
+                    .textTheme
+                    .titleLarge
+                    ?.copyWith(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w400,
+                    color: AppColors.red),
+              ),
+
+              initialItem: initialItem ?? items?[0],
+              excludeSelected: false,
+
+              hintText: hintText ?? 'hint text',
+
+              items: items,
+              onChanged: onChanged, // No change needed here
+              overlayHeight: MediaQuery.of(context).size.height * 0.5,
+              closedHeaderPadding: EdgeInsets.symmetric(
+                  vertical: 12.0, horizontal: headerPadding ?? 10.0),
+            ),
+          ),
+        ],
+      ),
+    )
         : Container(
+      // decoration: BoxDecoration(
+      //
+      //     color: AppColors.white,
+      //     borderRadius: BorderRadius.only(
+      //       topRight: Radius.circular(radiusTop!),
+      //       topLeft: Radius.circular(radiusTop!),
+      //       bottomLeft: Radius.circular(radiusBottom!),
+      //       bottomRight: Radius.circular(radiusBottom!),
+      //     )),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (label != null)
+            Padding(
+              padding: const EdgeInsets.only(right: 12, top: 6, bottom: 8),
+              child: label!,
+            ),
+          Container(
             decoration: BoxDecoration(
-                color: AppColors.transparent,
-                borderRadius: BorderRadius.only(
-                  topRight: Radius.circular(radiusTop!),
-                  topLeft: Radius.circular(radiusTop!),
-                  bottomLeft: Radius.circular(radiusBottom!),
-                  bottomRight: Radius.circular(radiusBottom!),
-                )),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                if (label != null)
-                  Padding(
-                    padding:
-                        const EdgeInsets.only(left: 12.0, right: 12, top: 6),
-                    child: label!,
-                  ),
-                CustomDropdown<String>(
-                  decoration: CustomDropdownDecoration(
-                    closedFillColor: AppColors.white,
-                    expandedFillColor: AppColors.white,
-                    headerStyle: Theme.of(context)
-                        .textTheme
-                        .titleMedium
-                        ?.copyWith(
-                            fontSize: 14,
-                            fontWeight: FontWeight.w400,
-                            color: AppColors.black),
-                    listItemStyle: Theme.of(context)
-                        .textTheme
-                        .titleSmall
-                        ?.copyWith(
-                            fontSize: 14,
-                            fontWeight: FontWeight.w400,
-                            color: AppColors.black),
-                    hintStyle: Theme.of(context).textTheme.titleLarge?.copyWith(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w300,
-                        color: AppColors.black),
-                    errorStyle: Theme.of(context)
-                        .textTheme
-                        .titleLarge
-                        ?.copyWith(
-                            fontSize: 14,
-                            fontWeight: FontWeight.w400,
-                            color: AppColors.white),
-                  ),
-
-                  initialItem: initialItem,
-                  excludeSelected: false,
-                  hintText: hintText ?? 'hint text',
-                  items: items,
-                  onChanged: onChanged, // No change needed here
-                  closedHeaderPadding: EdgeInsets.symmetric(
-                      vertical: 12.0, horizontal: headerPadding ?? 10.0),
+              color: AppColors.white,
+              borderRadius: BorderRadius.only(
+                topRight: Radius.circular(radiusTop!),
+                topLeft: Radius.circular(radiusTop!),
+                bottomLeft: Radius.circular(radiusBottom!),
+                bottomRight: Radius.circular(radiusBottom!),
+              ),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.grey.withOpacity(0.4),
+                  blurRadius: 4,
+                  offset: Offset(0, 0),
                 ),
+
               ],
             ),
-          );
+            child: CustomDropdown<String>(
+              decoration: CustomDropdownDecoration(
+
+                closedFillColor: AppColors.white,
+                expandedFillColor: AppColors.white,
+                headerStyle: Theme.of(context)
+                    .textTheme
+                    .titleMedium
+                    ?.copyWith(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w400,
+                    color: AppColors.black),
+                listItemStyle: Theme.of(context)
+                    .textTheme
+                    .titleSmall
+                    ?.copyWith(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w400,
+                    color: AppColors.black),
+                hintStyle: GoogleFonts.montserrat(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w500,
+                    color: AppColors.placeholder),
+                // hintStyle: Theme.of(context).textTheme.titleLarge?.copyWith(
+                //     fontSize: 14,
+                //     fontWeight: FontWeight.w300,
+                //     color: AppColors.black),
+                errorStyle: Theme.of(context)
+                    .textTheme
+                    .titleLarge
+                    ?.copyWith(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w400,
+                    color: AppColors.red),
+              ),
+              initialItem: initialItem,
+              excludeSelected: false,
+              hintText: hintText ?? 'hint text',
+              items: items,
+
+              onChanged: onChanged, // No change needed here
+              closedHeaderPadding: EdgeInsets.symmetric(
+                  vertical: 12.0, horizontal: headerPadding ?? 10.0),
+            ),
+          ),
+        ],
+      ),
+    );
   }
 }

@@ -5,6 +5,7 @@ import 'package:bahamas_connect/core/services/local/local_config.dart';
 import 'package:bahamas_connect/core/services/remote/thread_response.dart';
 import 'package:bahamas_connect/core/services/repository/event_repository.dart';
 import 'package:bahamas_connect/core/utils/app_date_time_formatter.dart';
+import 'package:bahamas_connect/core/utils/utils.dart';
 import 'package:bahamas_connect/main.dart';
 import 'package:bahamas_connect/modules/event_calender/models/event_model.dart';
 import 'package:flutter/cupertino.dart';
@@ -56,12 +57,25 @@ class EventProvider extends ChangeNotifier {
   bool get isLoading => _isLoading;
 
   File? imageFile;
-
+void clearFormData(){
+  log("clearing form data");
+  category = "";
+  eventTitleController.clear();
+  venue = "";
+  venueController.clear();
+  eventDateController.clear();
+  startEndDateTime = "";
+  descriptionController.clear();
+  imageFile =  null;
+  
+  notifyListeners();
+  log("this is selected image address ==> ${imageFile?.path}");
+}
   void setStartEndDate(String value, String date , String time){
     startEndDateTime = value;
     eventDate = date;
     eventTime = time;
-eventDateController.text = date + time;
+eventDateController.text ="$value $date $time";
     notifyListeners();
   }
 
@@ -152,14 +166,20 @@ final title = eventTitleController.text;
 final description = descriptionController.text;
     final response = await eventRepo.createEvent(title, venue, category , eventDate, eventTime ,description,);
     log("response in provider ==> ${response?.status}");
-    if(response?.status == 201 ){
+    if(response?.status == 200 || response?.status == 201 && response?.statusText == "SUCCESS"){
 sp?.putString(LocalConfig.feedbackEventId, response?.id);
 
       // _eventListModel = response;
-      setLoading(false);
-      notifyListeners();
-      Navigator.pushNamed(navKey.currentContext!, AppRoutes.createFeedbackScreen);
+
+
+ Utils.greentoastMessage("Event Created Successfully");
+   
+      Navigator.pushNamed(navKey.currentContext!, AppRoutes.eventCalender);
+clearFormData();
+setLoading(false);
+notifyListeners();
     }
+    Utils.toastMessage("Failed To Create Event");
     setLoading(false);
     notifyListeners();
 
@@ -198,7 +218,7 @@ log("this is constituecies list length ${_categories.length.toString()}");
   final eventRepo = EventRepository();
   setLoading(true);
   final response = await eventRepo.fetchEventDetails(eventDetail);
-  log("response in provider ==> ${response?.status}");
+  log("response in fetch event Detail Provider ==> ${response?.status}");
   if(response?.status == 200 ){
     _eventDetailModel = response;
     setLoading(false);
@@ -246,7 +266,7 @@ notifyListeners();
 notifyListeners();
 
   final response = await eventRepo.fetchEventList("filter=completed");
-  log("response in provider ==> ${response?.status}");
+  log("response in completed event provider ==> ${response?.status}");
   if(response?.status == 200 ){
     _completedEventList = response;
     setLoading(false);

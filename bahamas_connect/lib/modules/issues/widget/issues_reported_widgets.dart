@@ -93,7 +93,7 @@ final String id;
                               ? AppColors.green
                               : status == "In Progress"
                                   ? AppColors.yellow
-                                  : AppColors.secondary,
+                                  : AppColors.yellow,
                           borderRadius: BorderRadius.circular(28),
                         ),
                         child: BahamasTextWidget(

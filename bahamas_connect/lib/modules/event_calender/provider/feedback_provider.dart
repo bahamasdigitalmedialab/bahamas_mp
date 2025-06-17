@@ -107,10 +107,14 @@ class FeedbackProvider with ChangeNotifier {
     if(response?.status == 200){
       setLoading(false);
       _completeFeedbackList = response;
+      log(_completeFeedbackList!.toJson().toString());
+      notifyListeners();
       // Navigator.pushNamed(navKey.currentContext!, AppRoutes.eventCalender);
+    } else{
+      log("Failed to fetch feedback. Response: ${response?.toJson()}");
     }
     setLoading(false);
-
+notifyListeners();
   }
   Future<void> createFeedback(BuildContext context) async {
     final eventRepo = EventRepository();

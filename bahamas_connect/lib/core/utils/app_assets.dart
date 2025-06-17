@@ -38,12 +38,13 @@ class AppAssets {
 
   //massage_Images
   static const String man = 'assets/images/man.png';
-  static const String delete = 'assets/images/delete.png';
+  static const String delete = 'assets/icons/delete.png';
   static const String block = 'assets/images/block.png';
   static const String group = 'assets/images/group.png';
 
   //manage_policy_Images
   static const String iconAdd = 'assets/icons/icon_add.png';
+  static const String iconAddBox = 'assets/icons/add-box.png';
   static const String iconCalender = 'assets/icons/icon_calender.png';
   static const String iconEye = 'assets/icons/icon_eye.png';
   static const String iconFileDownload = 'assets/icons/icon_file_download.png';
@@ -57,6 +58,7 @@ class AppAssets {
 
   // notification_icon
   static const String iconTemple = 'assets/icons/icon_temple.png';
+  static const String iconMail = 'assets/icons/mail.png';
   static const String iconDelectRed = 'assets/icons/icon_delect_red.png';
   static const String iconDelect = 'assets/icons/icon_delecte.png';
   static const String iconReadAll = 'assets/icons/icon_read_all.png';

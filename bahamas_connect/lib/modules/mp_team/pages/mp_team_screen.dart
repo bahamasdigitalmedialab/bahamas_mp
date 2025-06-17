@@ -4,6 +4,8 @@ import 'package:bahamas_connect/components/bahamas_text_field.dart';
 import 'package:bahamas_connect/components/bahamas_text_widget.dart';
 import 'package:bahamas_connect/components/sizes_box.dart';
 import 'package:bahamas_connect/core/routes/routes.dart';
+import 'package:bahamas_connect/core/utils/app_assets.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../core/services/local/local_config.dart';
 import '../../../core/utils/app_colors.dart';
 import 'package:bahamas_connect/modules/mp_team/provider/mp_team_provider.dart';
@@ -32,9 +34,11 @@ class _MPTeamScreenState extends State<MPTeamScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       context.read<MpTeamProvider>().fetchMpTeam();
       final mpTeamProvider = context.read<MpTeamProvider>();
-      mpTeamProvider.nameController.clear();
-      mpTeamProvider.roleController.clear();
-      mpTeamProvider.emailController.clear();
+
+      mpTeamProvider.clearController();
+      // mpTeamProvider.nameController.clear();
+      // mpTeamProvider.roleController.clear();
+      // mpTeamProvider.emailController.clear();
       // context.read<ProfileProvider>().fetchProfile();
     });
   }
@@ -85,16 +89,17 @@ class _MPTeamScreenState extends State<MPTeamScreen> {
                     ),
                     child: Row(
                       children: [
-                        Icon(
-                          Icons.add_box_outlined,
-                          size: 15,
-                        ),
+                        Image(image: AssetImage(AppAssets.iconAddBox), height: 22.sp, width: 22.sp,),
+                        // Icon(
+                        //   Icons.add_box,
+                        //   size: 15,
+                        // ),
                         wSizedBox,
                         BahamasTextWidget(
                           
                           textAlign: TextAlign.start,
                           text: "Add Member",
-                          fontSize: 13,
+                          fontSize: 13.sp,
                           fontWeight: FontWeight.w600,
                         )
                       ],
@@ -106,20 +111,21 @@ class _MPTeamScreenState extends State<MPTeamScreen> {
       ),
       body:  Column(mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Padding(
+          Container(
+            margin: EdgeInsets.symmetric(vertical: 10),
             padding: EdgeInsets.symmetric(horizontal: 10),
             child: BahamasTextFormField(
               isValidator: false,
               controller: mpTeamProvider.filterKeyController,
-              suffixIcon: InkWell(
+              suffixIcon: mpTeamProvider.filterKeyController.text != "" ? InkWell(
                   onTap: () {
                     FocusManager.instance.primaryFocus?.unfocus();
                     mpTeamProvider.filterKeyController.clear();
                     mpTeamProvider.filterMembers("");
                   },
-                  child: Icon(Icons.cancel_outlined)),
+                  child: Icon(Icons.cancel_outlined)) : SizedBox(),
 
-              hintText: "Search by name or email",
+              hintText: "Search by name, email or role",
               prefixIcon: Icon(Icons.search),
               onChanged: (value) {
                 mpTeamProvider.filterMembers(value);
@@ -141,52 +147,97 @@ class _MPTeamScreenState extends State<MPTeamScreen> {
                       await mpTeamProvider.fetchMpTeam();
                     },
                     child: ListView.builder(
+
                       itemCount: teams.length,
                       itemBuilder: (context, index) {
                         final member = teams[index];
                         return Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 4.0),
+                          padding: EdgeInsets.only(bottom: 20, ),
                           child: Slidable(
+
+                            closeOnScroll: true,
                             key: ValueKey(member.email + index.toString()),
                             endActionPane: ActionPane(
+                              extentRatio: 0.30,
                               motion: const DrawerMotion(),
                               children: [
-                                SlidableAction(
-                                  onPressed:role!.contains("Team Mana1ger") ? (value) {
-                                    showDialog(                                      context: context,
-                                      barrierDismissible: false,
-                                      builder: (context) => BahamasModal(
-                                        title: 'Are you sure?',
-                                        message:
-                                        'Do you really want to permanently remove this member?',
-                                        buttonText: 'Yes, Confirm',
-                                        topColor: AppColors.red,
-                                        iconData: Icons.delete_outlined,
-                                        onButtonPressed: () {
-                                          mpTeamProvider.deleteTeamMember(member.id);
+                                CustomSlidableAction(
+                          autoClose: true,
+                                    backgroundColor: Colors.red,
+                                    // foregroundColor: Colors.white,
+                                    onPressed:role!.contains("Team Manager") ?
+                                    (value) {
+                              showDialog(   context: context,
+                                barrierDismissible: false,
 
-                                          Navigator.pop(context);
-                                        },
-                                      ),
-                                    );
-                                    // Show delete dialog
+                                builder: (context) => BahamasModal(
 
-                                  }: (val){ Utils.unAuthtoastMessage();},
-                                  icon: Icons.delete,
-                                  label: 'Delete',
-                                  backgroundColor: Colors.red,
-                                  foregroundColor: Colors.white,
+                                  title: 'Are you sure?',
+                                  message:
+                                  'Do you really want to permanently remove this member?',
+                                  buttonText: 'Yes, Confirm',
+                                  // topColor: AppColors.red,
+                                  iconImage: AppAssets.delete,
+                                  iconData: Icons.delete,
+                                  onButtonPressed: () {
+                                    mpTeamProvider.deleteTeamMember(member.id);
+
+                                    Navigator.pop(context);
+                                  },
                                 ),
+                              );
+                              // Show delete dialog
+
+                            }: (val){ Utils.unAuthtoastMessage();},
+                                    child: Image.asset(AppAssets.delete, height: 29.h,width: 29.h,)),
+                                // SlidableAction(
+                                //
+                                //
+                                //   onPressed:role.contains("Team Manager") ? (value) {
+                                //     showDialog(   context: context,
+                                //       barrierDismissible: false,
+                                //
+                                //       builder: (context) => BahamasModal(
+                                //
+                                //         title: 'Are you sure?',
+                                //         message:
+                                //         'Do you really want to permanently remove this member?',
+                                //         buttonText: 'Yes, Confirm',
+                                //         topColor: AppColors.red,
+                                //         iconImage: AppAssets.delete,
+                                //         iconData: Icons.delete,
+                                //         onButtonPressed: () {
+                                //           mpTeamProvider.deleteTeamMember(member.id);
+                                //
+                                //           Navigator.pop(context);
+                                //         },
+                                //       ),
+                                //     );
+                                //     // Show delete dialog
+                                //
+                                //   }: (val){ Utils.unAuthtoastMessage();},
+                                //   // icon: Icons.delete,
+                                //
+                                //   label: '',
+                                //   backgroundColor: Colors.red,
+                                //   foregroundColor: Colors.white,
+                                // ),
                               ],
                             ),
-                            child: MpTeamWidget(
-                              lastLogin: member.lastLogin ,
-                              member: member,
-                              isActivated: member.isActive,
-                              title: member.name,
-                              role: member.type,
-                              mail: member.email,
-                              memberId: member.id,
+                            child: Container(
+                              decoration: BoxDecoration(
+                                // color: AppColors.red
+                              ),
+                              // padding: EdgeInsets.symmetric(vertical: 5),
+                              child: MpTeamWidget(
+                                lastLogin: member.lastLogin ,
+                                member: member,
+                                isActivated: member.isActive,
+                                title: member.name,
+                                role: member.type,
+                                mail: member.email,
+                                memberId: member.id,
+                              ),
                             ),
                           ),
                         );
@@ -210,6 +261,7 @@ class _MPTeamScreenState extends State<MPTeamScreen> {
                     ),
                   );
                 }
+                
               },
             ),
           ),

@@ -141,7 +141,8 @@ class Event {
   final String createdAt;
   final String updatedAt;
   final int v;
-  final EventCreatedBy createdBy;
+  final String createdBy;
+  // final EventCreatedBy createdBy;
 
   Event({
     required this.id,
@@ -169,7 +170,7 @@ class Event {
     return Event(
       id: json['_id'],
       title: json['title'],
-      image: (json['image'] as List?)?.map((i) => i.toString()).toList(),
+      image: json['image'] != null ?(json['image'] as List?)?.map((i) => i.toString()).toList() : null,
       description: json['description'] ?? "",
       constituencyId: json['constituency_id'],
       category: json['category'],
@@ -186,8 +187,11 @@ class Event {
       updatedAt: json['updated_at'],
       v: json['__v'],
       createdBy: json['created_by'] != null
-          ? EventCreatedBy.fromJson(json['created_by'])
-          : EventCreatedBy.empty(),
+          ? json['created_by']
+          : '',
+      // createdBy: json['created_by'] != null
+      //     ? EventCreatedBy.fromJson(json['created_by'])
+      //     : EventCreatedBy.empty(),
     );
   }
 
@@ -211,7 +215,8 @@ class Event {
       'created_at': createdAt,
       'updated_at': updatedAt,
       '__v': v,
-      'created_by': createdBy.toJson(),
+      'created_by': createdBy,
+      // 'created_by': createdBy.toJson(),
     };
   }
 }

@@ -152,6 +152,7 @@ class BahamasTextFormField extends StatelessWidget {
                 onTap: ontap,
                 // key: textFieldKey,
                 textAlign: textAlign,
+
                 controller: controller,
                 cursorColor: cursorColor,
                 keyboardType: keyboardType,

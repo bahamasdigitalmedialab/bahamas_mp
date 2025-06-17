@@ -4,7 +4,7 @@ class FeedbackListModel {
   final int status;
   final String statusText;
   final String message;
-  final FeedbackListData? data;
+  final FeedbackModel? data;
   final int exeTime;
 
   FeedbackListModel({
@@ -20,7 +20,7 @@ class FeedbackListModel {
       status: json['status'],
       statusText: json['statusText'],
       message: json['message'],
-      data: json['data'] != null ?FeedbackListData.fromJson(json['data']) : null,
+      data: json['data']!= null ?FeedbackModel.fromJson(json['data']) : null,
       exeTime: json['exeTime'],
     );
   }
@@ -35,8 +35,46 @@ class FeedbackListModel {
     };
   }
 }
+class FeedbackModel {
+  // final EventDetailData event;
+
+  final List<FeedbackQuestion> data;
+
+  // final List<dynamic> userAnswers;
+
+  FeedbackModel({
+    // required this.event,
+
+    required this.data,
+
+    // required this.userAnswers,
+  });
+
+  factory FeedbackModel.fromJson(Map<String, dynamic> json) {
+    var qnaList = json['data'] as List;
+    List<FeedbackQuestion> questions = qnaList.map((item) => FeedbackQuestion.fromJson(item)).toList();
+
+    return FeedbackModel(
+      // event: json['event_id'] != null ? EventDetailData.fromJson(json['event_id']) : EventDetailData.empty(),
+
+      data: questions,
+
+      // userAnswers: json['user_answers'],
+    );
+  }
+
+  Map<String, dynamic> toJson() {
+    return {
+      // 'event_id': event.toJson(),
+
+      'qna': data.map((q) => q.toJson()).toList(),
+
+      // 'user_answers': userAnswers,
+    };
+  }
+}
 class FeedbackListData {
-  final EventDetailData event;
+  // final EventDetailData event;
   final String createdBy;
   final bool isActive;
   final bool isDelete;
@@ -48,7 +86,7 @@ class FeedbackListData {
   // final List<dynamic> userAnswers;
 
   FeedbackListData({
-    required this.event,
+    // required this.event,
     required this.createdBy,
     required this.isActive,
     required this.isDelete,
@@ -65,7 +103,7 @@ class FeedbackListData {
     List<FeedbackQuestion> questions = qnaList.map((item) => FeedbackQuestion.fromJson(item)).toList();
 
     return FeedbackListData(
-      event: json['event_id'] != null ? EventDetailData.fromJson(json['event_id']) : EventDetailData.empty(),
+      // event: json['event_id'] != null ? EventDetailData.fromJson(json['event_id']) : EventDetailData.empty(),
       createdBy: json['created_by'],
       isActive: json['is_active'],
       isDelete: json['is_delete'],
@@ -80,7 +118,7 @@ class FeedbackListData {
 
   Map<String, dynamic> toJson() {
     return {
-      'event_id': event.toJson(),
+      // 'event_id': event.toJson(),
       'created_by': createdBy,
       'is_active': isActive,
       '_id': id,

@@ -4,31 +4,34 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../../core/utils/app_colors.dart';
 
-final List<FlSpot> resolvedData = [
-  FlSpot(0, 190), // MON
-  FlSpot(1, 50), // TUE
-  FlSpot(2, 130), // WED
-  FlSpot(3, 150), // THU
-  FlSpot(4, 267), // FRI
-  FlSpot(5, 220), // SAT
-  FlSpot(6, 70), // SUN
-];
+// final List<FlSpot> resolvedData = [
+//   FlSpot(0, 0), // MON
+//   FlSpot(1, 0), // TUE
+//   FlSpot(2, 0), // WED
+//   FlSpot(3, 0), // THU
+//   FlSpot(4, 267), // FRI
+//   FlSpot(5, 220), // SAT
+//   FlSpot(6, 70), // SUN
+// ];
 
-final List<FlSpot> raisedData = [
-  FlSpot(0, 0),
-  FlSpot(1, 90),
-  FlSpot(2, 200),
-  FlSpot(3, 100),
-  FlSpot(4, 282),
-  FlSpot(5, 160),
-  FlSpot(6, 100),
-];
+// final List<FlSpot> raisedData = [
+//   FlSpot(0, 0),
+//   FlSpot(1, 0),
+//   FlSpot(2, 0),
+//   FlSpot(3, 0),
+//   FlSpot(4, 282),
+//   FlSpot(5, 160),
+//   FlSpot(6, 100),
+// ];
 
-LineChart resolutionRateChart() {
+LineChart resolutionRateChart(List<FlSpot> resolvedData,List<FlSpot> raisedData,double interval ) {
+
   return LineChart(
+
     LineChartData(
+
       minY: 0,
-      maxY: 400,
+      maxY: interval,
       borderData: FlBorderData(
         show: false
       ),
@@ -36,7 +39,7 @@ LineChart resolutionRateChart() {
         leftTitles: AxisTitles(
           sideTitles: SideTitles(
             showTitles: true,
-            interval: 100,
+            interval: interval/3,
             getTitlesWidget: (value, _) => Text(
               value.toInt().toString(),
               style:  TextStyle(fontSize: 8.sp),
@@ -47,7 +50,7 @@ LineChart resolutionRateChart() {
           sideTitles: SideTitles(
             showTitles: true,
             getTitlesWidget: (value, _) {
-              const days = ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN'];
+              const days = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JULY', 'AUG', 'SEP', 'OUT', "NOV",'DEC' ];
               return Text(days[value.toInt()], style: const TextStyle(fontSize: 12));
             },
           ),
@@ -60,6 +63,7 @@ LineChart resolutionRateChart() {
         horizontalInterval: 100,
         drawVerticalLine: false,
       ),
+
       lineBarsData: [
         LineChartBarData(
           spots: resolvedData,

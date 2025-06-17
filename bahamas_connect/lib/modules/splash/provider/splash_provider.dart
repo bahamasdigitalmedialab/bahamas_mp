@@ -16,13 +16,10 @@ class SplashProvider extends ChangeNotifier {
     // Navigator.pushReplacementNamed(context, RoutesList.onboadingScreen);
     final profileProvider = Provider.of<ProfileProvider>(context, listen: false);
     final prefs = await SharedPreferences.getInstance();
-    final bool? isBiomatric = prefs.getBool(BiometricConfig.isBiometricEnabled);
 
-    Future.delayed(const Duration(seconds: 3), () async {
+    Future.delayed(const Duration(seconds: 1), () async {
       String? token = sp?.getString(LocalConfig.token);
       // await profileProvider.validateJWT();
-      log("this is token $token");
-
       if (token != null ) {
         if(token == "SignIn"){
         Navigator.pushNamedAndRemoveUntil(
@@ -31,12 +28,13 @@ class SplashProvider extends ChangeNotifier {
           AppRoutes.signin,
               (route) => false,
         );}else {
-          Navigator.pushNamedAndRemoveUntil(
-          navKey.currentContext!,
-          // navKey.currentContext!,
-          AppRoutes.dashboard,
-              (route) => false,
-        );
+          profileProvider.validateJWT();
+        //   Navigator.pushNamedAndRemoveUntil(
+        //   navKey.currentContext!,
+        //   // navKey.currentContext!,
+        //   AppRoutes.dashboard,
+        //       (route) => false,
+        // );
         }
 //         final bool isValidated =  await profileProvider.validateJWT();
 //         log("splash provider token avaiable ==> $token");
@@ -61,7 +59,6 @@ class SplashProvider extends ChangeNotifier {
           AppRoutes.onBoarding,
               (route) => false,
         );
-
       }
     });
   }

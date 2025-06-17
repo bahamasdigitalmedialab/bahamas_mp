@@ -41,14 +41,15 @@ class CustomSnackbar {
       ScaffoldMessenger.of(navKey.currentContext!).clearSnackBars();
       ScaffoldMessenger.of(navKey.currentContext!).showSnackBar(
         SnackBar(
+
           content: Text(
             title.isEmpty ? message : '$title\n$message',
-            style: const TextStyle(color: AppColors.white),
+            style: const TextStyle(color: AppColors.white,),
           ),
           backgroundColor: AppColors.green,
           behavior: SnackBarBehavior.floating,
           dismissDirection: DismissDirection.horizontal,
-          margin: EdgeInsets.all(MediaQuery.of(navKey.currentContext!).size.width * 0.03),
+          margin: EdgeInsets.all(MediaQuery.of(navKey.currentContext!).size.width * 0.04),
         ),
       );
     } else {

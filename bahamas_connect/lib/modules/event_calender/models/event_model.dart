@@ -1,8 +1,10 @@
+import 'dart:convert';
+
 class EventDetailModel {
   final int status;
   final String statusText;
   final String message;
-  final EventDetailData data;
+  final EventData? data;
   final int exeTime;
 
   EventDetailModel({
@@ -18,7 +20,8 @@ class EventDetailModel {
       status: json['status'],
       statusText: json['statusText'],
       message: json['message'],
-      data: EventDetailData.fromJson(json['data']),
+
+      data: json['data']!= null ? EventData.fromJson(json['data']): null,
       exeTime: json['exeTime'],
     );
   }
@@ -28,11 +31,26 @@ class EventDetailModel {
       'status': status,
       'statusText': statusText,
       'message': message,
-      'data': data.toJson(),
+      'data':data,
       'exeTime': exeTime,
     };
   }
 }
+
+class EventData {
+  final EventDetailData event;
+  final List<dynamic> feedbackSummary;
+
+  EventData({required this.event, required this.feedbackSummary});
+
+  factory EventData.fromJson(Map<String, dynamic> json) {
+    return EventData(
+      event: EventDetailData.fromJson(json['event']),
+      feedbackSummary: json['feedback_summary'] ?? [],
+    );
+  }
+}
+
 
 class EventDetailData {
   final String id;

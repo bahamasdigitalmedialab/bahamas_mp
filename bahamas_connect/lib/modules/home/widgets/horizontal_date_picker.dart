@@ -19,7 +19,7 @@ class HorizontalDatePicker extends StatefulWidget {
 
 class _HorizontalDatePickerState extends State<HorizontalDatePicker> {
   List<DateTime> get next7Days {
-    return List.generate(6, (index) {
+    return List.generate(30, (index) {
       return DateTime.now().add(Duration(days: index));
     });
   }
@@ -30,7 +30,7 @@ class _HorizontalDatePickerState extends State<HorizontalDatePicker> {
 
       return Container(
         height: 100,
-        // margin: EdgeInsets.all(16),
+        margin: EdgeInsets.only(top: 5),
         padding: EdgeInsets.symmetric(horizontal: 8),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(10),

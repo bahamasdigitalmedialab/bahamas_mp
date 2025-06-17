@@ -36,8 +36,11 @@ class _LiveEventDetailsScreenState extends State<LiveEventDetailsScreen> {
       appBar: CommonAppbar(title: "General Event Details"),
       body: Consumer<EventProvider>(
         builder: (context, eventProvider, child) {
-          final eventDetail = eventProvider.eventDetailModel?.data;
-          return eventProvider.isLoading ? Center(child: CircularProgressIndicator(),): ListView(
+          final eventDetail = eventProvider.eventDetailModel?.data?.event;
+          log("this is images length ==> ${eventDetail?.image.length}");
+          return eventProvider.isLoading ? Center(child: CircularProgressIndicator(),):
+          eventDetail != null ?
+          ListView(
             children: [
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 20),
@@ -50,8 +53,8 @@ class _LiveEventDetailsScreenState extends State<LiveEventDetailsScreen> {
                           borderRadius: BorderRadius.circular(12),
                           child: CachedNetworkImage(
 placeholder: (context, url) => Center(child: CircularProgressIndicator(),),
-                            errorWidget: (context, url, error) => Center(child: Text("Image Not Found Or Error Loading Image"),),
-                            imageUrl: eventDetail?.image.first,
+                            errorWidget: (context, url, error) => Center(child: Icon(Icons.error),),
+                            imageUrl: eventDetail.image.isNotEmpty ?eventDetail.image.first : "",
                             height: 170,
                             width: double.infinity,
                             fit: BoxFit.cover,)
@@ -75,6 +78,7 @@ placeholder: (context, url) => Center(child: CircularProgressIndicator(),),
                             ),
                           ),
                         ),
+
                         Positioned(
                           bottom: 5,
                           child: Padding(
@@ -82,7 +86,7 @@ placeholder: (context, url) => Center(child: CircularProgressIndicator(),),
                                 horizontal: 12, vertical: 8),
                               child: Row(
                               children: List.generate(
-                                6,
+                                eventDetail.image.length,
                                     (index) => Container(
                                   margin: EdgeInsets.only(right: 5),
                                   width: 47,
@@ -94,8 +98,8 @@ placeholder: (context, url) => Center(child: CircularProgressIndicator(),),
                                   ),
                                   child: ClipRRect(
                                     borderRadius: BorderRadius.circular(5),
-                                    child: Image.asset(
-                                      AppAssets.banner1,
+                                    child: Image.network(
+                                      eventDetail.image[index],
                                       width: 47,
                                       height: 47,
                                       fit: BoxFit.cover,
@@ -105,7 +109,38 @@ placeholder: (context, url) => Center(child: CircularProgressIndicator(),),
                               ),
                             ),
                           ),
-                        )
+                        ),
+                        // Positioned(
+                        //   bottom: 5,
+                        //   child: Padding(
+                        //     padding: const EdgeInsets.symmetric(
+                        //         horizontal: 12, vertical: 8),
+                        //       child: Row(
+                        //       children: List.generate(
+                        //         6,
+                        //             (index) => Container(
+                        //           margin: EdgeInsets.only(right: 5),
+                        //           width: 47,
+                        //           height: 47,
+                        //           decoration: BoxDecoration(
+                        //             borderRadius: BorderRadius.circular(5),
+                        //             border: Border.all(
+                        //                 color: AppColors.white, width: 1),
+                        //           ),
+                        //           child: ClipRRect(
+                        //             borderRadius: BorderRadius.circular(5),
+                        //             child: Image.asset(
+                        //               AppAssets.banner1,
+                        //               width: 47,
+                        //               height: 47,
+                        //               fit: BoxFit.cover,
+                        //             ),
+                        //           ),
+                        //         ),
+                        //       ),
+                        //     ),
+                        //   ),
+                        // )
                       ],
                     ),
                     hSizedBox,
@@ -119,7 +154,7 @@ placeholder: (context, url) => Center(child: CircularProgressIndicator(),),
                               SizedBox(height: 6),
                               BahamasTextWidget(
                                 textAlign: TextAlign.left,
-                                text:eventDetail?.title ?? "N/a",
+                                text:eventDetail.title ?? "N/a",
                                 fontWeight: FontWeight.bold,
                                 fontSize: 16,
                               ),
@@ -132,7 +167,7 @@ placeholder: (context, url) => Center(child: CircularProgressIndicator(),),
                                   Expanded(
                                     child: BahamasTextWidget(
                                       textAlign: TextAlign.left,
-                                      text: eventDetail?.venue ?? "N/a",
+                                      text: eventDetail.venue ?? "N/a",
                                       fontSize: 12,
                                       color: AppColors.blackBlue,
                                     ),
@@ -154,7 +189,7 @@ placeholder: (context, url) => Center(child: CircularProgressIndicator(),),
                     BahamasTextWidget(
                       textAlign: TextAlign.left,
                       text:
-                      eventDetail?.description ?? "N/a",
+                      eventDetail.description ?? "N/a",
                       fontSize: 12,
                       color: AppColors.grey,
                     ),
@@ -176,7 +211,7 @@ placeholder: (context, url) => Center(child: CircularProgressIndicator(),),
                         color: AppColors.primaryLight,
                         borderRadius: BorderRadius.circular(10),
                       ),
-                      child: eventDetail!.attendees.isEmpty ?Center(child: Text("No Attendees For This Event"),) :
+                      child: eventDetail.attendees.isEmpty ?Center(child: Text("No Attendees For This Event"),) :
                       ListView.builder(
                         itemCount: eventDetail.attendees.length,
                         itemBuilder: (context, index) {
@@ -230,7 +265,7 @@ placeholder: (context, url) => Center(child: CircularProgressIndicator(),),
                 ),
               ),
             ],
-          );
+          ) : Center(child: Text("Event Data Not Found"),);
         },
 
       ),

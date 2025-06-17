@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:developer';
 
 import 'package:bahamas_connect/core/services/remote/thread_response.dart';
 import 'package:http/http.dart' as http;
@@ -143,8 +144,9 @@ class ForumRepository {
       return null;
     }
   }
-  Future<ThreadResponse?> commentOnThread(String threadId, String userId ,String content) async {
-    final url = Uri.parse(BhamasaApiConstant.commentOnThread + userId);
+  Future<ThreadResponse?> commentOnThread(String threadId, String content) async {
+    log("comment on threed repo");
+    final url = Uri.parse(BhamasaApiConstant.commentOnThread);
 
     final Map<String, dynamic>data = {
       "content": content, "thread_id": threadId
@@ -167,7 +169,7 @@ class ForumRepository {
       final response = await http.post(url, headers: headers , body: jsonEncode(data),);
       final jsonResponse = jsonDecode(response.body);
 
-      if (response.statusCode == 200 && jsonResponse['status'] == 200) {
+      if (response.statusCode == 200 || jsonResponse['status'] == 200 || jsonResponse['status'] == 201) {
         return ThreadResponse.fromJson(jsonResponse);
       } else {
         Utils.toastMessage(jsonResponse['message'] ?? "Failed to Edit Thread");
@@ -286,7 +288,7 @@ class ForumRepository {
         return null;
       }
     } catch (e) {
-      print("Error editing Thead: $e");
+      print("Error editing Thread: $e");
       Utils.toastMessage("An error occurred while Editing Thread");
       return null;
     }

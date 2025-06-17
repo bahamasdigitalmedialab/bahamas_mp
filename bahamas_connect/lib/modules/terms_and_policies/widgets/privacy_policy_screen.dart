@@ -2,36 +2,55 @@ import 'package:bahamas_connect/components/Common_appbar.dart';
 import 'package:bahamas_connect/components/bahamas_text_widget.dart';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_html/flutter_html.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:provider/provider.dart';
 
 import '../../../core/utils/app_colors.dart';
+import '../provider/term_provider.dart';
 
-class PrivacyPolicyScreen extends StatelessWidget {
+class PrivacyPolicyScreen extends StatefulWidget {
   const PrivacyPolicyScreen({super.key});
 
+  @override
+  State<PrivacyPolicyScreen> createState() => _PrivacyPolicyScreenState();
+}
+
+class _PrivacyPolicyScreenState extends State<PrivacyPolicyScreen> {
+  @override
+  void initState() {
+    final termProvider = Provider.of<TermProvider>(context , listen: false);
+    termProvider.fetchContent("terms-and-condition");
+    // TODO: implement initState
+    super.initState();
+
+  }
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: CommonAppbar(title: "Privacy Policy"),
-      body: SingleChildScrollView(
-        child: Padding(
-          padding: EdgeInsets.symmetric(horizontal: 16.w,vertical: 20.h),
-          child: Column(
-            children: [
-              BahamasTextWidget(
-                textAlign: TextAlign.justify,
-                text:"Lorem ipsum dolor sit amet consectetur. Nec pharetra sit vitae eros posuere. In nulla quis rhoncus Lorem ipsum dolor sit amet consectetur. Nec pharetra sit vitae eros posuere. In nulla quis rhoncus.",
-                color: AppColors.grey,fontSize: 14.sp,fontWeight: FontWeight.w500,
-              ),
-              SizedBox(height: 20.h),
-              BahamasTextWidget(
-                textAlign: TextAlign.justify,
-                text: "Lorem ipsum dolor sit amet, consectetuer adipiscing elit. Aenean commodo ligula eget dolor. Aenean massa. Cum sociis natoque penatibus et magnis dis parturient montes, nascetur ridiculus mus. Donec quam felis, ultricies nec, pellentesque eu, pretium quis, sem. Nulla consequat massa quis enim. Donec pede justo, fringilla vel, aliquet nec, vulputate eget, arcu. In enim justo, rhoncus ut, imperdiet a, venenatis vitae, justo. Nullam dictum felis eu pede mollis pretium. Integer tincidunt. Cras dapibus. Vivamus elementum semper nisi." ,
-                color: AppColors.grey,fontSize: 14.sp,fontWeight: FontWeight.w500,
-              ),
-            ],
+      body: Consumer<TermProvider>(builder: (context, value, child) {
+        final data = value.termContent?.data;
+        return value.isLoading ? Center(child: CircularProgressIndicator(),):SingleChildScrollView(
+          child: Padding(
+            padding: EdgeInsets.symmetric(horizontal: 16.w,vertical: 20.h),
+            child: Column(
+              children: [
+                data == null ?Center(child: BahamasTextWidget(text: "No Data Found"),) : Html(data: data.description),
+
+                // BahamasTextWidget(
+                //   textAlign: TextAlign.justify,
+                //   text:data?.description,
+                //   color: AppColors.grey,fontSize: 14.sp,fontWeight: FontWeight.w500,
+                // ),
+                SizedBox(height: 20.h),
+
+              ],
+            ),
           ),
-        ),
+        );
+      },
+
       ),
     );
   }

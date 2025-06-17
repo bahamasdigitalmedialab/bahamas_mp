@@ -45,7 +45,7 @@ class EventRepository {
     }
   }
   Future<FeedbackListModel?> getFeedback(String eventId) async {
-    final url = Uri.parse(BhamasaApiConstant.getFeedBackQuestion + eventId);
+    final url = Uri.parse(BhamasaApiConstant.getFeedBackQuestion);
 
     final sp = await SharedPreferences.getInstance();
     final token = sp.getString(LocalConfig.token);
@@ -65,7 +65,7 @@ class EventRepository {
 final response = await http.get(url, headers: headers);
 
       final jsonResponse = jsonDecode(response.body);
-log("${response.statusCode} <== this is response response");
+
       if (jsonResponse['status'] == 200 || jsonResponse['status'] == 201) {
         log("${response.statusCode} <== response");
         return FeedbackListModel.fromJson(jsonResponse);
@@ -163,13 +163,15 @@ log("${response.statusCode} <== this is response response");
         log("${response.statusCode} <== response");
         return EventResponse.fromJson(jsonResponse);
       } else {
-        Utils.toastMessage(jsonResponse['message'] ?? "Failed to create Event");
+        return EventResponse.fromJson(jsonResponse);
+
+        // Utils.toastMessage(jsonResponse['message'] ?? "Failed to create Event");
         return null;
       }
     } catch (e ,stacked) {
       print("Error creating Event: $e");
       print("Error creating Event: $stacked");
-      Utils.toastMessage("An error occurred while creating Event");
+      // Utils.toastMessage("An error occurred while creating Event");
       return null;
     }
   }
@@ -273,13 +275,15 @@ log("${response.statusCode} <== this is response response");
 
         return EventListModel.fromJson(jsonResponse);
       } else {
-        Utils.toastMessage(jsonResponse['message'] ?? "Failed to load Event List");
+        return EventListModel.fromJson(jsonResponse);
+
+        // Utils.toastMessage(jsonResponse['message'] ?? "Failed to load Event List");
         return null;
       }
     } catch (e ,stacked) {
       print("Error loading Event List: $e");
       print("Error loading Event List: $stacked");
-      Utils.toastMessage("An error occurred while loading Event List");
+      // Utils.toastMessage("An error occurred while loading Event List");
       return null;
     }
   }

@@ -44,6 +44,7 @@ class _AddMemberScreenState extends State<EditMemberScreen> {
   //     Navigator.pop(context); // Go back after save
   //   }
   // }
+
   @override
   void initState() {
     // TODO: implement initState
@@ -63,6 +64,7 @@ mpTeamProvider.selectedMultiRole = mpTeamProvider.roleMultiSelectController.valu
       // context.read<ProfileProvider>().fetchProfile();
     });
   }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -105,7 +107,7 @@ mpTeamProvider.selectedMultiRole = mpTeamProvider.roleMultiSelectController.valu
                       BahamasTextFormField(
                         controller: mpTeamProvider.emailController,
                         label: "Email Address",
-
+keyboardType: TextInputType.emailAddress,
                         hintText: mpTeamProvider.emailController.text,
                         inputFormatters: [LengthLimitingTextInputFormatter(25)],
                         readOnly: true,
@@ -134,7 +136,7 @@ mpTeamProvider.selectedMultiRole = mpTeamProvider.roleMultiSelectController.valu
                         height: 20.h,
                       ),
                       BahamasTextWidget(
-                          text: "Select Member Role", color: AppColors.blackBlue, fontSize: 14.sp, fontWeight: FontWeight.w600),
+                          text: "Assign Role", color: AppColors.blackBlue, fontSize: 14.sp, fontWeight: FontWeight.w600),
                       SizedBox(height: 10.h),
                       Container(
                         decoration: BoxDecoration(
@@ -154,6 +156,8 @@ mpTeamProvider.selectedMultiRole = mpTeamProvider.roleMultiSelectController.valu
                               // multiSelectController: mpTeamProvider.roleMultiSelectController,
                               initialItems: mpTeamProvider.selectedMultiRole,
 // initialItems: mpTeamProvider.roleMultiSelectController.value,
+                              hintText: "Select Role",
+
                               onListChanged: (values) {
 log("$values selected");
                                 mpTeamProvider.selectedMultiRole = values;
@@ -203,7 +207,7 @@ log("$values selected");
                       //   // controller: authProvider.emailController,
                       // ),
                       SizedBox(
-                        height: h * 0.8,
+                        height: h * 0.3,
                       ),
                       mpTeamProvider.isLoading ? Center(child: CircularProgressIndicator(),):BahamasButton(
                         height: 55,

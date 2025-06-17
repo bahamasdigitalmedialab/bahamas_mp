@@ -11,27 +11,30 @@ class HomeProvider with ChangeNotifier {
    HomeDataModel? _homeData;
   bool _isLoading = false;
   bool get isLoading => _isLoading;
+  setLoading(bool value){
+    _isLoading = value;
+    notifyListeners();
+  }
   HomeDataModel? get homeData => _homeData;
 String dateSelected = "2025-05-20";
 
-  Future<void> fetchHome(BuildContext context,) async {
-    _isLoading = true;
-    notifyListeners();
+  Future<void> fetchHome(BuildContext context) async {
+ setLoading(true);
 
     final result = await HomeRepository().fetchHomeData(dateSelected);
 
 
-
+ log("fetch home data called && rsponse is ${result?.status}");
     if (result != null && result.status == 200) {
-      _isLoading = false;
-      log("${result.data.todayEventList?.length}");
       _homeData = result;
-      notifyListeners();
+      log("home Data loaded ==> ${_homeData.toString()}");
+   setLoading(false);
+   notifyListeners();
     } else {
-      log("${result?.data.todayEventList?.length}");
       Utils.toastMessage("Failed to load home data");
     }
-
+ setLoading(false);
     notifyListeners();
+    // notifyListeners();
   }
 }
