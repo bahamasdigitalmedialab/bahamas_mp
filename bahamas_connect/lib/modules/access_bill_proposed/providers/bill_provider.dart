@@ -1,0 +1,139 @@
+import 'dart:developer';
+import 'dart:io';
+
+import 'package:bahamas_connect/core/services/repository/billproposal_repository.dart';
+import 'package:bahamas_connect/main.dart';
+import 'package:flutter/cupertino.dart';
+import 'package:flutter/material.dart';
+import 'package:http/http.dart' as http;
+import 'package:open_file/open_file.dart';
+import 'package:path_provider/path_provider.dart';
+import '../../../core/utils/utils.dart';
+import '../models/bill_proposal_list_model.dart';
+import '../models/proposal_detail_model.dart';
+
+class BillProposalsProvider extends ChangeNotifier {
+  bool _isLoading = false;
+  bool get isLoading => _isLoading;
+  setLoading(bool value){
+    _isLoading = value;
+  }
+  String assignToId= "";
+  bool _buttonLoading = false;
+  bool get buttonLoading => _buttonLoading;
+  setButtonLoading(bool value){
+    _buttonLoading = value;
+    notifyListeners();
+  }
+  BillProposalModel? _proposalList;
+  BillProposalModel? get proposalList => _proposalList;
+  BillProposalDetailModel? _proposalDetail;
+  BillProposalDetailModel? get proposalDetail => _proposalDetail;
+
+  Future<void> downloadAndSavePdf(String url) async {
+    setButtonLoading(true);
+    final response = await http.get(Uri.parse(url));
+    final documentDirectory = await getApplicationDocumentsDirectory();
+    final localPath = '${documentDirectory.path}/youth-plan.pdf';
+
+    final file = File(localPath);
+    await file.writeAsBytes(response.bodyBytes);
+    if(response.statusCode == 200){
+      setButtonLoading(false);
+      if(localPath.isNotEmpty ){
+        Utils.actionSnackBar("file Downloaded", SnackBarAction(
+          label: "Open",
+
+          onPressed: () {
+            OpenFile.open(localPath); // Opens file using open_file package
+          },
+        )  ,navKey.currentContext!);
+      }else {
+        Utils.snackBar("File Not Downloaded", navKey.currentContext!);
+      }
+      notifyListeners();
+    }else {
+      Utils.toastMessage("Error Download File");
+    }
+
+notifyListeners();
+  }
+
+
+
+  Future<void> billProposalList() async {
+    setLoading(true);
+    final result = await ProposalRepo().proposalList();
+    if (result != null && result.status == 200) {
+      _proposalList = result;
+      setLoading(false);
+      notifyListeners();
+    }
+    else {
+      Utils.toastMessage("Failed to fetch Bill proposal List");
+    }
+    setLoading(false);
+    notifyListeners();
+  }
+  Future<void> fetchProposalDetail(String id) async {
+    setLoading(true);
+    final result = await ProposalRepo().proposalDetail(id);
+    if (result?.status == 200 && result?.statusText == "SUCCESS") {
+      _proposalDetail = result;
+      setLoading(false);
+      notifyListeners();
+    }
+    else {
+      Utils.toastMessage("Failed to fetch Bill proposal Detail");
+      setLoading(false);
+
+    }
+    // setLoading(false);
+    notifyListeners();
+  }
+  Future<void> changeProposalStatus(String id, String stageName) async {
+    setButtonLoading(true);
+    final result = await ProposalRepo().changeProposalStatus(id, stageName);
+    if (result?.status == 200 && result?.statusText == "SUCCESS") {
+
+      setButtonLoading(false);
+      notifyListeners();
+    }
+    else {
+      Utils.toastMessage("Failed to Change Proposal Status");
+      setButtonLoading(false);
+
+    }
+    // setLoading(false);
+    notifyListeners();
+  }
+  Future<void> assignProposal(String proposalId, String memberId) async {
+    setButtonLoading(true);
+    final result = await ProposalRepo().assignProposal(proposalId, memberId);
+    log("This is assign proposal Provideer result ==> ${result?.statusText}");
+    if (result?.status == 200 && result?.statusText == "SUCCESS") {
+      setButtonLoading(false);
+
+Utils.greentoastMessage("Successfully Assign the Proposal");
+
+      // notifyListeners();
+    }
+    else {
+      Utils.toastMessage("Failed to Assign Proposal");
+      setButtonLoading(false);
+
+    }
+    // setLoading(false);
+    notifyListeners();
+  }
+
+
+
+
+
+
+
+
+
+
+}

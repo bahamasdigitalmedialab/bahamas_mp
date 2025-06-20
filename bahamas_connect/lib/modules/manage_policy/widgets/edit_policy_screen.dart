@@ -1,0 +1,243 @@
+import 'dart:developer';
+
+import 'package:animated_custom_dropdown/custom_dropdown.dart';
+import 'package:bahamas_connect/components/Common_appbar.dart';
+import 'package:bahamas_connect/components/bahamas_button.dart';
+import 'package:bahamas_connect/components/bahamas_text_field.dart';
+import 'package:bahamas_connect/components/bahamas_text_widget.dart';
+import 'package:bahamas_connect/main.dart';
+import '../../../core/utils/app_assets.dart';
+import '../../../core/utils/app_colors.dart';
+import 'package:bahamas_connect/modules/manage_policy/provider/policy_provider.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'package:intl/intl.dart';
+import 'package:provider/provider.dart';
+
+class EditPolicyScreen extends StatefulWidget {
+  String policyId;
+
+  EditPolicyScreen({super.key, required this.policyId});
+
+  @override
+  State<EditPolicyScreen> createState() => _EditPolicyScreenState();
+}
+
+class _EditPolicyScreenState extends State<EditPolicyScreen> {
+  final provider = Provider.of<PolicyProvider>(navKey.currentContext!, listen: false);
+
+  final _formKey = GlobalKey<FormState>();
+
+  @override
+  void initState() {
+    // TODO: implement initState
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final provider = Provider.of<PolicyProvider>(context, listen: false);
+      provider.fetchPolicyDetail(widget.policyId);
+      provider.titleController;
+      provider.descriptionController;
+      provider.contentController;
+    },);
+    super.initState();
+  }
+  @override
+  Widget build(BuildContext context) {
+    final policyProvider = context.watch<PolicyProvider>();
+    return Scaffold(
+      appBar: CommonAppbar(title:'Edit Policy'),
+      body: SingleChildScrollView(
+        keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+        child: Padding(
+          padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 20.h),
+          child: Form(
+            key: _formKey,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                BahamasTextFormField(
+                  label: "Policy Title",
+                  hintText: "Enter policy title",
+                  controller: policyProvider.titleController,
+
+                  validator: (value) {
+                    if(value!.isEmpty){
+                      return "Please Enter Policy Title";
+                    }
+                    return null;
+
+                  },
+                  // inputFormatters: [LengthLimitingTextInputFormatter(15)],
+                ),
+                BahamasTextFormField(
+                  label: "Policy Description",
+                  hintText: "Enter small description",
+                  maxLines: 5,
+                  controller: policyProvider.descriptionController,
+                  contentPadding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 7.h),
+                  validator: (value) {
+                    if(value!.isEmpty){
+                      return "Please Enter Policy Description";
+                    }
+                    return null;
+
+                  },
+                ),
+                BahamasTextFormField(
+                  label: "Full Policy Content",
+                  hintText: "Enter policy content",
+                  maxLines: 5,
+                  inputFormatters: [LengthLimitingTextInputFormatter(300)],
+                  onChanged: (val) {
+                    policyProvider.policyProviderSS();
+                  },
+                  validator: (value) {
+                    if(value!.isEmpty){
+                      return "Please Enter Policy Content";
+                    }
+                    return null;
+
+                  },
+                  controller: context.read<PolicyProvider>().contentController,
+                  contentPadding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 7.h),
+                ),
+                SizedBox(height: 10.h),
+                Row(
+                  children: [
+                    Image.asset(AppAssets.iconEmoji, height: 12.w, width: 12.w),
+                    SizedBox(width: 15.w),
+                    Image.asset(AppAssets.iconHess, height: 12.w, width: 12.w),
+                    SizedBox(width: 15.w),
+                    Image.asset(AppAssets.iconChane, height: 12.w, width: 12.w),
+                    Spacer(),
+                    Consumer<PolicyProvider>(
+                      builder: (BuildContext context, controller, Widget? child) =>
+                          Text("${controller.policyContentController.text.length}/300", style: GoogleFonts.montserrat(fontSize: 13.sp, fontWeight: FontWeight.w500, color: AppColors.grey)),
+                    )
+                  ],
+                ),
+                SizedBox(height: 20.h),
+                BahamasTextWidget(text: "Category Tags", color: AppColors.blackBlue, fontSize: 14.sp, fontWeight: FontWeight.w600),
+                SizedBox(height: 10.h),
+                Consumer<PolicyProvider>(
+                  builder: (BuildContext context, controller, Widget? child) {
+                    return Container(
+                      decoration: BoxDecoration(
+                        color: AppColors.white,
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.grey.withOpacity(0.4),
+                            blurRadius: 4,
+                            offset: Offset(0, 0),
+                          ),
+                        ],
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: Padding(
+                          padding: EdgeInsets.symmetric(horizontal: 15.w),
+                          child:
+                          CustomDropdown<String>.multiSelect(
+                            hintText: "Select Role",
+initialItems:policyProvider.categoryTags,
+                            onListChanged: (values) {
+                              log("Selected roles: $values");
+                              policyProvider.categoryTags = values;
+                              log("Selected roles: ${policyProvider.categoryTags}");// Make sure you have this field
+                            },
+
+                            // controller: mpTeamProvider.roleMultiSelectController,
+                            listValidator: (selected) =>
+                            selected == null ? "Please select a role" : null,
+                            items: policyProvider.categoryList,
+                            //   onChanged: (p0) {
+                            //   log("this is selected value $p0");
+                            //   mpTeamProvider.roleController.text = p0!;
+                            //   mpTeamProvider.selectedRole = p0;
+                            //   // mpTeamProvider.setSelectedRole(p0!);
+                            // },
+                          )
+                        // DropdownButton(
+                        //   hint: Text('Radio'),
+                        //   isExpanded: true,
+                        //   underline: SizedBox(),
+                        //   value:'',
+                        //   icon: Icon(Icons.keyboard_arrow_down_outlined, color: AppColors.blackBlue, size: 27.r),
+                        //   items: [
+                        //
+                        //   ],
+                        //   onChanged: (value) {
+                        //
+                        //   },
+                        // ),
+                      ),
+                    );
+
+
+                  },
+                ),
+                SizedBox(height: 20.h),
+                BahamasTextWidget(text: "Effective Date", color: AppColors.blackBlue, fontSize: 14.sp, fontWeight: FontWeight.w600),
+                SizedBox(height: 10.h),
+                Consumer<PolicyProvider>(
+                  builder: (BuildContext context, controller, Widget? child) {
+                    return Container(
+                      decoration: BoxDecoration(
+                        color: AppColors.white,
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.grey.withOpacity(0.4),
+                            blurRadius: 4,
+                            offset: Offset(0, 0),
+                          ),
+                        ],
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: Padding(
+                        padding: EdgeInsets.symmetric(horizontal: 15.w, vertical: 17.h),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            BahamasTextWidget(
+                                text: controller.selectedDate != null ? DateFormat('dd MMM yyyy').format(controller.selectedDate!) : "Select date",
+                                color: controller.selectedDate != null ? AppColors.blackBlue : AppColors.placeholder,
+                                fontSize: 14.sp,
+                                fontWeight: FontWeight.w500),
+                            GestureDetector(onTap: () => controller.pickDate(context), child: Image.asset(AppAssets.iconCalender2, height: 20.w, width: 20.w)),
+                          ],
+                        ),
+                      ),
+                    );
+                  },
+                ),
+                SizedBox(height: 30.h),
+                policyProvider.isButtonLoading ? Center(child: CircularProgressIndicator(),): BahamasButton(
+                    textStyle: GoogleFonts.montserrat(
+                      color: AppColors.white,
+                      fontWeight: FontWeight.w700,
+                      fontSize: 16.sp,
+                    ),
+                    radius: BorderRadius.circular(100.r),
+                    onTap: () {
+                      if(_formKey.currentState?.validate() ?? false){
+                        policyProvider.editPolicy(widget.policyId);
+                      }
+                    },
+                    buttonText: 'Edit'),
+                SizedBox(height: 40.h),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+  @override
+  void dispose() {
+    // TODO: implement dispose
+
+    provider.disponseValue();
+    super.dispose();
+  }
+}
