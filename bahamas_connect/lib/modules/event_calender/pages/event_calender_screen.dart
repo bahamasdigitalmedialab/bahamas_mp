@@ -281,35 +281,35 @@ imageUrl:   imageUrl ?? "",
                   ),
                 ),
               ),
-              Positioned(
-                bottom: 5,
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                  child: Row(
-                    children: List.generate(
-                      6,
-                      (index) => Container(
-                        margin: EdgeInsets.only(right: 5),
-                        width: 47,
-                        height: 47,
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(5),
-                          border: Border.all(color: AppColors.white, width: 1),
-                        ),
-                        child: ClipRRect(
-                          borderRadius: BorderRadius.circular(5),
-                          child: Image.asset(
-                            AppAssets.banner1,
-                            width: 47,
-                            height: 47,
-                            fit: BoxFit.cover,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              )
+              // Positioned(
+              //   bottom: 5,
+              //   child: Padding(
+              //     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              //     child: Row(
+              //       children: List.generate(
+              //         6,
+              //         (index) => Container(
+              //           margin: EdgeInsets.only(right: 5),
+              //           width: 47,
+              //           height: 47,
+              //           decoration: BoxDecoration(
+              //             borderRadius: BorderRadius.circular(5),
+              //             border: Border.all(color: AppColors.white, width: 1),
+              //           ),
+              //           child: ClipRRect(
+              //             borderRadius: BorderRadius.circular(5),
+              //             child: Image.asset(
+              //               AppAssets.banner1,
+              //               width: 47,
+              //               height: 47,
+              //               fit: BoxFit.cover,
+              //             ),
+              //           ),
+              //         ),
+              //       ),
+              //     ),
+              //   ),
+              // )
             ],
           ),
           hSizedBox1,
@@ -464,31 +464,31 @@ imageUrl:   imageUrl ?? "",
                                           width: 300.h,
                                           child: eventProvider.isLoading ? Center(child: SizedBox(
                                               height: 25, width: 25,
-                                              child: CircularProgressIndicator())):Expanded(flex: 1,
-                                            child: Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                                              children: [
-                                                BahamasButton(
-                                                  height: 40.h,
-                                                  width: 100.h,
-                                                  textStyle: GoogleFonts.montserrat(fontSize: 14.sp, fontWeight: FontWeight.w700, color: AppColors.white),
-                                                  radius: BorderRadius.circular(50.r),
-                                                  onTap: () {
-                                                    eventProvider.submitRsvp('Yes', id);
-                                                  },
-                                                  buttonText: 'Yes',
-                                                ),
-                                                BahamasButton(
-                                                  height: 40.h,
-                                                  width: 100.h,
-                                                  textStyle: GoogleFonts.montserrat(fontSize: 14.sp, fontWeight: FontWeight.w700, color: AppColors.white),
-                                                  radius: BorderRadius.circular(50.r),
-                                                  onTap: () {
-                                                    eventProvider.submitRsvp('No', id);
-                                                  },
-                                                  buttonText: 'No',
-                                                ),
-                                              ],
-                                            ),
+                                              child: CircularProgressIndicator())):
+                                          Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+
+                                            children: [
+                                              BahamasButton(
+                                                height: 40.h,
+                                                width: 100.h,
+                                                textStyle: GoogleFonts.montserrat(fontSize: 14.sp, fontWeight: FontWeight.w700, color: AppColors.white),
+                                                radius: BorderRadius.circular(50.r),
+                                                onTap: () {
+                                                  eventProvider.submitRsvp('Yes', id);
+                                                },
+                                                buttonText: 'Yes',
+                                              ),
+                                              BahamasButton(
+                                                height: 40.h,
+                                                width: 100.h,
+                                                textStyle: GoogleFonts.montserrat(fontSize: 14.sp, fontWeight: FontWeight.w700, color: AppColors.white),
+                                                radius: BorderRadius.circular(50.r),
+                                                onTap: () {
+                                                  eventProvider.submitRsvp('No', id);
+                                                },
+                                                buttonText: 'No',
+                                              ),
+                                            ],
                                           ),
                                         );
                                       },

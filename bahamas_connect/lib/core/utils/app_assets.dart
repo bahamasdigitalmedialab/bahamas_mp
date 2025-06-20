@@ -28,6 +28,9 @@ class AppAssets {
   static const String fileIcon = 'assets/icons/file.png';
   static const String gpsIcon = 'assets/icons/gps.png';
   static const String liveDotIcon = 'assets/icons/live.png';
+  static const String search2 = 'assets/icons/search2.png';
+  static const String archive = 'assets/icons/archived.png';
+
 
   // IMAGES
   static const String onBoarding1 = 'assets/images/onBoarding1.png';

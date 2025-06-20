@@ -110,7 +110,7 @@ class _SigninScreenState extends State<SigninScreen> {
                     BahamasTextFormField(
                       label: "Email Address",
                       hintText: "Enter Email address",
-
+keyboardType: TextInputType.emailAddress,
                       inputFormatters: [LengthLimitingTextInputFormatter(25)],
                       prefixIcon: Container(
                         padding: EdgeInsets.symmetric(vertical: 14),
@@ -245,23 +245,23 @@ class _SigninScreenState extends State<SigninScreen> {
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        hSizedBox2,
-                        Center(
-                          child: InkWell(
-                            onTap: () async {
-// await sp?.putString(LocalConfig.token, "SignIn");
-//                              await Navigator.pushNamedAndRemoveUntil(
-//                                 navKey.currentContext!,
-//                                 AppRoutes.dashboard,
-//                                     (route) => false,
-//                               );
-                            },
-                            child: BahamasTextWidget(
-                              text: "Continue as Guest",
-                              decoration: TextDecoration.underline,
-                            ),
-                          ),
-                        ),
+//                         hSizedBox2,
+//                         Center(
+//                           child: InkWell(
+//                             onTap: () async {
+// // await sp?.putString(LocalConfig.token, "SignIn");
+// //                              await Navigator.pushNamedAndRemoveUntil(
+// //                                 navKey.currentContext!,
+// //                                 AppRoutes.dashboard,
+// //                                     (route) => false,
+// //                               );
+//                             },
+//                             child: BahamasTextWidget(
+//                               text: "Continue as Guest",
+//                               decoration: TextDecoration.underline,
+//                             ),
+//                           ),
+//                         ),
                         hSizedBox2,
                         Center(
                           child: RichText(

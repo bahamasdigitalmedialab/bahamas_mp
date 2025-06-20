@@ -71,11 +71,12 @@ void clearFormData(){
   notifyListeners();
   log("this is selected image address ==> ${imageFile?.path}");
 }
-  void setStartEndDate(String value, String date , String time){
+  void setStartEndDate(String value,){
     startEndDateTime = value;
-    eventDate = date;
-    eventTime = time;
-eventDateController.text ="$value $date $time";
+    // eventDate = date;
+    // eventTime = time;
+// eventDateController.text ="$value $date $time";
+eventDateController.text =value;
     notifyListeners();
   }
 
@@ -143,7 +144,6 @@ setVenueController(String value ){
       response= response;
       if(response.status == "true"){
         setImageFile(file);
-
 log("file uploaded successfully");
       }
       // Print full response for debugging
@@ -165,21 +165,24 @@ log("file uploaded successfully");
 final title = eventTitleController.text;
 final description = descriptionController.text;
     final response = await eventRepo.createEvent(title, venue, category , eventDate, eventTime ,description,);
-    log("response in provider ==> ${response?.status}");
-    if(response?.status == 200 || response?.status == 201 && response?.statusText == "SUCCESS"){
+    log("response in provider ==> ${response?.status} and status ${response?.statusText}");
+    if(response?.status == 201 && response?.statusText == "SUCCESS"){
 sp?.putString(LocalConfig.feedbackEventId, response?.id);
 
       // _eventListModel = response;
 
 
  Utils.greentoastMessage("Event Created Successfully");
-   
-      Navigator.pushNamed(navKey.currentContext!, AppRoutes.eventCalender);
-clearFormData();
 setLoading(false);
+
+      Navigator.pop(navKey.currentContext!);
+clearFormData();
 notifyListeners();
-    }
+    } else {
     Utils.toastMessage("Failed To Create Event");
+    setLoading(false);
+
+    }
     setLoading(false);
     notifyListeners();
 
@@ -189,15 +192,19 @@ notifyListeners();
   Future<void> submitRsvp(String key, String eventId) async {
     setLoading(true);
     final eventRepo = EventRepository();
-
     final response = await eventRepo.submitRsvp(key, eventId);
     log("response in provider ==> ${response?.status}");
     if(response?.status == 200 ){
-
       setLoading(false);
+      Utils.greentoastMessage("SuccessFully Submitted RSVP");
       Navigator.pop(navKey.currentContext!);
     }
-    setLoading(false);
+    else {
+      setLoading(false);
+      Utils.toastMessage("Failed to Submitted RSVP");
+
+    }
+    notifyListeners();
   }
 
   Future<void> fetchCategoryList() async {
@@ -249,7 +256,7 @@ notifyListeners();
     setLoading(true);
 notifyListeners();
 
-  final response = await eventRepo.fetchEventList("filter=upcoming");
+  final response = await eventRepo.fetchEventList("");
   log("response in provider ==> ${response?.status}");
   if(response?.status == 200 ){
     _upcomingEventList = response;

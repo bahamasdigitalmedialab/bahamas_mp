@@ -13,25 +13,31 @@ class PollsScreen extends StatefulWidget {
 }
 
 class _PollsScreenState extends State<PollsScreen> {
+  @override
+  void initState() {
+    // TODO: implement initState
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final provider = Provider.of<PollsAndSurveysProvider>(context, listen: false);
+      provider.fetchPolls();
+    },);
+    super.initState();
+  }
 
   @override
   Widget build(BuildContext context) {
 
     return Scaffold(
-      body: SingleChildScrollView(
-        child: Consumer<PollsAndSurveysProvider>(builder: (context, pollsAndSurveysProvider, child)  {
-        final polls = pollsAndSurveysProvider.pollsModel?.docs ?? [];
-        
-          return pollsAndSurveysProvider.isLoading ? Center(child: CircularProgressIndicator(),) :Padding(
-            padding: EdgeInsets.only(left: 16.w, right: 16.w, top: 20.h, bottom: 80.h),
-            child:
-          RefreshIndicator(
-            onRefresh: () {
-              return  pollsAndSurveysProvider.fetchPolls();
-            },
-            child: Expanded(
-              child: ListView(shrinkWrap: true,
-
+      body: Consumer<PollsAndSurveysProvider>(builder: (context, pollsAndSurveysProvider, child)  {
+      final polls = pollsAndSurveysProvider.pollsModel?.docs ?? [];
+        return pollsAndSurveysProvider.isLoading ? Center(child: CircularProgressIndicator(),) :Padding(
+          padding: EdgeInsets.only(left: 16.w, right: 16.w, top: 20.h, bottom: 80.h),
+          child:SingleChildScrollView(
+            child: RefreshIndicator(
+              onRefresh: () {
+                return  pollsAndSurveysProvider.fetchPolls();
+              },
+              child: Column(
+                // shrinkWrap: true,
                 children: [
                   if(polls.isEmpty)
                   SizedBox(
@@ -41,7 +47,7 @@ class _PollsScreenState extends State<PollsScreen> {
                   ListView.builder(
                     shrinkWrap: true,
                      physics: NeverScrollableScrollPhysics(),
-                     itemCount: polls.length,
+                     itemCount: polls.length ?? 0,
                      itemBuilder: (context, index) {
                        var data = polls[index];
                        return PollsAndSurveyListDetails(index : index + 1,data: data, isPoll: true, text: 'Poll');
@@ -51,11 +57,9 @@ class _PollsScreenState extends State<PollsScreen> {
               ),
             ),
           )
-        
-          );
-        },
-        
-        ),
+        );
+      },
+
       ),
     );
   }

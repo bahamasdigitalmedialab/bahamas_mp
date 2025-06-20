@@ -7,6 +7,7 @@ import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:provider/provider.dart';
 import 'package:location/location.dart'as location_plugin;
 
+
 import '../../../core/utils/utils.dart';
 class MapPickerScreen extends StatefulWidget {
   @override

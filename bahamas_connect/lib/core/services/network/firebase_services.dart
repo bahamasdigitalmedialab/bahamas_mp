@@ -1,72 +1,99 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
-import '../../../modules/massage/models/user_model.dart';
+import 'package:firebase_storage/firebase_storage.dart';
+import 'package:image_picker/image_picker.dart';import 'dart:io';
 
 class FirebaseService {
-  final CollectionReference users =
-  FirebaseFirestore.instance.collection('users');
-
-  Future<void> createUser(ChatUser user) async {
-    await users.doc(user.id).set(user.toMap());
-  }
+  final CollectionReference users = FirebaseFirestore.instance.collection('users');
+  final CollectionReference chats = FirebaseFirestore.instance.collection('chats');
 
   Stream<QuerySnapshot> getAllUsers(String currentUserId) {
     return users.where('uid', isNotEqualTo: currentUserId).snapshots();
   }
 
-  Stream<QuerySnapshot> getChatMessages(String currentUser, String otherUser) {
-    return FirebaseFirestore.instance
-        .collection('chats')
-        .where('participants', arrayContains: currentUser)
-        .where('participants', arrayContains: otherUser)
-        .snapshots();
-  }
+  Stream<DocumentSnapshot> getChat(String chatId) {
+    return chats.doc(chatId).snapshots();
+  }Future<void> archiveChat(String chatId, String userId) async {
+    final DocumentReference chatRef = FirebaseFirestore.instance.collection('chats').doc(chatId);
+    final DocumentSnapshot snapshot = await chatRef.get();
 
-  Future<void> sendMessage(String chatId, Map<String, dynamic> data) async {
-    if (chatId.isEmpty) {
-      final docRef = FirebaseFirestore.instance.collection('chats').doc();
-      await docRef.set({
-        'participants': [data['senderId'], data['receiverId']],
-      });
-      await docRef.collection('messages').add(data);
-    } else {
-      await FirebaseFirestore.instance
-          .collection('chats')
-          .doc(chatId)
-          .collection('messages')
-          .add(data);
+    if (snapshot.exists) {
+      final data = snapshot.data() as Map<String, dynamic>;
+      final archivedMap = Map<String, bool>.from(data['archived'] ?? {});
+      archivedMap[userId] = true;
+
+      await chatRef.update({'archived': archivedMap});
     }
   }
 
-  Future<void> markAsRead(String chatId, String messageId) async {
-    await FirebaseFirestore.instance
-        .collection('chats')
-        .doc(chatId)
-        .collection('messages')
-        .doc(messageId)
-        .update({'isRead': true});
-  }
-  Future<void> deleteMessage(String chatId, String messageId) async {
-    await FirebaseFirestore.instance
-        .collection('chats')
-        .doc(chatId)
-        .collection('messages')
-        .doc(messageId)
-        .delete();
-  }
-  Stream<QuerySnapshot> getMessages(String chatId) {
-    return FirebaseFirestore.instance
-        .collection('chats')
-        .doc(chatId)
-        .collection('messages')
-        .orderBy('timestamp', descending: false)
-        .snapshots();
+  Future<void> unarchiveChat(String chatId, String userId) async {
+    final DocumentReference chatRef = FirebaseFirestore.instance.collection('chats').doc(chatId);
+    final DocumentSnapshot snapshot = await chatRef.get();
+
+    if (snapshot.exists) {
+      final data = snapshot.data() as Map<String, dynamic>;
+      final archivedMap = Map<String, bool>.from(data['archived'] ?? {});
+      archivedMap.remove(userId);
+
+      await chatRef.update({'archived': archivedMap});
+    }
   }
 
-  Future<void> sendMessageToChat(String chatId, Map<String, dynamic> data) async {
+  Stream<QuerySnapshot> getMessages(String chatId) {
+    return chats.doc(chatId).collection('messages').orderBy('timestamp').snapshots();
+  }
+
+  Future<void> sendMessage(String chatId, Map<String, dynamic> data) async {
+    final chatRef = FirebaseFirestore.instance.collection('chats').doc(chatId);
+    final DocumentSnapshot snapshot = await chatRef.get();
+
+    if (!snapshot.exists) {
+      await chatRef.set({
+        'participants': [data['senderId'], data['receiverId']],
+        'lastMessage': data['message'],
+        'lastMessageTime': data['timestamp'],
+        'perUserUnreadCount': {
+          data['receiverId']: 1
+        },
+      });
+    } else {
+      final dataMap = snapshot.data() as Map<String, dynamic>;
+      final Map<String, int> unreadCounts = Map<String, int>.from(dataMap['perUserUnreadCount'] ?? {});
+      unreadCounts[data['receiverId']] = (unreadCounts[data['receiverId']] ?? 0) + 1;
+
+      await chatRef.update({
+        'lastMessage': data['message'],
+        'lastMessageTime': data['timestamp'],
+        'perUserUnreadCount': unreadCounts,
+      });
+    }
+
     await FirebaseFirestore.instance
         .collection('chats')
         .doc(chatId)
         .collection('messages')
         .add(data);
+  }
+
+  Future<void> markMessagesAsRead(String chatId, String currentUserId) async {
+    final chatRef = FirebaseFirestore.instance.collection('chats').doc(chatId);
+    final DocumentSnapshot snapshot = await chatRef.get();
+
+    if (snapshot.exists) {
+      final data = snapshot.data() as Map<String, dynamic>;
+      final Map<String, int> unreadCounts = Map<String, int>.from(data['perUserUnreadCount'] ?? {});
+
+      unreadCounts[currentUserId] = 0;
+
+      await chatRef.update({'perUserUnreadCount': unreadCounts});
+    }
+  }
+
+  Future<String> uploadImage(XFile image) async {
+    final storageRef = FirebaseStorage.instance.ref();
+    final imagePath = 'chat_images/${DateTime.now().millisecondsSinceEpoch}.jpg';
+    final imageRef = storageRef.child(imagePath);
+
+    await imageRef.putFile(File(image.path));
+    return await imageRef.getDownloadURL();
   }
 }

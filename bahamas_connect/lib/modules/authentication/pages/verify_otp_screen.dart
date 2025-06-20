@@ -121,10 +121,14 @@ class _VerifyOtpScreenState extends State<VerifyOtpScreen> {
                     hSizedBox2,
                     Pinput(
                       length: 4,
+
                       defaultPinTheme: defaultPinTheme,
                       focusedPinTheme: focusedPinTheme,
                       submittedPinTheme: submittedPinTheme,
                       showCursor: true,
+mouseCursor:WidgetStateMouseCursor.textable,
+                      autofocus: true,
+                      enabled: true,
                       preFilledWidget: Text("-"),
                       keyboardType: TextInputType.phone,
                       controller: authProvider.otpController,

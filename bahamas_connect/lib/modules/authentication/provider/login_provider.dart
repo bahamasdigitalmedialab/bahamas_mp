@@ -89,6 +89,8 @@ class LoginProvider extends ChangeNotifier{
       'email': user.email,
       'image': user.image,
       'fcmToken': fcmToken,
+      'isOnline': true,
+      'lastActive': FieldValue.serverTimestamp(),
     });
   }
   Future<void> login(BuildContext context) async {
@@ -145,7 +147,7 @@ log("account Approval ==> Account is Approved");
 
 
 sp?.putString(LocalConfig.loginType, response.user!.type);
-          // await saveUserToFirestore(User!, fcmtoken);
+          await saveUserToFirestore(User!, fcmtoken);
            Navigator.pushNamedAndRemoveUntil(
             navKey.currentContext!,
             AppRoutes.dashboard,
@@ -156,7 +158,7 @@ sp?.putString(LocalConfig.loginType, response.user!.type);
         return;
       } else {
         // Show error dialog
-        Utils.greentoastMessage(response.message);
+        Utils.toastMessage(response.message);
         // CustomSnackbar.redShowSnackBar("Error", response.message);
 
         // _showErrorDialog(context, "Else Login Failed", response.message);

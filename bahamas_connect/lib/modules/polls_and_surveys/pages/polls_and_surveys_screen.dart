@@ -24,12 +24,12 @@ class _PollsAndSurveysScreenState extends State<PollsAndSurveysScreen> with Tick
   @override
   void initState() {
     // TODO: implement initState
-    super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      final pollsSurveys = Provider.of<PollsAndSurveysProvider>(context , listen: false);
+      final pollsSurveys = Provider.of<PollsAndSurveysProvider>(context ,listen: false);
       pollsSurveys.fetchPolls();
       pollsSurveys.fetchSurveys();
     },);
+    super.initState();
   }
   @override
   Widget build(BuildContext context) {
@@ -158,7 +158,7 @@ class _PollsAndSurveysScreenState extends State<PollsAndSurveysScreen> with Tick
           ],
         ),
       ),
-      body: Consumer(builder: (context, value, child) {
+      body: Consumer<PollsAndSurveysProvider>(builder: (context, value, _) {
         return Column(
           children: [
             TabBar(

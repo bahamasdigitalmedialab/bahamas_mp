@@ -1,12 +1,13 @@
-import 'package:flutter/material.dart';
-
 class ChatListItem {
   final String userId;
   final String name;
   final String image;
   final String? lastMessage;
   final int currentUserUnreadCount;
-  final DateTime? lastMessageTime;
+  final DateTime lastMessageTime;
+  final bool isArchived; // ✅ Add this
+  final bool isOnline;
+  final DateTime? lastSeen;
 
   ChatListItem({
     required this.userId,
@@ -14,6 +15,9 @@ class ChatListItem {
     required this.image,
     this.lastMessage,
     required this.currentUserUnreadCount,
-    this.lastMessageTime,
+    required this.lastMessageTime,
+    required this.isArchived, // ✅ Required
+    required this.isOnline,
+    this.lastSeen,
   });
 }

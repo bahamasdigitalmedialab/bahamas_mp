@@ -99,10 +99,89 @@ policyProvider.fetchPolicyList();
           title: "Manage Policy",
           actions: Padding(
             padding: EdgeInsets.only(right: 16.w),
-            child: Image.asset(
-              AppAssets.iconManageFilter,
-              width: 48.w,
-              height: 48.w,
+            child: InkWell(
+onTap: () {
+  showDialog(
+    context: context,
+    builder: (context) {
+      return AlertDialog(
+        contentPadding: EdgeInsets.symmetric(horizontal: 15..w,vertical: 30.h),
+        backgroundColor: AppColors.white,
+        content: SizedBox(
+          height:210.h,
+          child: Consumer<PolicyProvider>(
+            builder: (BuildContext context, controller, Widget? child) {
+              return Column(
+                children: [
+                  InkWell(
+                    onTap: (){
+                      controller.updateQueType("Archived");
+                      Navigator.pop(context);
+                    },
+                    child: Container(
+                      height: 55.h,
+                      width: double.infinity,
+                      decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(10.r),
+                          color: controller.isSingleQue == "Archived" ?  AppColors.primary : AppColors.white,
+                          border: Border.all(color: AppColors.greyD0D0)),
+                      child: Center(
+                        child: BahamasTextWidget(text: "Archived", fontSize: 15.sp,
+                            fontWeight: FontWeight.w700, color: controller.isSingleQue == "Archived" ?  AppColors.white : AppColors.blackBlue),
+                      ),
+                    ),
+                  ),
+                  SizedBox(height: 20.h),
+                  InkWell(
+                    onTap: (){
+                      controller.updateQueType("Published");
+                      Navigator.pop(context);
+
+                    },
+                    child: Container(
+                      height: 55.h,
+                      width: double.infinity,
+                      decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(10.r),
+                          color: controller.isSingleQue == "Published" ?  AppColors.primary : AppColors.white, border: Border.all(color: AppColors.greyD0D0)),
+                      child: Center(
+                        child: BahamasTextWidget(text: "Published", fontSize: 15.sp, fontWeight: FontWeight.w700,color: controller.isSingleQue == "Published" ?  AppColors.white : AppColors.blackBlue),
+                      ),
+                    ),
+                  ),
+                  SizedBox(height: 20.h),
+
+                  InkWell(
+                    onTap: (){
+                      controller.updateQueType("All");
+                      Navigator.pop(context);
+
+                    },
+                    child: Container(
+                      height: 55.h,
+                      width: double.infinity,
+                      decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(10.r),
+                          color: controller.isSingleQue == "All" ?  AppColors.primary : AppColors.white, border: Border.all(color: AppColors.greyD0D0)),
+                      child: Center(
+                        child: BahamasTextWidget(text: "All", fontSize: 15.sp, fontWeight: FontWeight.w700,color: controller.isSingleQue == "All" ?  AppColors.white : AppColors.blackBlue),
+                      ),
+                    ),
+                  )
+                ],
+              );
+            },
+          ),
+        ),
+      );
+    },
+  );
+},
+              child: Image.asset(
+                AppAssets.iconManageFilter,
+                width: 48.w,
+                height: 48.w,
+              ),
             ),
           )),
       floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
@@ -138,7 +217,7 @@ policyProvider.fetchPolicyList();
         child: Consumer<PolicyProvider>(
 
           builder: (context, policyProvider, child) {
-            final policyListData = policyProvider.policyList;
+            final policyListData = policyProvider.filteredList;
             String getFileNameFromUrl(String url) {
               return Uri.parse(url).path.split('/').last;
             }
@@ -301,7 +380,7 @@ policyProvider.fetchPolicyList();
                                 Row(
                                   children: [
                                     ManageDateAndText(date: changeDateFormatDHA(policyData?.effectiveDate.toString()), text: 'Effective date'),
-                                    SizedBox(width: 10.w),
+                                    SizedBox(width: 7.w),
                                     ManageDateAndText(date: changeDateFormatDHA(policyData?.updatedAt), text: 'Last update'),
                                   ],
                                 ),
@@ -399,8 +478,8 @@ class ManageDateAndText extends StatelessWidget {
             Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                BahamasTextWidget(text: date, textAlign: TextAlign.start, color: AppColors.grey, fontSize: 10.sp, fontWeight: FontWeight.w600),
-                BahamasTextWidget(text: text, textAlign: TextAlign.start, color: AppColors.grey, fontSize: 10.sp, fontWeight: FontWeight.w500),
+                BahamasTextWidget(text: date, textAlign: TextAlign.start, color: AppColors.grey, fontSize: 9.sp, fontWeight: FontWeight.w600),
+                BahamasTextWidget(text: text, textAlign: TextAlign.start, color: AppColors.grey, fontSize: 9.sp, fontWeight: FontWeight.w500),
               ],
             )
           ],

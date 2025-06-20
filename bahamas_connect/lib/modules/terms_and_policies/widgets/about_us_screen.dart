@@ -39,7 +39,10 @@ class _AboutUsScreenState extends State<AboutUsScreen> {
                 children: [
                   Consumer<TermProvider>(builder: (context, value, child) {
                     final data = value.termContent?.data;
-                    return data == null ?Center(child: BahamasTextWidget(text: "No Data Found"),) :Html(data: data.description);
+                    return data == null ?Center(child: BahamasTextWidget(text: "No Data Found"),) :Html(
+                        doNotRenderTheseTags: {"<br>" },
+
+                        data: data.description);
                     // return BahamasTextWidget(
                     //   textAlign: TextAlign.justify,
                     //   text: data?.description,

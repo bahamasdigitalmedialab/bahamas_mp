@@ -19,6 +19,8 @@ class PolicyProvider extends ChangeNotifier {
 
   List<PolicyItem?> _policyList = [];
   List<PolicyItem?> get policyList => _policyList;
+  List<PolicyItem?> _filteredList = [];
+  List<PolicyItem?> get filteredList => _filteredList;
  PolicyDetailData? _policyDetails ;
   PolicyDetailData? get policyDetails => _policyDetails;
 
@@ -32,7 +34,31 @@ class PolicyProvider extends ChangeNotifier {
       notifyListeners(); // 🔥 This makes the UI update as the text changes
     });
   }
-
+  String isSingleQue = "";
+  void updateQueType(String type){
+    isSingleQue = type;
+    filterPolicy(type);
+    notifyListeners();
+  }
+  void filterPolicy(String value){
+    if (value == "All") {
+      _filteredList = _policyList;
+      notifyListeners();
+    }
+    else {
+      final allPolicy = _policyList;
+      _filteredList = allPolicy.where((element) {
+        if (value == "Archived") {
+          final data = element?.status.contains("Archived");
+          return data!;
+        } else {
+          final data = element?.status.contains("Published");
+          return data!;
+        }
+      },).toList();
+    }
+notifyListeners();
+  }
   final List<String> categoryList = ["News", "Article", "Privacy", "Policy",];
   String? category;
   void changeCategory(String categoryS) {
@@ -115,13 +141,15 @@ bool _isLoading = false;
           if(response != null && response.status == 200){
           setLoading(false);
           _policyList = response.data.docs;
+          _filteredList =_policyList;
+          notifyListeners();
           log("Successfully Fetched Policy List ${policyList.length}");
           }else {
             Utils.toastMessage("Failed to Load Policy List");
             log("failed to Fetched Policy List");
+            setLoading(false);
 
    }
-    setLoading(false);
           notifyListeners();
 
   }
@@ -226,7 +254,7 @@ if(categoryTags.isEmpty){
     setButtonLoading(false);
     Utils.greentoastMessage(response.message ?? "Policy created successfully");
     log("Successfully Created New Policy");
-    Navigator.pushNamed(navKey.currentContext!, AppRoutes.managePolicyScreen);
+    Navigator.pop(navKey.currentContext! , AppRoutes.managePolicyScreen);
     disponseValue();
 
   }else {

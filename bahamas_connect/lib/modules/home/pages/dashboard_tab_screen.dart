@@ -71,7 +71,7 @@ if(isAuthenticated == false){
 
       HomeScreen(),
       MPTeamScreen(),
-      MassageScreen(),
+     MessageScreen(),
     ];
     return Consumer<DashboardProvider>(builder: (context, provider, child) {
       return Scaffold(

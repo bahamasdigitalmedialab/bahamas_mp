@@ -38,7 +38,9 @@ class _AccessAnalyticsScreenState extends State<AccessAnalyticsScreen> {
         child: Consumer<AnalyticsProvider>(builder: (context, analyticsProvider, child) {
           final data = analyticsProvider.dashboardAnalytics?.data;
           final metrics = analyticsProvider.dashboardMetrics?.data;
-          return analyticsProvider.isLoading ? Center(child: CircularProgressIndicator(),): Padding(
+          return analyticsProvider.isLoading ? SizedBox(
+              height: MediaQuery.of(context).size.height * 0.8,
+              child: Center(child: CircularProgressIndicator())): Padding(
             padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 20.h),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,

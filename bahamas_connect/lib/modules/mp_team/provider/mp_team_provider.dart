@@ -44,6 +44,10 @@ notifyListeners();
 }
   bool _isLoading = false;
   bool get isLoading => _isLoading;
+  setLoading(bool value){
+    _isLoading = value;
+    notifyListeners();
+  }
 setSelectedValue(dynamic value){
   selectedMultiRole = roleMultiSelectController.value;
   notifyListeners();
@@ -135,8 +139,8 @@ log("$_mpTeamList");
     } else {
       final allMembers = _mpTeamList!.data.docs;
       final filteredList = allMembers
-          .where((member) =>
-      member.name.toLowerCase().contains(query.toLowerCase()) ||
+          .where((member) =>member.roles.toList().where((element) => element.toLowerCase().contains(query.toLowerCase()),).toList().isNotEmpty||
+      member.name.toLowerCase().contains(query.toLowerCase()) || member.roles.toList().contains(query.toLowerCase()) ||
           member.email.toLowerCase().contains(query.toLowerCase()) ||member.email.toLowerCase().contains(query.toLowerCase())
       )
           .toList();
@@ -207,9 +211,8 @@ notifyListeners();
   //Add or Edit Mp Team Member
   Future<void> addTeamMember(MpTeamAddEditModel model) async {
     final apiService = NetworkApiService();
+    setLoading(true);
 
-    _isLoading = true;
-    notifyListeners();
     final result = await MpteamRepo().addMpTeamMember(model);
 
     if (result != null && result.statusText == "SUCCESS" ) {
@@ -222,39 +225,41 @@ notifyListeners();
 
 
       // Optionally refresh list
-      _isLoading = false;
+
       fetchMpTeam();
-      notifyListeners();
+      setLoading(false);
         Navigator.pop(navKey.currentContext!);
 
     } else {
+      setLoading(false);
+
       Utils.toastMessage(result?.statusText ?? "Failed to save member");
     }
-    _isLoading = false ;
-    notifyListeners();
+notifyListeners();
   }
   Future<void> editTeamMember(MpTeamAddEditModel model,memberId) async {
-    _isLoading = true;
-    notifyListeners();
+    setLoading(true);
     final apiService = NetworkApiService();
 
     final result = await MpteamRepo().editMpTeamMember(model , memberId);
 
     if (result != null && result.statusText == "SUCCESS") {
-      Utils.greentoastMessage("Member Status Successfully Changed");
+      Utils.greentoastMessage("Successfully Updated Team Member");
       // CustomSnackbar.greenShowSnackBar('', "Member Status Successfully Changed");
 
       // Utils.toastMessage(result.statusText );
-      _isLoading = false;
-      // Navigator.popAndPushNamed(context, AppRoutes.)
-      notifyListeners();
+      // _isLoading = false;
+      // notifyListeners();
+      setLoading(false);
+      Navigator.pop(navKey.currentContext!);
 // Navigator.pop(navKey.currentContext!);
       // Optionally refresh list
       fetchMpTeam();
     } else {
       Utils.toastMessage(result?.statusText ?? "Failed to save member");
-      _isLoading = false;
-      notifyListeners();
+      setLoading(false);
+
     }
+    notifyListeners();
   }
 }

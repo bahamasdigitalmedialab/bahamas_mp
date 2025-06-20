@@ -1,63 +1,40 @@
-import 'dart:io';
 import 'package:flutter/material.dart';
-import 'package:media_kit/media_kit.dart';
-import 'package:media_kit_video/media_kit_video.dart';
+import 'package:provider/provider.dart';
+import '../../file_upload/provider/file_upload_provider.dart';
+import '../file_preview_widget.dart';
 
-class MediaPreviewScreen extends StatefulWidget {
-  final String mediaUrl;
-  final String mediaType; // 'image', 'video'
-
-  const MediaPreviewScreen({
-    Key? key,
-    required this.mediaUrl,
-    required this.mediaType,
-  }) : super(key: key);
-
-  @override
-  State<MediaPreviewScreen> createState() => _MediaPreviewScreenState();
-}
-
-class _MediaPreviewScreenState extends State<MediaPreviewScreen> {
-  late final Player _player;
-  late final VideoController _controller;
-
-  @override
-  void initState() {
-    super.initState();
-    if (widget.mediaType == 'video') {
-      _player = Player();
-      _controller = VideoController(_player);
-      _player.open(Media(widget.mediaUrl));
-    }
-  }
-
-  @override
-  void dispose() {
-    if (widget.mediaType == 'video') {
-      _player.dispose();
-    }
-    super.dispose();
-  }
-
+class FilePreviewScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
+    final provider = Provider.of<FileUploadProvider>(context);
+    final file = provider.selectedFile;
+
     return Scaffold(
-      backgroundColor: Colors.black,
-      body: Stack(
-        children: [
-          Center(
-            child: widget.mediaType == 'image'
-                ? Image.network(widget.mediaUrl, fit: BoxFit.contain)
-                : Video(controller: _controller),
-          ),
-          SafeArea(
-            child: IconButton(
-              icon: const Icon(Icons.arrow_back),
-              color: Colors.white,
-              onPressed: () => Navigator.pop(context),
-            ),
-          ),
-        ],
+      appBar: AppBar(title: Text("Preview")),
+      body: Center(
+        child: Column(
+          children: [
+            Expanded(child: FilePreviewWidget(file: file)),
+            Padding(
+              padding: const EdgeInsets.all(16.0),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                children: [
+                  ElevatedButton.icon(
+                    onPressed: () => Navigator.pop(context),
+                    icon: Icon(Icons.arrow_back),
+                    label: Text("Back"),
+                  ),
+                  ElevatedButton.icon(
+                    onPressed: () => provider.uploadSelectedFile("image"), // change type as needed
+                    icon: Icon(Icons.cloud_upload),
+                    label: Text("Upload"),
+                  ),
+                ],
+              ),
+            )
+          ],
+        ),
       ),
     );
   }

@@ -3,7 +3,9 @@ import 'package:bahamas_connect/components/bahamas_text_field.dart';
 import 'package:bahamas_connect/components/bahamas_text_widget.dart';
 import 'package:bahamas_connect/components/sizes_box.dart';
 import 'package:bahamas_connect/core/utils/app_assets.dart';
+import 'package:bahamas_connect/main.dart';
 import 'package:bahamas_connect/modules/authentication/provider/authentication_provider.dart';
+import 'package:bahamas_connect/modules/event_calender/pages/create_new_event_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -20,12 +22,21 @@ class ForgotPasswordScreen extends StatefulWidget {
 
 class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
   @override
+  void dispose() {
+    // TODO: implement dispose
+
+    super.dispose();
+  }
+  @override
   Widget build(BuildContext context) {
+    final _formKey = GlobalKey<FormState>();
+
+
     return Scaffold(
       body: Consumer<AuthenticationProvider>(
           builder: (context, authProvider, child) {
         return Form(
-          // key: signinFormKey,
+          key: _formKey,
           child: ListView(
             children: [
               Padding(
@@ -80,6 +91,17 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                       label: "Email Address",
                       hintText: "Enter Email address",
                       inputFormatters: [LengthLimitingTextInputFormatter(35)],
+                      validator: (val) {
+                        if ((val ?? "").isEmpty) {
+                          return "Please enter your email";
+                        }
+                        if (!RegExp(
+                            r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$')
+                            .hasMatch(val!)) {
+                          return "Please enter a valid email";
+                        }
+                        return null;
+                      },
                       prefixIcon: Container(
                         padding: EdgeInsets.symmetric(vertical: 14),
                         height: 40,
@@ -93,14 +115,15 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                     ),
 
                     hSizedBox3,
-                    BahamasButton(
+                   authProvider.isLoading ? Center(child: CircularProgressIndicator(),): BahamasButton(
                       height: 60,
                       radius: BorderRadius.circular(98),
                       width: MediaQuery.of(context).size.width,
                       onTap: () async {
                         authProvider.updateIsRegister(false);
                         authProvider.setUseForValue('ForgetPassword');
-                        await authProvider.sendOtp();
+                  if(formKey.currentState?.validate() ?? true){
+                        await authProvider.sendOtp();}
 
                       },
                       buttonText: "Continue",

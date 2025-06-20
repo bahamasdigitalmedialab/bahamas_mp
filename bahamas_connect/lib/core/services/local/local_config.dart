@@ -23,6 +23,7 @@ class LocalConfig {
   static const loginType = 'Guest';
   static const rememberCred = 'rememberCred';
   static const uploadGovernmentID = 'uploadGovernmentID';
+  static const profileImage = 'profileImage';
   static const uploadedImage = 'uploadImage';
   static const selectConstituency = 'selectConstituency';
   static const token = 'token';
@@ -48,6 +49,7 @@ class LocalDataBase {
   static String? age;
   static String? plan;
   static String? uploadGovernmentID;
+  static String? profileImage;
   static String? selectConstituency;
   static String? image;
   static String? password;

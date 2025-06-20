@@ -61,7 +61,6 @@ class AccessForumsProvider extends ChangeNotifier {
         ),
       );
     }
-
     notifyListeners();
   }
   Future<void> fetchForum(BuildContext context) async {

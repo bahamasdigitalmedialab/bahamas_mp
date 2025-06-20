@@ -1,18 +1,15 @@
-import 'dart:developer';
 import 'dart:io';
 
-import 'package:bahamas_connect/core/services/local/local_config.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:permission_handler/permission_handler.dart';
+import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import '../../../core/utils/app_assets.dart';
-import '../../../main.dart';
+import '../models/chat_model.dart';
 import '../models/message_model.dart';
-import '../provider/chat_provider.dart'; // keep your assets
+import '../provider/chat_provider.dart';
 
 class ChatScreen extends StatefulWidget {
   final String chatId;
@@ -21,7 +18,7 @@ class ChatScreen extends StatefulWidget {
   final String receiverName;
   final String receiverAvatar;
 
-  ChatScreen({
+  const ChatScreen({
     super.key,
     required this.chatId,
     required this.senderId,
@@ -35,102 +32,190 @@ class ChatScreen extends StatefulWidget {
 }
 
 class _ChatScreenState extends State<ChatScreen> {
-  final TextEditingController _messageController = TextEditingController();
-  ChatMessage? _selectedMessageForDeletion;
-  ChatMessage? _selectedMessageForReply;
-  String _replyText = '';
+  late TextEditingController _messageController;
+  XFile? _pickedImage;
+
+  @override
+  void initState() {
+    super.initState();
+    _messageController = TextEditingController();
+  }
 
   @override
   void dispose() {
     _messageController.dispose();
     super.dispose();
   }
-  bool _isImageSelected = false;
-  XFile? _pickedImage;
+  String formatLastActive(DateTime? lastActive) {
+    if (lastActive == null) return 'Offline';
+
+    final now = DateTime.now();
+    final difference = now.difference(lastActive);
+
+    if (difference.inMinutes < 1) return 'Just now';
+    if (difference.inHours < 1) return '${difference.inMinutes} min ago';
+    if (difference.inHours < 24) return '${difference.inHours} hr ago';
+    if (difference.inDays < 7) return '${difference.inDays} day ago';
+    return DateFormat('dd MMM').format(lastActive);
+  }
   Future<void> _pickImage() async {
-    final status = await Permission.storage.request();
-    final XFile? pickedImage = await ImagePicker().pickImage(source: ImageSource.gallery);
-    if (pickedImage != null) {
+    final picker = ImagePicker();
+    final image = await picker.pickImage(source: ImageSource.gallery);
+    if (image != null) {
       setState(() {
-        _pickedImage = pickedImage;
+        _pickedImage = image;
       });
-      log("this is picked imaged address ==> ${_pickedImage?.path}");
     }
   }
-  void _sendMessage() async {
 
-    final chatProvider = Provider.of<ChatProvider>(context, listen: false);
-    final senderId = sp?.getString(LocalConfig.userId);
+  void _sendMessage(BuildContext context) async {
+    final provider = Provider.of<ChatProvider>(context, listen: false);
 
-    if (_messageController.text.isNotEmpty || _pickedImage != null) {
-      String messageText = _messageController.text;
+    final messageText = _messageController.text.trim();
+    if (messageText.isEmpty && _pickedImage == null) return;
 
-      // Prepare message data
-      final messageData = {
-        'senderId': senderId,
-        'receiverId': widget.receiverId,
-        'message': messageText,
-        'isRead': false,
-        'timestamp': DateTime.now().millisecondsSinceEpoch,
-      };
+    final data = {
+      "senderId": widget.senderId,
+      "receiverId": widget.receiverId,
+      "message": messageText,
+      "timestamp": DateTime.now().millisecondsSinceEpoch,
+      "isRead": false,
+    };
 
-      if (_pickedImage != null) {
-
-        final imageUrl = await chatProvider.uploadImageToFirebase(_pickedImage!);
-        log("picked image in ==> ${_pickedImage?.path} and image url is ==> $imageUrl");
-
-        messageData['type'] = 'image';
-        messageData['imageUrl'] = imageUrl;
-      } else {
-        messageData['type'] = 'text';
-        messageData['imageUrl'] = '';
-      }
-log("this is message data $messageData");
-      // Send message
-      await chatProvider.sendMessage(widget.chatId, messageData);
-
-      // Clear inputs
-      _messageController.clear();
-      setState(() {
-        _pickedImage = null;
-      });
-
-      FocusManager.instance.primaryFocus?.unfocus();
+    if (_pickedImage != null) {
+      final imageUrl = await provider.uploadImageToFirebase(_pickedImage!);
+      data['type'] = 'image';
+      data['imageUrl'] = imageUrl;
+    } else {
+      data['type'] = 'text';
+      data['imageUrl'] = '';
     }
+
+    await provider.sendMessage(widget.chatId, data);
+    _messageController.clear();
+    setState(() {
+      _pickedImage = null;
+    });
   }
-@override
-  void initState() {
-    // TODO: implement initState
-    super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      // final chatProvider = Provider.of<ChatProvider>(context,listen: false);
-      // chatProvider.markMessagesAsRead(widget.chatId,widget.senderId);
-    },);
+
+  String formatMessageTime(int timestamp) {
+    final messageTime = DateTime.fromMillisecondsSinceEpoch(timestamp);
+    final now = DateTime.now();
+
+    final today = DateTime(now.year, now.month, now.day);
+    final yesterday = today.subtract(Duration(days: 1));
+    final messageDate = DateTime(messageTime.year, messageTime.month, messageTime.day);
+
+    if (messageDate == today) {
+      return DateFormat('HH:mm').format(messageTime);
+    } else if (messageDate == yesterday) {
+      return 'Yesterday';
+    } else if (messageDate.isAfter(yesterday.subtract(Duration(days: 6)))) {
+    return '${DateFormat('EEEE').format(messageTime)}';
+    } else {
+    return DateFormat('MMM d').format(messageTime);
+    }
+    }
+
+
+  Widget _buildMessage(ChatMessage message) {
+    final isMe = message.senderId == widget.senderId;
+    final formattedTime = formatMessageTime(message.timestamp.millisecondsSinceEpoch);
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 4.0, horizontal: 12.0),
+      child: Align(
+        alignment: isMe ? Alignment.centerRight : Alignment.centerLeft,
+        child: Column(
+          crossAxisAlignment:
+          isMe ? CrossAxisAlignment.end : CrossAxisAlignment.start,
+          children: [
+            Container(
+              constraints: BoxConstraints(maxWidth: MediaQuery.of(context).size.width * 0.7),
+              padding: EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: isMe ? Color(0xFFFCEBE1) : Color(0XFFEAF7FB),
+                borderRadius: isMe ?BorderRadius.only(
+                  topLeft: Radius.circular(10),
+                  bottomRight: Radius.circular(10),
+                  bottomLeft: Radius.circular(10),
+                ) : BorderRadius.only(
+
+                  topRight: Radius.circular(10),
+                  bottomRight: Radius.circular(10),
+                  bottomLeft: Radius.circular(10),
+                ),
+              ),
+              child: Column(
+                // crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  if (message.type == MessageType.image)
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(10),
+                      child: CachedNetworkImage(
+                        imageUrl: message.imageUrl!,
+                        placeholder: (_, __) => Center(child: CircularProgressIndicator()),
+                        errorWidget: (_, __, ___) => Icon(Icons.error),
+                        height: 150,
+                        width: double.infinity,
+                        fit: BoxFit.cover,
+                      ),
+                    ),
+                  if (message.type == MessageType.text)
+                    Text(
+                      message.text,
+                      style: TextStyle(fontSize: 16),
+                    ),
+                  SizedBox(height: 4),
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    mainAxisAlignment: MainAxisAlignment.end,
+                    children: [
+                      Text(
+                        formattedTime,
+                        textAlign: TextAlign.end,
+                        style: TextStyle(fontSize: 12, color: Colors.black54),
+                      ),
+                      SizedBox(width: 4.0),
+                      Icon(
+                        Icons.check,
+                        size: 16.0,
+                        color: Colors.black54,
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
   }
+
   @override
   Widget build(BuildContext context) {
-    final screenWidth = MediaQuery.of(context).size.width;
-    double responsiveSize(double size) => size * (screenWidth / 375);
+    final chatProvider = Provider.of<ChatProvider>(context);
 
     return Scaffold(
       appBar: AppBar(
         automaticallyImplyLeading: false,
         backgroundColor: Colors.white,
-        leading: GestureDetector(
-          onTap: () => Navigator.pop(context),
-          child: Icon(Icons.arrow_back_ios_new_rounded),
+        leading: IconButton(
+          icon: Icon(Icons.arrow_back_ios_new_rounded),
+          onPressed: () => Navigator.pop(context),
         ),
         title: Row(
           mainAxisAlignment: MainAxisAlignment.start,
           children: [
             CircleAvatar(
-              radius: responsiveSize(20),
+              radius: 20,
               backgroundImage: NetworkImage(widget.receiverAvatar),
               child: Align(
                 alignment: Alignment.bottomRight,
                 child: Container(
-                  width: responsiveSize(10),
-                  height: responsiveSize(10),
+                  width: 10,
+                  height: 10,
                   decoration: BoxDecoration(
                     color: Colors.green,
                     shape: BoxShape.circle,
@@ -139,15 +224,17 @@ log("this is message data $messageData");
                 ),
               ),
             ),
-            SizedBox(width: responsiveSize(8)),
+            SizedBox(width: 8),
             Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
                   widget.receiverName,
-                  style: TextStyle(fontSize: 16, color: Colors.black, fontWeight: FontWeight.bold),
+                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
                 ),
-                Text('Online', style: TextStyle(fontSize: 14)),
+                Text(
+                    'Online',
+                    style: TextStyle(fontSize: 14)),
               ],
             )
           ],
@@ -159,400 +246,92 @@ log("this is message data $messageData");
           )
         ],
       ),
-      body: Column(
-        children: [
-          Center(
-            child: Container(
-              decoration: BoxDecoration(
-                color: Colors.grey.shade300,
-                borderRadius: BorderRadius.circular(7),
-              ),
-              child: Padding(
-                padding: const EdgeInsets.all(8.0),
-                child: Text('Today'),
-              ),
-            ),
-          ),
-          Expanded(
-            child: StreamBuilder<QuerySnapshot>(
-              stream: Provider.of<ChatProvider>(context).getMessages(widget.chatId),
-              builder: (context, snapshot) {
-                if (!snapshot.hasData) {
-                  return Center(child: CircularProgressIndicator());
-                }
-
-                final messages = snapshot.data!.docs.map((doc) {
-                  return ChatMessage.fromMap(doc.data() as Map<String, dynamic>, doc.id);
-                }).toList();
-
-                return ListView.builder(
-                  itemCount: messages.length,
-                  itemBuilder: (context, index) {
-                    final message = messages[index];
-                    return _buildChatMessage(message, context);
-                  },
-                );
-              },
-            ),
-          ),
-          _buildMessageInput(),
-          SizedBox(height: 20.w,)
-        ],
-      ),
-    );
-  }
-  Widget _buildChatMessage(ChatMessage message, BuildContext context) {
-    final isSelectedForDeletion = _selectedMessageForDeletion == message;
-    final isBeingRepliedTo = _selectedMessageForReply == message;
-    final chatProvider = Provider.of<ChatProvider>(context, listen: false);
-
-    return Dismissible(
-      key: ValueKey(message.id),
-      direction: DismissDirection.startToEnd,
-      confirmDismiss: (direction) async {
-        // Keep existing logic
-      },
-      background: Icon(Icons.menu, color: Colors.grey),
-      child: Padding(
-        padding: const EdgeInsets.all(8.0),
-        child: Align(
-          alignment: message.isYou ? Alignment.centerRight : Alignment.centerLeft,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
+      body: Consumer<ChatProvider>(
+        builder: (context, value, child) {
+          return Column(
             children: [
-              Container(
-                width: 250,
-                padding: EdgeInsets.all(12.0),
-                decoration: BoxDecoration(
-                  color: message.isYou ? Colors.red.shade50 : Colors.blue.shade50,
-                  borderRadius: message.isYou
-                      ? BorderRadius.only(
-                    topLeft: Radius.circular(8.0),
-                    bottomLeft: Radius.circular(8.0),
-                    bottomRight: Radius.circular(8.0),
-                  )
-                      : BorderRadius.only(
-                    topRight: Radius.circular(8.0),
-                    bottomLeft: Radius.circular(8.0),
-                    bottomRight: Radius.circular(8.0),
+              Expanded(
+                child: StreamBuilder<QuerySnapshot>(
+                  stream: chatProvider.getMessages(widget.chatId),
+                  builder: (context, snapshot) {
+                    if (!snapshot.hasData) {
+                      return Center(child: CircularProgressIndicator());
+                    }
+
+                    final messages = snapshot.data!.docs.map((doc) {
+                      final map = doc.data() as Map<String, dynamic>;
+                      return ChatMessage.fromMap(map, doc.id);
+                    }).toList();
+
+                    return ListView.builder(
+                      itemCount: messages.length,
+                      itemBuilder: (context, index) {
+                        return _buildMessage(messages[index]);
+                      },
+                    );
+                  },
+                ),
+              ),
+              _pickedImage != null
+                  ? Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 14.0, vertical: 8),
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(12),
+                  child: Image.file(
+                    File(_pickedImage!.path),
+                    height: 150,
+                    width: double.infinity,
+                    fit: BoxFit.cover,
                   ),
                 ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    if (message.type == 'image')
-                      CachedNetworkImage(
-                        imageUrl: message.imageUrl,
-                        placeholder: (context, url) => CircularProgressIndicator(),
-                        errorWidget: (context, url, error) => Icon(Icons.error),
-                        fit: BoxFit.cover,
-                      ),
-                    if (message.type == 'text')
-                      Text(
-                        message.message,
-                        maxLines: null,
-                        style: TextStyle(fontSize: 16, color: Colors.black, fontWeight: FontWeight.w500),
-                      ),
-                    SizedBox(height: 6.0),
-                    Align(
-                      alignment: Alignment.bottomRight,
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.end,
-                        mainAxisSize: MainAxisSize.min,
-                        children: <Widget>[
-                          Text(
-                            message.time,
-                            style: TextStyle(fontSize: 12.0, color: Colors.black54),
+              )
+                  : SizedBox.shrink(),
+              Consumer(
+                builder: (context, value, child) {
+                  return Padding(
+                    padding: const EdgeInsets.all(14.0),
+                    child: Row(
+                      children: [
+                        IconButton(icon: Icon(Icons.add), onPressed: () {}),
+                        Expanded(
+                          child: TextField(
+                            controller: _messageController,
+                            decoration: InputDecoration(
+                              hintText: 'Type a message',
+                              filled: true,
+                              fillColor: Colors.grey[300],
+                              border: OutlineInputBorder(
+                                borderSide: BorderSide.none,
+                                borderRadius: BorderRadius.circular(20),
+                              ),
+                            ),
                           ),
-                          SizedBox(width: 4.0),
-                          Icon(
-                            Icons.check,
-                            size: 16.0,
-                            color: Colors.black54,
+                        ),
+                        SizedBox(width: 8),
+                        IconButton(
+                          icon: Icon(Icons.camera_alt_outlined),
+                          onPressed: _pickImage,
+                        ),
+                        SizedBox(width: 4),
+                        if (_messageController.text.isEmpty&& _pickedImage == null)
+                          IconButton(icon: Icon(Icons.keyboard_voice_outlined), onPressed: () {})
+                        else
+                          IconButton(
+                            icon: Icon(Icons.send),
+                            color: Colors.deepOrangeAccent,
+                            onPressed: () => _sendMessage(context),
                           ),
-                        ],
-                      ),
+                      ],
                     ),
-                  ],
-                ),
+                  );
+                },
+
               ),
             ],
-          ),
-        ),
+          );
+        },
+
       ),
-    );
-  }
-  // Widget _buildChatMessage(ChatMessage message, BuildContext context) {
-  //   final isSelectedForDeletion = _selectedMessageForDeletion == message;
-  //   final isBeingRepliedTo = _selectedMessageForReply == message;
-  //   final chatProvider = Provider.of<ChatProvider>(context, listen: false);
-  //
-  //   return Dismissible(
-  //     key: ValueKey(message.id),
-  //     direction: DismissDirection.startToEnd,
-  //     confirmDismiss: (direction) async {
-  //       if (direction == DismissDirection.startToEnd) {
-  //         showDialog(
-  //           context: context,
-  //           builder: (_) => AlertDialog(
-  //             content: Column(
-  //               mainAxisSize: MainAxisSize.min,
-  //               children: [
-  //                 ListTile(
-  //                   leading: Icon(Icons.reply),
-  //                   title: Text("Reply"),
-  //                   onTap: () {
-  //                     setState(() {
-  //                       _selectedMessageForReply = message;
-  //                       _replyText = '';
-  //                     });
-  //                     Navigator.pop(context);
-  //                   },
-  //                 ),
-  //                 ListTile(
-  //                   leading: Icon(Icons.info_outline),
-  //                   title: Text("Info"),
-  //                   onTap: Navigator.of(context).pop,
-  //                 ),
-  //                 ListTile(
-  //                   leading: Icon(Icons.block, color: Colors.orange),
-  //                   title: Text("Block", style: TextStyle(color: Colors.orange)),
-  //                   onTap: () {
-  //                     showDialog(
-  //                       context: context,
-  //                       builder: (_) => AlertDialog(
-  //                         title: Column(
-  //                           children: [
-  //                             Image.asset(AppAssets.block),
-  //                             Text("Are you sure?", style: TextStyle(fontWeight: FontWeight.bold)),
-  //                           ],
-  //                         ),
-  //                         content: Text("Are you sure you want to block this person?"),
-  //                         actions: [
-  //                           TextButton(
-  //                             onPressed: Navigator.of(context).pop,
-  //                             child: Text("Yes, Confirm", style: TextStyle(color: Color(0xFF00778B))),
-  //                           )
-  //                         ],
-  //                       ),
-  //                     );
-  //                   },
-  //                 ),
-  //                 // ListTile(
-  //                 //   leading: Icon(Icons.delete, color: Colors.orange),
-  //                 //   title: Text("Delete", style: TextStyle(color: Colors.orange)),
-  //                 //   onTap: () {
-  //                 //     showDialog(
-  //                 //       context: context,
-  //                 //       builder: (_) => AlertDialog(
-  //                 //         title: Column(
-  //                 //           children: [
-  //                 //             Image.asset(AppAssets.block),
-  //                 //             Text("Are you sure?", style: TextStyle(fontWeight: FontWeight.bold)),
-  //                 //           ],
-  //                 //         ),
-  //                 //         content: Text("Are you sure you want to Delete this Message?"),
-  //                 //         actions: [
-  //                 //           TextButton(
-  //                 //             onPressed : (){
-  //                 //               chatProvider.deleteMessage(widget.chatId, message.id);
-  //                 //             },
-  //                 //
-  //                 //             child: Text("Yes, Confirm", style: TextStyle(color: Color(0xFF00778B))),
-  //                 //           )
-  //                 //         ],
-  //                 //       ),
-  //                 //     );
-  //                 //   },
-  //                 // ),
-  //               ],
-  //             ),
-  //           ),
-  //         );
-  //       }
-  //       return null;
-  //     },
-  //     background: Icon(Icons.menu, color: Colors.grey),
-  //     child: Padding(
-  //       padding: const EdgeInsets.all(8.0),
-  //       child: Align(
-  //         alignment: message.isYou ? Alignment.centerRight : Alignment.centerLeft,
-  //         // alignment:  Alignment.centerLeft,
-  //         child: Column(
-  //           crossAxisAlignment: CrossAxisAlignment.start,
-  //           mainAxisSize: MainAxisSize.min,
-  //           children: [
-  //             // if (!message.isYou)
-  //             //   Padding(
-  //             //     padding: const EdgeInsets.only(bottom: 4.0),
-  //             //     child: CircleAvatar(
-  //             //       backgroundColor: Colors.white,
-  //             //       radius: 20,
-  //             //     ),
-  //             //   ),
-  //             Container(
-  //               width: 250,
-  //               padding: EdgeInsets.all(12.0),
-  //               decoration: BoxDecoration(
-  //                 color: message.isYou ? Colors.red.shade100 : Colors.blue.shade100,
-  //                 // isSelectedForDeletion
-  //                 //     ? Colors.red.shade100
-  //                 //     : (isBeingRepliedTo ? Colors.blue.shade100 : Colors.white),
-  //                 borderRadius: message.isYou ? BorderRadius.only(
-  //                   // topRight: Radius.circular(8.0),
-  //                   topLeft: Radius.circular(8.0),
-  //                   bottomLeft: Radius.circular(8.0),
-  //                   bottomRight: Radius.circular(8.0),
-  //                 ) : BorderRadius.only(
-  //                   topRight: Radius.circular(8.0),
-  //
-  //                   bottomLeft: Radius.circular(8.0),
-  //                   bottomRight: Radius.circular(8.0),
-  //                 ),
-  //               ),
-  //               child: Column(
-  //                 crossAxisAlignment: CrossAxisAlignment.start,
-  //                 children: [
-  //                   Text(
-  //                     message.message,
-  //                     maxLines: null,
-  //                     style: TextStyle(fontSize: 16, color: Colors.black, fontWeight: FontWeight.w500, ),
-  //                   ),
-  //                   SizedBox(height: 6.0),
-  //
-  //                   Align(
-  //                     alignment: Alignment.bottomRight,
-  //                     child: Row(
-  //                       mainAxisAlignment: MainAxisAlignment.end,
-  //                       mainAxisSize: MainAxisSize.min,
-  //                       children: <Widget>[
-  //                         Text(
-  //                           message.time,
-  //                           style: TextStyle(fontSize: 12.0, color: Colors.black54),
-  //                         ),
-  //                         SizedBox(width: 4.0),
-  //                         Icon(
-  //                           Icons.check,
-  //                           size: 16.0,
-  //                           color: Colors.black54,
-  //                         ),
-  //                       ],
-  //                     ),
-  //                   ),
-  //
-  //                   // SizedBox(height: 4.0),
-  //
-  //                 ],
-  //               ),
-  //             ),
-  //           ],
-  //         ),
-  //       ),
-  //     ),
-  //   );
-  // }
-
-  Widget _buildMessageInput() {
-    return Consumer<ChatProvider>(builder: (context, value, child) {
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          if (_selectedMessageForReply != null)
-            Container(
-              padding: EdgeInsets.all(8.0),
-              margin: EdgeInsets.only(bottom: 8.0),
-              decoration: BoxDecoration(
-                color: Colors.grey[200],
-                borderRadius: BorderRadius.circular(8.0),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'Replying to ${_selectedMessageForReply!.sender}:',
-                    style: TextStyle(fontWeight: FontWeight.bold),
-                  ),
-                  Text(
-                    _selectedMessageForReply!.message,
-                    style: TextStyle(fontStyle: FontStyle.italic),
-                  ),
-                  GestureDetector(
-                    onTap: () {
-                      setState(() {
-                        _selectedMessageForReply = null;
-                        _messageController.text = _replyText;
-                      });
-                    },
-                    child: Padding(
-                      padding: const EdgeInsets.only(top: 8.0),
-                      child: Text(
-                        'Cancel',
-                        style: TextStyle(color: Colors.blue, fontWeight: FontWeight.bold),
-                      ),
-                    ),
-                  )
-                ],
-              ),
-            ),
-          if (_pickedImage != null)
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 14.0, vertical: 8.0),
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(12),
-                child: Image.file(
-                  File(_pickedImage!.path),
-                  height: 150,
-                  width: double.infinity,
-                  fit: BoxFit.cover,
-                ),
-              ),
-            ),
-          Padding(
-            padding: const EdgeInsets.all(14.0),
-            child: Row(
-              children: <Widget>[
-                Icon(Icons.add),
-                SizedBox(width: 9),
-                Expanded(
-                  child: TextField(
-                    controller: _messageController,
-                    onChanged: (text) {
-                      setState(() {
-                        _replyText = text;
-                      });
-                    },
-                    decoration: InputDecoration(
-                      hintText: 'Type a message',
-                      border: OutlineInputBorder(borderSide: BorderSide.none),
-                      filled: true,
-                      fillColor: Colors.grey.shade300,
-                    ),
-                  ),
-                ),
-                IconButton(icon: Icon(Icons.camera_alt_outlined), onPressed: () {
-                  _pickImage();
-                }),
-                if (_messageController.text.isEmpty&&   _pickedImage == null)
-                  IconButton(icon: Icon(Icons.keyboard_voice_outlined), onPressed: () {})
-                else
-                  Container(
-                    decoration: BoxDecoration(
-                      color: Colors.deepOrangeAccent,
-                      borderRadius: BorderRadius.circular(8.0),
-                    ),
-                    child: IconButton(
-                      icon: Icon(Icons.send, color: Colors.white),
-                      onPressed: () => _sendMessage(),
-                    ),
-                  ),
-              ],
-            ),
-          ),
-        ],
-      );
-    },
-
     );
   }
 }

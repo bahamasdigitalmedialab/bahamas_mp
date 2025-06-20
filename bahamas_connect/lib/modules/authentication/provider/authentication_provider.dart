@@ -20,7 +20,7 @@ import 'dart:io';
 class AuthenticationProvider extends ChangeNotifier {
   bool tcPP = false;
 
-  final nameController = TextEditingController();
+  TextEditingController nameController = TextEditingController();
   final emailController = TextEditingController();
   final otpController = TextEditingController();
   final passwordController = TextEditingController();
@@ -35,7 +35,15 @@ class AuthenticationProvider extends ChangeNotifier {
   // };
   // final authRepo = AuthRepository();
   String uploadedImageUrl = "";
-
+clearController(){
+  emailController.clear();
+  otpController.clear();
+  passwordController.clear();
+  passwordController.clear();
+  uploadImageController.clear();
+  constituencyController.clear();
+  notifyListeners();
+}
   // String? get uploadedImageUrl => uploadedImageUrl;
 
   Future<void> setUploadedImageUrl(String url) async {
@@ -93,7 +101,7 @@ class AuthenticationProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  bool isRegister = false;
+  bool isRegister = true;
   void updateIsRegister(bool register) {
     isRegister = register;
     notifyListeners();
@@ -132,7 +140,7 @@ class AuthenticationProvider extends ChangeNotifier {
     isTimerVisible = true; // Make the timer visible when starting the timer
     _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
       if (_sendOTPCount > 0) {
-        _sendOTPCount--;
+        _sendOTPCount- 1;
         notifyListeners(); // Notify listeners after a second has passed
       } else {
         stopTimer();
@@ -259,13 +267,11 @@ Utils.greentoastMessage("OTP has been sent successfully");
       }
       else if (userForValue == "SignUp") {
         final authProvider = Provider.of<AuthenticationProvider>(navKey.currentContext!, listen: false);
-        await authProvider.signUp().then((value) {
-          Navigator.popAndPushNamed(
-            navKey.currentContext!,
-            AppRoutes.setPassword,
+        Navigator.popAndPushNamed(
+          navKey.currentContext!,
+          AppRoutes.setPassword,
 
-          );
-        },);
+        );
 
       }
       else {
@@ -436,6 +442,7 @@ isCloseBtn: false,
   }
 //SignUp
 
+
   Future<void> signUp() async {
     final constituencyid = sp?.getString(LocalConfig.selectConstituency);
     final prefs = await SharedPreferences.getInstance();
@@ -459,13 +466,14 @@ isCloseBtn: false,
         sp?.putString(LocalConfig.token, "SignIn");
         sp?.putString(LocalConfig.rememberEmail, email);
         sp?.putString(LocalConfig.rememberPassword, password);
+        // Navigator.popAndPushNamed(navKey.currentContext!, AppRoutes.signin);
         setLoading(false);
         notifyListeners();
-        // await Navigator.pushNamed(
-        //   navKey.currentContext!,
-        //   AppRoutes.accountSuccessfully,
-        //
-        // );
+        await Navigator.pushNamed(
+          navKey.currentContext!,
+          AppRoutes.accountSuccessfully,
+
+        );
         return;
       } else {
         // Show error dialog
@@ -480,6 +488,8 @@ isCloseBtn: false,
     } finally {
       setLoading(false);
       notifyListeners();
+      clearController();
+
     }
   }
 

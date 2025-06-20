@@ -115,7 +115,7 @@ class ChangePasswordScreen extends StatelessWidget {
                           if(_formKey.currentState!.validate()){
 
                             if(controller.newPasswordContoller.text.trim() != controller.reEnterNewPassController.text.trim()){
-                              Utils.toastMessage("New Passwords Do not match");
+                              Utils.toastMessage("Re-enter password not match new password");
                             }else{
                             controller.changePassword();}
                           }

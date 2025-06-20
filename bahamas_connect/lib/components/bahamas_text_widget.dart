@@ -45,7 +45,7 @@ class BahamasTextWidget extends StatelessWidget {
     );
 
     return Text(
-      text!,
+      text ?? "N/A",
       style: styleOverride ?? defaultStyle,
       textAlign: textAlign ?? TextAlign.center,
       maxLines: maxLines,

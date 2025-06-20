@@ -46,6 +46,7 @@ class UserModel {
   final String? image;
   final String? city;
   final String? country;
+  final String? location;
   final String? bio;
   final String? working_in;
   final String? working_out;
@@ -66,6 +67,7 @@ class UserModel {
     this.image,
     this.city,
     this.country,
+    this.location,
     this.bio,
     this.working_in,
     this.working_out,
@@ -88,6 +90,7 @@ class UserModel {
       image: json['image'] as String?,
       city: json['city'] as String?,
       country: json['country'] as String?,
+      location: json['location'] as String?,
       bio: json['bio'] as String?,
       working_in: json['working_in'] as String?,
       working_out: json['working_out'] as String?,
@@ -111,6 +114,7 @@ class UserModel {
       'image': image,
       'city': city,
       'country': country,
+      'location': location,
       'bio': bio,
       'working_in': working_in,
       'working_out': working_out,

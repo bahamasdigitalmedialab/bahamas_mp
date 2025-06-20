@@ -1,3 +1,5 @@
+import 'dart:developer';
+
 import 'package:bahamas_connect/components/bahamas_text_widget.dart';
 import 'package:bahamas_connect/components/sizes_box.dart';
 import '../../../core/utils/app_colors.dart';
@@ -152,7 +154,6 @@ class BahamasTextFormField extends StatelessWidget {
                 onTap: ontap,
                 // key: textFieldKey,
                 textAlign: textAlign,
-
                 controller: controller,
                 cursorColor: cursorColor,
                 keyboardType: keyboardType,

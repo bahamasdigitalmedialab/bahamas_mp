@@ -127,10 +127,70 @@ profileProvider.setProfileFields();
                                 height: 30,
                                 width: 30,
                                 decoration: BoxDecoration(color: AppColors.primary, shape: BoxShape.circle),
-                                child: Icon(
-                                  Icons.camera_alt_outlined,
-                                  color: AppColors.white,
-                                  size: 20,
+                                child: GestureDetector(
+                                  onTap: () {
+                                    showDialog(
+                                      context: context,
+                                      builder: (context) {
+                                        return AlertDialog(
+                                          contentPadding: EdgeInsets.symmetric(horizontal: 15..w,vertical: 30.h),
+                                          backgroundColor: AppColors.white,
+                                          content: SizedBox(
+                                            height: 130.h,
+                                            child: Consumer<ProfileProvider>(
+                                              builder: (BuildContext context, controller, Widget? child) {
+                                                return Column(
+                                                  children: [
+                                                    InkWell(
+                                                      onTap: (){
+controller.getImageCamera(context);
+Navigator.pop(context);
+                                                      },
+                                                      child: Container(
+                                                        height: 55.h,
+                                                        width: double.infinity,
+                                                        decoration: BoxDecoration(
+                                                            borderRadius: BorderRadius.circular(10.r),
+                                                            color:   AppColors.primary ,
+                                                            border: Border.all(color: AppColors.greyD0D0)),
+                                                        child: Center(
+                                                          child: BahamasTextWidget(text: "Camera", fontSize: 15.sp,
+                                                              fontWeight: FontWeight.w700, color:   AppColors.white),
+                                                        ),
+                                                      ),
+                                                    ),
+                                                    SizedBox(height: 20.h),
+                                                    InkWell(
+                                                      onTap: (){
+                                                        controller.getImageGallery(context);
+                                                        Navigator.pop(context);
+
+                                                      },
+                                                      child: Container(
+                                                        height: 55.h,
+                                                        width: double.infinity,
+                                                        decoration: BoxDecoration(
+                                                            borderRadius: BorderRadius.circular(10.r),
+                                                            color:   AppColors.primary , border: Border.all(color: AppColors.greyD0D0)),
+                                                        child: Center(
+                                                          child: BahamasTextWidget(text: "Gallery", fontSize: 15.sp, fontWeight: FontWeight.w700, color:  AppColors.white ),
+                                                        ),
+                                                      ),
+                                                    )
+                                                  ],
+                                                );
+                                              },
+                                            ),
+                                          ),
+                                        );
+                                      },
+                                    );
+                                  },
+                                  child: Icon(
+                                    Icons.camera_alt_outlined,
+                                    color: AppColors.white,
+                                    size: 20,
+                                  ),
                                 ),
                               ),
                             ),

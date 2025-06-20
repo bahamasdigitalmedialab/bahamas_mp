@@ -161,9 +161,9 @@ final String? lastLogin;
                         barrierDismissible: false,
                         builder: (context) => BahamasModal(
                           title: 'Are you sure?',
-                          message: 'Do you want to Activate this member now?',
+                          message: 'Do you want to Deativate this member now?',
                           buttonText: 'Yes, Confirm',
-                          topColor: AppColors.green,
+                          topColor: AppColors.grey,
 
                           iconData: Icons.power_settings_new_rounded,
                           onButtonPressed: () {
@@ -186,17 +186,15 @@ final String? lastLogin;
                         barrierDismissible: false,
                         builder: (context) => BahamasModal(
                           title: 'Are you sure?',
-                          message:
-                              'Do you really want to Deactivate this member?',
+                          message:'Do you really want to Activate this member?',
                           buttonText: 'Yes, Confirm',
-                          topColor: AppColors.grey,
+                          topColor: AppColors.green,
                           iconData: Icons.power_settings_new_rounded,
                           onButtonPressed: () {
-                            mpProvider.memberStatusChange(memberId).then((value) {
-                              mpProvider.fetchMpTeam().then((value) {
-                                Future.delayed(Duration(seconds: 2));
-
-                                Navigator.pop(context);
+                          mpProvider.memberStatusChange(memberId).then((value) {
+                            mpProvider.fetchMpTeam().then((value) {
+                              Future.delayed(Duration(seconds: 2));
+                              Navigator.pop(context);
                               },);
                             },);
 

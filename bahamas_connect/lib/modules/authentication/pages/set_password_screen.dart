@@ -22,6 +22,16 @@ class SetPasswordScreen extends StatefulWidget {
 
 class _SetPasswordScreenState extends State<SetPasswordScreen> {
   @override
+  void initState() {
+    // TODO: implement initState
+    WidgetsBinding.instance.addPostFrameCallback((timeStamp) {
+      final provider = Provider.of<AuthenticationProvider>(context, listen: false);
+      provider.passwordController.clear();
+      provider.confirmPasswordController.clear();
+    },);
+    super.initState();
+  }
+  @override
   Widget build(BuildContext context) {
     final setPasswordFormKey = GlobalKey<FormState>();
     return Scaffold(
@@ -141,7 +151,7 @@ validator: (value) {
                       controller: authProvider.confirmPasswordController,
                     ),
                     hSizedBox2,
-                    BahamasButton(
+                    authProvider.isLoading ? Center(child: CircularProgressIndicator(),):BahamasButton(
                       height: 60,
                       radius: BorderRadius.circular(98),
                       width: MediaQuery.of(context).size.width,
@@ -150,7 +160,7 @@ validator: (value) {
                         log(authProvider.confirmPasswordController.text);
                         if(setPasswordFormKey.currentState?.validate() ?? false){
                           log("use for ${authProvider.userForValue}");
-if(authProvider.passwordController.text == authProvider.confirmPasswordController.text){
+if(authProvider.passwordController.text.trim() == authProvider.confirmPasswordController.text.trim()){
   if(authProvider.userForValue == "SignUp"){
     log("use for ${authProvider.userForValue} and classed signUp Api");
 

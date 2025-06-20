@@ -211,7 +211,9 @@ final provider = Provider.of<IssueReportProvider>(context, listen: false);
       appBar: CommonAppbar(title: "Issues Reported"),
       body: Consumer<IssueReportProvider>(builder: (context, issueReportProvider, child) {
         final issueReport = issueReportProvider.filteredIssueReportModel?.data.docs ?? [];
-       return issueReportProvider.isLoading ? CircularProgressIndicator():Padding(
+       return issueReportProvider.isLoading ? SizedBox(
+         height: MediaQuery.of(context).size.height * 0.8,
+           child: Center(child: CircularProgressIndicator())):Padding(
          padding: const EdgeInsets.all(15.0),
          child: Column(
            children: [

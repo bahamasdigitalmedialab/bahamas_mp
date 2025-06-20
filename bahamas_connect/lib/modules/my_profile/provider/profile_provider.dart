@@ -1,4 +1,5 @@
 // profile_provider.dart
+import 'dart:convert';
 import 'dart:developer';
 
 import 'package:bahamas_connect/core/routes/routes.dart';
@@ -8,12 +9,17 @@ import 'package:bahamas_connect/modules/profile/profile_model.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-
+import 'dart:io';
+import 'package:http/http.dart' as http;
 import '../../../core/services/network/networkapiServices.dart';
+import '../../../core/services/remote/thread_response.dart';
+import '../../../core/services/repository/auth_repository.dart';
+import '../../../core/utils/api_constants.dart';
 import '../../../core/utils/utils.dart';
 import '../../../main.dart';
 import '../../authentication/biometric/biometric_config.dart';
 import '../../authentication/biometric/biometric_helper.dart';
+import '../../authentication/provider/authentication_provider.dart';
 
 
 class ProfileProvider with ChangeNotifier {
@@ -90,52 +96,80 @@ setLoading(bool value){
     final Map<String, dynamic> updateData = {};
     // setProfileFields();
     if(fullNameCController.text.isEmpty){
-      Utils.greentoastMessage("please Enter Your Full Name");
+      Utils.toastMessage("please Enter Your Full Name");
 
     }
-    if(emailController.text.isEmpty){
-      Utils.greentoastMessage("please Enter Your Email");
+    else if(emailController.text.isEmpty){
+      Utils.toastMessage("please Enter Your Email");
 
     }
-    if(bioController.text.isEmpty){
-      Utils.greentoastMessage("please Enter Bio");
+    else if(bioController.text.isEmpty){
+      Utils.toastMessage("please Enter Bio");
 
     }
-  if(countryCodeController.text.isEmpty) {
-    Utils.greentoastMessage("please Select Your Country Code");
+    else if(countryCodeController.text.isEmpty) {
+    Utils.toastMessage("please Select Your Country Code");
   }
 
-  if(phoneNumberController.text.isEmpty){
-    Utils.greentoastMessage("please Enter Your Mobile Number");
+    else if(phoneNumberController.text.isEmpty){
+    Utils.toastMessage("please Enter Your Mobile Number");
 
-  }  if(workInController.text.isEmpty && workOutController.text.isEmpty){
-    Utils.greentoastMessage("please Select WorkIn-WorkOut Time");
+  }  else if(workInController.text.isEmpty){
+    Utils.toastMessage("please Select WorkIn Time");
+
+  } else if(workInController.text.isEmpty){
+    Utils.toastMessage("please Select WorkOut Time");
+
+  } else {
+      setLoading(true);
+      Map<String, dynamic> data = {
+        "bio" : bioController.text.trim(),
+        "working_in": workInController.text.trim(),
+        "working_out" : workOutController.text.trim(),
+        "mobile_number" : phoneNumberController.text.trim(),
+        "country_code": countryCodeController.text.trim(),
+
+      };
+      final result = await ProfileRepo().updateProfile(data);
+      if(result != null && result.status){
+        setLoading(false);
+        Utils.greentoastMessage("Profile Updated Successfully");
+        Navigator.pop(context);
+
+      }
+      else {
+        Utils.toastMessage("error updating Profile");
+        // setLoading(false);
+        setLoading(false);
+
+
+      }
+      notifyListeners();
+    }
+
+
 
   }
+  Future<void> updateProfileImage(String imageUrl) async{
+      setLoading(true);
+      Map<String, dynamic> data = {
+        "image" : imageUrl,
+      };
+      final result = await ProfileRepo().updateProfile(data);
+      if(result != null && result.status){
+        setLoading(false);
+        Utils.greentoastMessage("Profile Image Updated Successfully");
+        // Navigator.pop(navKey.currentContext!);
+        fetchProfile();
+        notifyListeners();
+      }
+      else {
+        Utils.toastMessage("error updating Profile Image");
+        // setLoading(false);
+        setLoading(false);
+      }
+      notifyListeners();
 
-
-    setLoading(true);
-    Map<String, dynamic> data = {
-      "bio" : bioController.text.trim(),
-      "working_in": workInController.text.trim(),
-      "working_out" : workOutController.text.trim(),
-      "mobile_number" : phoneNumberController.text.trim(),
-      "country_code": countryCodeController.text.trim(),
-
-    };
-    final result = await ProfileRepo().updateProfile(data);
-    if(result != null && result.status){
-      setLoading(false);
-      fetchProfile();
-      Utils.greentoastMessage("Profile Updated Successfully");
-    }
-    else {
-      Utils.toastMessage("error updating Profile");
-      // setLoading(false);
-
-    }
-    setLoading(false);
-notifyListeners();
   }
  void selectArea(String area) {
     areaName = area;
@@ -150,23 +184,94 @@ notifyListeners();
   // image picker handle
   XFile? imagePath;
   XFile? uploadImagePath;
-  Future<void> getImageCamera(BuildContext context) async {
-    Navigator.of(context).pop();
-    final ImagePicker picker = ImagePicker();
-    final image = await picker.pickImage(source: ImageSource.camera);
-    if (image != null) {
-      imagePath = image;
-      notifyListeners();
+
+  Future<ApiResponse> uploadProfileImage(File imageFile) async {
+    final authProvider = AuthenticationProvider();
+    try {
+      var request = http.MultipartRequest(
+        'POST',
+        Uri.parse(BhamasaApiConstant.uploadImage),
+      );
+
+      // Add headers
+      request.headers.addAll({
+        "Content-Type": "multipart/form-data",
+        "Connection": "Keep-Alive",
+      });
+
+      // Add the image file
+      request.files.add(await http.MultipartFile.fromPath(
+        'file', // should match API's expected field name
+        imageFile.path,
+      ));
+
+      // Add the 'type' field (if needed)
+      request.fields['type'] = 'image';      // Send request
+      final response = await request.send();
+      final responseData = await response.stream.bytesToString();
+      if (response.statusCode == 200) {
+        final jsonRes = json.decode(responseData);
+        // ✅ Extract image URL from result array
+        final String? imageUrl = (jsonRes['result'] as List).isNotEmpty
+            ? jsonRes['result'][0]
+            : null;
+        log("this is log ${response.statusCode.toString() } $imageUrl");
+        if (jsonRes['status'] == true && imageUrl != null) {
+          // ✅ Update the provider with the uploaded image URL
+          // context.read<AuthenticationProvider>().setUploadedImageUrl(imageUrl);
+       sp?.putString(LocalConfig.profileImage, imageUrl);
+         final profileImage =  sp?.getString(LocalConfig.profileImage);
+       updateProfileImage(profileImage);
+
+// authProvider.setUploadedImageUrl(imageUrl);
+          return ApiResponse.fromJson({
+            'status': true,
+            'message': jsonRes['message'] ?? 'Image updated successfully',
+          });
+        } else {
+          return ApiResponse.fromJson({
+            'status': false,
+            'message': jsonRes['message'] ?? 'Image upload failed',
+          });
+        }
+      } else {
+        final jsonRes = json.decode(responseData);
+        return ApiResponse.fromJson({
+          'status': false,
+          'message': jsonRes['message'] ?? 'Image update failed',
+        });
+      }
+    } catch (e) {
+      return ApiResponse.fromJson({
+        'status': false,
+        'message': 'Network error: $e',
+      });
     }
   }
 
+
   Future<void> getImageGallery(BuildContext context) async {
-    Navigator.of(context).pop();
+    // Navigator.of(context).pop();
     final ImagePicker picker = ImagePicker();
     final image = await picker.pickImage(source: ImageSource.gallery);
     debugPrint("image >>>>>>>>>>>> : $image");
     if (image != null) {
       imagePath = image;
+      final file = File(image.path);
+      uploadProfileImage(file);
+      debugPrint("image pick >>>>>>>>>>>>>>> $imagePath");
+      notifyListeners();
+    }
+  }
+  Future<void> getImageCamera(BuildContext context) async {
+    // Navigator.of(context).pop();
+    final ImagePicker picker = ImagePicker();
+    final image = await picker.pickImage(source: ImageSource.camera);
+    debugPrint("image >>>>>>>>>>>> : $image");
+    if (image != null) {
+      imagePath = image;
+      final file = File(image.path);
+      uploadProfileImage(file);
       debugPrint("image pick >>>>>>>>>>>>>>> $imagePath");
       notifyListeners();
     }

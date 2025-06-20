@@ -32,13 +32,14 @@ class _CreateNewEventScreenState extends State<CreateNewEventScreen> {
 @override
   void initState() {
     // TODO: implement initState
-    super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       final eventProvider = Provider.of<EventProvider>(context, listen: false);
   await eventProvider.fetchCategoryList();
+  eventProvider.startEndDateTime == "";
   // eventProvider.clearFormData();
 
     },);
+    super.initState();
   }
   @override
   Widget build(BuildContext context) {
@@ -148,7 +149,7 @@ controller: eventProvider.eventDateController,
                           String onlyTime = timeOfDay.format(context); // This respects locale (e.g., 12:35 PM)
 
 
-                eventProvider.setStartEndDate("${changeDateFormatDHA(dateTime!.first.toString())} - ${changeDateFormatDHA(dateTime.last.toString())}",onlyDate, onlyTime);
+                eventProvider.setStartEndDate("${changeDateFormatDHA(dateTime!.first.toString())} - ${changeDateFormatDHA(dateTime.last.toString())}");
 
 
                         },

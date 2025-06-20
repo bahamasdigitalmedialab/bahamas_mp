@@ -15,33 +15,37 @@ class SurveysScreen extends StatefulWidget {
 class _SurveysScreenState extends State<SurveysScreen> {
   List status = ["Active", "Inactive", "Active", "Active", "Active", "Inactive"];
   @override
+  void initState() {
+    // TODO: implement initState
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final provider = Provider.of<PollsAndSurveysProvider>(context, listen: false);
+      provider.fetchSurveys();
+    },);
+    super.initState();
+  }
+  @override
   Widget build(BuildContext context) {
     return Scaffold(
       body: Consumer<PollsAndSurveysProvider>(
-        builder: (context, pollsAndSurveysProvider, child) {
+        builder: (context, pollsAndSurveysProvider, _) {
           final survey = pollsAndSurveysProvider.surveysModel?.data?.docs ?? [];
-
           return RefreshIndicator(
-
             onRefresh: () => pollsAndSurveysProvider.fetchSurveys(),
             child: Padding(
               padding: EdgeInsets.only(left: 16.w, right: 16.w,top: 20.h,bottom: 80.h),
-              child:
+              child:pollsAndSurveysProvider.isLoading ? Center(child: CircularProgressIndicator(),):
+              SingleChildScrollView(
 
-              pollsAndSurveysProvider.isLoading ? Center(child: CircularProgressIndicator(),):
-              
-              Expanded(
-                child: ListView(
-                  shrinkWrap: true,
-                
+                child: Column(
+                  // shrinkWrap: true,
                   children: [
                     if(survey.isEmpty)
-                      SizedBox( height: MediaQuery.of(context).size.height * 0.7,
-                
+                      SizedBox(height: MediaQuery.of(context).size.height * 0.7,
                           child: Center(child: BahamasTextWidget(text: "No Survey Found"),)),
                     if(survey.isNotEmpty)
                     ListView.builder(
                       shrinkWrap: true,
+                      physics: NeverScrollableScrollPhysics(),
                       itemCount: survey.length,
                       itemBuilder: (context, index) {
                         var data = survey[index];

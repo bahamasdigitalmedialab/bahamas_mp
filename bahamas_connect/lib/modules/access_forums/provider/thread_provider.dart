@@ -20,6 +20,11 @@ class ThreadProvider with ChangeNotifier {
   ThreadListModel? _threadListModel;
   ThreadModel? _threadDetailModel;
   bool _isLoading = false;
+  bool get isLoading => _isLoading;
+  setLoading(bool value){
+    _isLoading = value;
+    notifyListeners();
+  }
   dynamic selectedThread ;
   dynamic selectedThreadId ;
   dynamic selectedCommentId ;
@@ -38,7 +43,6 @@ void clearController(){
 }
   ThreadModel? get threadDetailModel => _threadDetailModel;
   ThreadListModel? get threadListModel => _threadListModel;
-  bool get isLoading => _isLoading;
   ThreadWithCommentModel? _threadWithCommentModel;
   ThreadWithCommentModel? get threadWithCommentModel => _threadWithCommentModel;
   void filterThreads(String query) {
@@ -76,78 +80,94 @@ void clearController(){
     notifyListeners();
   }
   Future<void> fetchThreadList(String forumId) async {
-    _isLoading = true;
-    notifyListeners();
+setLoading(true);
 
     final result = await ForumRepository().fetchThreadList(forumId);
 
 
 
     if (result != null && result.status == 200) {
-      _isLoading = false;
+
       _threadListModel = result;
+      setLoading(false);
     } else {
+      setLoading(false);
       Utils.toastMessage("Failed to load threads");
     }
-    _isLoading = false;
-    notifyListeners();
+
+notifyListeners();
   }
   Future<void> fetchThreadDetail(String threadId) async {
-    _isLoading = true;
-    notifyListeners();
+setLoading(true);
 
     final result = await ForumRepository().fetchThreadDetail(threadId);
 
-    _isLoading = false;
 
     if (result != null && result.status == 200) {
+
       _threadDetailModel = result;
+      setLoading(false);
+
     } else {
+      setLoading(false);
+
       Utils.toastMessage("Failed to load threads");
     }
+
 
     notifyListeners();
   }
   Future<void> fetchThreadComments(String threadId) async {
-  _isLoading = true;
+
+
   commentController.clear();
-  notifyListeners();
+  setLoading(true);
+
 
   final result = await ForumRepository().fetchThreadWithComments(threadId);
 
 
 
   if (result != null && result.status == 200) {
-    _isLoading = false;
+
   _threadWithCommentModel = result;
+  setLoading(false);
+
   } else {
   Utils.toastMessage("Failed to load thread details");
+  setLoading(false);
+
   }
+
 
   notifyListeners();
   }
   Future<void> editThread(String threadId) async {
-  _isLoading = true;
-  notifyListeners();
+    setLoading(true);
+
 final content = contentController.text;
   final result = await ForumRepository().editThread(threadId, selectedThreadTitle , content);
 
-  _isLoading = false;
 
   if (result != null && result.status == 200) {
+    setLoading(false);
+
     Utils.greentoastMessage("Successfully Saved Thread Details");
 
 // fetchThreadList(threadId);
 //     Navigator.pushNamed(navKey.currentContext!, AppRoutes.commentListScreen);
   } else {
+    setLoading(false);
+
   Utils.toastMessage("Failed to save thread details");
   }
+
 
   notifyListeners();
   }
   Future<void> deleteThread(String threadId) async {
-  _isLoading = true;
-  notifyListeners();
+    setLoading(true);
+
 
   final result = await ForumRepository().deleteThread(threadId );
 
@@ -155,26 +175,28 @@ final content = contentController.text;
 
   if (result != null && result.status == 200) {
     Utils.greentoastMessage("Successfully deleted Thread");
+    setLoading(false);
+
     Navigator.pushNamedAndRemoveUntil(
       navKey.currentContext!,
       // navKey.currentContext!,
       AppRoutes.dashboard,
           (route) => false,
     );
-    _isLoading = false;
-    notifyListeners();
+
+
 // fetchThreadList(threadId);
 //     Navigator.pushNamed(navKey.currentContext!, AppRoutes.accessForums);
   } else {
+    setLoading(false);
   Utils.toastMessage("Failed to deleted thread");
   }
-  _isLoading = false;
-  notifyListeners();
+notifyListeners();
   }
 
   //Comments Section
   Future<void> commentOnthread(String threadId,) async {
-  _isLoading = true;
+    setLoading(true);
 log("comment function called");
 final commentContent = commentController.text;
   notifyListeners();
@@ -186,15 +208,15 @@ final commentContent = commentController.text;
     Utils.greentoastMessage("Successfully commented on Thread");
     fetchThreadComments(threadId);
 
-    _isLoading = false;
     openTextField(false);
-    notifyListeners();
+    setLoading(false);
 
 // fetchThreadList(threadId);
 //     Navigator.pushNamed(navKey.currentContext!, AppRoutes.commentListScreen);
   }
   else {
     Utils.toastMessage("${result?.statusText}");
+    setLoading(false);
     // openTextField(false);
     // _isLoading = false;
     // notifyListeners();
@@ -204,13 +226,10 @@ final commentContent = commentController.text;
   // _isLoading = false;
   // notifyListeners();
   // }
-
-    _isLoading = false;
   notifyListeners();
   }
   Future<void> deleteComment(String commentId,) async {
-  _isLoading = true;
-  notifyListeners();
+    setLoading(true);
 
   final result = await ForumRepository().deleteComment(commentId);
 
@@ -218,31 +237,26 @@ final commentContent = commentController.text;
 
   if (result != null && result.status == 200) {
     Utils.greentoastMessage("Successfully deleted comment on Thread");
-
-    _isLoading = false;
-    notifyListeners();
     fetchThreadComments(selectedThreadId);
+    setLoading(false);
 // fetchThreadList(threadId);
 //     Navigator.pushNamed(navKey.currentContext!, AppRoutes.commentListScreen);
   }
-  // else {
-  // Utils.toastMessage("Failed to commented on Thread");
-  // _isLoading = false;
-  // notifyListeners();
-  // }
+  else {
+  Utils.toastMessage("Failed to delete Comment");
+  setLoading(false);
+  }
 
-    _isLoading = false;
   notifyListeners();
   }
   Future<void> editComment(String commentId, String threadId) async {
-  _isLoading = true;
-  notifyListeners();
+    setLoading(true);
   final content = commentController.text;
   final result = await ForumRepository().editComment(commentId, threadId, content);
 
   if (result != null && result.status == 200) {
     Utils.greentoastMessage("Successfully edited comment");
-    _isLoading = false;
+    setLoading(false);
 
     openTextField(false);
     commentController.clear();
@@ -251,13 +265,11 @@ final commentContent = commentController.text;
 // fetchThreadList(threadId);
 //     Navigator.pushNamed(navKey.currentContext!, AppRoutes.commentListScreen);
   }
-  // else {
-  // Utils.toastMessage("Failed to commented on Thread");
-  // _isLoading = false;
-  // notifyListeners();
-  // }
+  else {
+  Utils.toastMessage("Failed to Edit comment");
+  setLoading(false);
+  }
 
-    _isLoading = false;
   notifyListeners();
   }
 

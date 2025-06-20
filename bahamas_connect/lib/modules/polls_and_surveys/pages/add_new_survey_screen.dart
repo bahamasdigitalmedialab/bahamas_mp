@@ -27,6 +27,7 @@ class AddNewSurveyScreen extends StatefulWidget {
 }
 
 class _AddNewPollScreenState extends State<AddNewSurveyScreen> {
+  final _formKeySurvey = GlobalKey<FormState>();
   @override
   void initState() {
     // TODO: implement initState
@@ -39,7 +40,6 @@ class _AddNewPollScreenState extends State<AddNewSurveyScreen> {
   @override
   Widget build(BuildContext context) {
     // final provider = context.watch<PollsAndSurveysProvider>();
-    final _formKeySurvey = GlobalKey<FormState>();
 
 
     return Scaffold(

@@ -57,7 +57,7 @@ class CommonTitleAndIcon extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      height: 50.h,
+      // height: 50.h,
       width: double.infinity,
       padding: EdgeInsets.all(16.r),
       decoration: BoxDecoration(

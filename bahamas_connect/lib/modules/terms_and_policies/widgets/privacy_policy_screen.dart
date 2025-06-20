@@ -36,7 +36,9 @@ class _PrivacyPolicyScreenState extends State<PrivacyPolicyScreen> {
             padding: EdgeInsets.symmetric(horizontal: 16.w,vertical: 20.h),
             child: Column(
               children: [
-                data == null ?Center(child: BahamasTextWidget(text: "No Data Found"),) : Html(data: data.description),
+                data == null ?Center(child: BahamasTextWidget(text: "No Data Found"),) : Html(
+                    doNotRenderTheseTags: {"<br>"},
+                    data: data.description),
 
                 // BahamasTextWidget(
                 //   textAlign: TextAlign.justify,

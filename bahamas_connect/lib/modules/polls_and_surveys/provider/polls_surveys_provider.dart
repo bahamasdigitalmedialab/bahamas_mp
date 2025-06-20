@@ -499,75 +499,63 @@ optionsClear(){
       );
     }
   }
+  
+// void filterPolls() async {
+//  final allPolls = _pollsModel;
+//  PollsAndSurveysData? filteredPoll;
+//  filteredPoll.docs.where((element) => element.,)
+//
+//   }
 Future<void> fetchPolls() async {
     setLoading(true);
-
-
     final result = await PollsRepository().fetchPollsAndSurveysList("Polls");
-
-
-
     if (result != null && result.status == 200) {
-      setLoading(false);
-
       _pollsModel = result.data;
-
+      setLoading(false);
+      notifyListeners();
     } else {
       Utils.toastMessage("Failed to load polls & surveys");
+      setLoading(false);
     }
-    setLoading(false);
-
     notifyListeners();
-
   }
 Future<void> fetchSurveys() async {
     setLoading(true);
-
-
     final result = await PollsRepository().fetchPollsAndSurveysList("Survey");
-
-
-
     if (result != null && result.status == 200) {
-      setLoading(false);
       _surveysModel = result;
-
+      notifyListeners();
+      setLoading(false);
     } else {
       Utils.toastMessage("Failed to load polls & surveys");
+      setLoading(false);
     }
-    setLoading(false);
-
     notifyListeners();
   }
 Future<void> submitQnaResponse(String pollSurveyId) async {
-    // setButtonLoading(true);
-  getGroupedAns();
+    setButtonLoading(true);
+    getGroupedAns();
     final answers = userAns;
 log("this is answer Response ==> $answers");
-
     final result = await PollsRepository().submitQnaResponse(pollSurveyId,answers );
     if (result != null && result.status == 200) {
       setButtonLoading(false);
       Utils.greentoastMessage("successfully Submitted Response");
-
       multiSelectAnswers.clear();
       singleSelectAnswers.clear();
       textAnswers.clear();
       userAns.clear();
+      notifyListeners();
       // Navigator.pushNamed(navKey.currentContext!, AppRoutes.pollsDownloadScreen);
       // _questionsList = result;
     } else if(result?.status == 500 &&result?.statusText  == "_a.equals is not a function"){
-      Utils.toastMessage("Add Ready Submitted The Poll");
+      Utils.toastMessage("All Ready Submitted The Poll");
+      setButtonLoading(false);
     }
     else{
       Utils.toastMessage("Failed to Submit Poll");
-
+      setButtonLoading(false);
     }
-
-
-
-    setButtonLoading(false);
-
     notifyListeners();
 
   }
@@ -582,9 +570,9 @@ Future<void> fetchPollResult(String pollSurveyId) async {
       // notifyListeners();
     } else {
       Utils.toastMessage("Failed to load Poll/Survey Result");
-    }
+      setLoading(false);
 
-    setLoading(false);
+    }
     notifyListeners();
 
   }
@@ -596,8 +584,9 @@ Future<void> fetchPollSurveyQuestion(String pollSurveyId) async {
       _questionsList = result;
     } else {
       Utils.toastMessage("Failed to load Poll/Survey Question");
+      setLoading(false);
+
     }
-    setLoading(false);
 
     notifyListeners();
 
@@ -613,8 +602,9 @@ Future<void> deletePollSurvey(String pollSurveyId) async {
       Utils.greentoastMessage("Successfully Deleted Poll/Survey");
     } else {
       Utils.toastMessage("Failed to Deleted polls/surveys");
+      setButtonLoading(false);
+
     }
-    setButtonLoading(false);
 
     notifyListeners();
   }
@@ -675,15 +665,16 @@ if(questionType?.isEmpty ?? true){
   final body = toJson();
   final result = await PollsRepository().createNewPoll(data);
   if (result != null && result.status == 200) {
-    // fetchSurveys();
-    // fetchPolls();
+    fetchSurveys();
+    fetchPolls();
     setButtonLoading(false);
     Utils.greentoastMessage(result.message );
     Navigator.pop(navKey.currentContext!);
   } else {
     Utils.toastMessage("Failed to Create Poll");
+    setButtonLoading(false);
+
   }
-  setButtonLoading(false);
   notifyListeners();
 }
 
@@ -725,14 +716,16 @@ Future<void> editPollSurvey(String id) async {
 
       final result = await PollsRepository().editPollSurvey(data , id);
       if (result != null && result.status == 200) {
-        // fetchSurveys();
-        // fetchPolls();
+        fetchSurveys();
+        fetchPolls();
         setButtonLoading(false);
         Utils.greentoastMessage("Successfully Edited Poll-Survey");
       } else {
+        setButtonLoading(false);
+
+
         Utils.toastMessage("Failed to Edited Poll-Survey");
       }
-      setButtonLoading(false);
 
       notifyListeners();
     }
@@ -755,9 +748,10 @@ Future<void> changeStatusPollSurvey(String pollSurveyId) async {
       Utils.greentoastMessage("Successfully Changed Status of Poll/Survey");
 
     } else {
+      setButtonLoading(false);
       Utils.toastMessage("Failed to Change Status of polls/surveys");
     }
-    setButtonLoading(false);
+
     notifyListeners();
   }
 }
