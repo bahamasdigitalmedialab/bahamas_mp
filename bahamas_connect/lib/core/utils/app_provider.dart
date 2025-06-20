@@ -1,10 +1,10 @@
-
 import 'package:bahamas_connect/modules/access_analytics/providers/analytics_provider.dart';
 import 'package:bahamas_connect/modules/access_forums/provider/access_forums_provider.dart';
 import 'package:bahamas_connect/modules/access_forums/provider/thread_provider.dart';
 import 'package:bahamas_connect/modules/authentication/provider/login_provider.dart';
 import 'package:bahamas_connect/modules/event_calender/provider/calender_provider.dart';
 import 'package:bahamas_connect/modules/event_calender/provider/feedback_provider.dart';
+import 'package:bahamas_connect/modules/file_upload/provider/file_upload_provider.dart';
 import 'package:bahamas_connect/modules/home/provider/home_provider.dart';
 import 'package:bahamas_connect/modules/issues/provider/issue_report_provider.dart';
 import 'package:bahamas_connect/modules/massage/provider/chat_provider.dart';
@@ -45,9 +45,8 @@ class AppProvider {
     ChangeNotifierProvider(create: (context) => AccessForumsProvider()),
     ChangeNotifierProvider(create: (context) => ThreadProvider()),
 
-/// Notification Provider
+    /// Notification Provider
     ChangeNotifierProvider(create: (context) => NotificationProvider()),
-
 
     /// Fetch Polls & Survey List
     ChangeNotifierProvider(create: (context) => PollsAndSurveysProvider()),
@@ -55,22 +54,24 @@ class AppProvider {
     // fetch analytics
     ChangeNotifierProvider(create: (context) => AnalyticsProvider()),
 
-/// Fetch Issue Reposted List
+    /// Fetch Issue Reposted List
     ChangeNotifierProvider(create: (context) => IssueReportProvider()),
+
     /// Fetch Bill Proposal List
     ChangeNotifierProvider(create: (context) => BillProposalsProvider()),
-/// Fetch Profile data
+
+    /// Fetch Profile data
     ChangeNotifierProvider(create: (context) => ProfileProvider()),
     // ChangeNotifierProvider(create: (context) => PollsProvider()),
     ChangeNotifierProvider(create: (context) => MyProfileProvider()),
     ChangeNotifierProvider(create: (context) => HomeProvider()),
-
 
     ChangeNotifierProvider(create: (context) => DashboardProvider()),
     ChangeNotifierProvider(create: (context) => MpTeamProvider()),
     ChangeNotifierProvider(create: (context) => TermProvider()),
     // ChangeNotifierProvider(create: (context) => GroupListProvider()),
     ChangeNotifierProvider(create: (context) => ChatProvider()),
+    ChangeNotifierProvider(create: (context) => FileUploadProvider()),
 
 //Calender - Events
     ChangeNotifierProvider(create: (context) => CalenderProvider()),
@@ -79,7 +80,5 @@ class AppProvider {
 
     //get constituency-list
     ChangeNotifierProvider(create: (context) => ConstituencyProvider()),
-
-
   ];
 }

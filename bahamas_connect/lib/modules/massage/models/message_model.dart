@@ -1,6 +1,7 @@
 import 'package:bahamas_connect/core/services/local/local_config.dart';
 import 'package:bahamas_connect/main.dart';
 import 'package:intl/intl.dart';
+
 class ChatMessage {
   final String id;
   final String senderId;

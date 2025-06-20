@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import '../../../core/services/repository/fileupload_repo.dart';
 import '../file_upload_response.dart';
 
-
 class FileUploadProvider with ChangeNotifier {
   File? _selectedFile;
   FileUploadResponse? _uploadedFile;
@@ -24,7 +23,6 @@ class FileUploadProvider with ChangeNotifier {
 
   Future<void> uploadSelectedFile(String type) async {
     if (_selectedFile == null) return;
-
     final service = FileUploadService();
     try {
       final result = await service.uploadFile(_selectedFile!, type);

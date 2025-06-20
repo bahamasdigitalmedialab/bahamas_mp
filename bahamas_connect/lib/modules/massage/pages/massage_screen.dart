@@ -22,7 +22,8 @@ class MessageScreen extends StatelessWidget {
     if (messageTime == null) return '';
 
     final now = DateTime.now();
-    final messageDate = DateTime(messageTime.year, messageTime.month, messageTime.day);
+    final messageDate =
+        DateTime(messageTime.year, messageTime.month, messageTime.day);
     final today = DateTime(now.year, now.month, now.day);
     final yesterday = today.subtract(Duration(days: 1));
 
@@ -44,6 +45,7 @@ class MessageScreen extends StatelessWidget {
       // return DateFormat('MMM d, hh:mm a').format(messageTime); // "Apr 5, 11:30 AM"
     }
   }
+
   @override
   Widget build(BuildContext context) {
     // TextEditingController searchController = TextEditingController();
@@ -54,12 +56,12 @@ class MessageScreen extends StatelessWidget {
     double responsiveSize(double size) {
       return size * (screenWidth / 375);
     }
+
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (didPop, result) {
         final provider = Provider.of<DashboardProvider>(context, listen: false);
         provider.setSelectedIndex(0);
-
       },
       child: Scaffold(
         appBar: PreferredSize(
@@ -117,224 +119,238 @@ class MessageScreen extends StatelessWidget {
             ),
           ),
         ),
-        body: Consumer<ChatProvider>(builder: (context, value, child) {
-       return SingleChildScrollView(
-         keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-         child: Column(
-
-           children: [
-
-             const Padding(padding: EdgeInsets.only(top: 12)),
-             Row(
-               children: [
-                  Expanded(
-                     flex: 5,
-                     child: Padding(
-                       padding: const EdgeInsets.all(5.0),
-                       child: Padding(
-                           padding: EdgeInsets.symmetric(
-                               horizontal: responsiveSize(8.0)),
-                           child: BahamasTextFormField(
-                             controller: value.searchController,
-                             hintText: 'Search name, email, or role',
-                             onChanged: (query) {
-                               value.setSearchQuery(query);
-                             },
-                             isValidator: false,
-
-                             suffixIcon: value.searchController.text.isEmpty ?SizedBox() :InkWell(
-
-                               onTap: () {
-                                 value.clearSearchQuery;
-                               },
-                               child: Expanded(
-                                 child: Padding(
-                                   padding: const EdgeInsets.symmetric(horizontal: 14.0),
-                                   child: Row(
-                                     mainAxisSize: MainAxisSize.min,
-                                     children: [
-                                       Icon(Icons.clear,
-                                     size: 15.51,
-
-                                     color: Color(0XFF0D0221),
-                                   ),
-
-                                     ],
-                                   ),
-                                 ),
-                               ),
-                             ),
-                             prefixIcon: Expanded(
-                               child: Padding(
-                                 padding: const EdgeInsets.symmetric(horizontal: 14.0),
-                                 child: Row(
-                                   mainAxisSize: MainAxisSize.min,
-                                   children: [
-                                     Image.asset(
-                                       AppAssets.search2,
-                                       width: 15.51,
-                                       height: 15.51,
-                                       color: Color(0XFF0D0221),
-                                     ),
-                                   ],
-                                 ),
-                               ),
-                             ),
-                           )
-                       ),
-                     )),
-                 Expanded(flex: 1,
-                   child: Padding(
-                     padding: EdgeInsets.only(right: responsiveSize(8.0)),
-                     child: CircleAvatar(
-                       radius: 25,
-                       backgroundColor: const Color(0XFF00778B),
-                       child: Image.asset(AppAssets.filterIcon,width: 18,height: 18,),
-                     ),
-                   ),
-                 ),
-               ],
-             ),
-             const SizedBox(height: 1),
-             InkWell(
-               onTap:() {
-                 chatProvider.toggleArchiveView();
-               } ,
-               child: Padding(
-                 padding: EdgeInsets.all(12.0),
-                 child: Row(
-                   children: [
-                     Icon(
-                       Icons.archive_outlined,
-                       color: Color(0XFF00778B),
-                       size: 30,
-                     ),
-                     SizedBox(width: 7),
-                     Text( chatProvider.showArchived ? "Hide Archived" : "Show Archived",
-                         style: TextStyle(
-                             fontWeight: FontWeight.bold, fontSize: 19)),
-                   ],
-                 ),
-               ),
-             ),
-             SizedBox(height: responsiveSize(1.0)),
-             StreamBuilder<List<ChatListItem>>(
-                  stream: chatProvider.getRealTimeChatList(userId!),
-                  builder: (context, snapshot) {
-                    if (snapshot.hasData) {
-                      final items = snapshot.data!;
-
-                      return ListView.builder(
-
-                        shrinkWrap: true,
-                        physics: NeverScrollableScrollPhysics(),
-                        itemCount: items.length,
-                        itemBuilder: (context, index) {
-                          final item = items[index];
-                          final chatId = chatProvider.generateChatId(userId, item.userId);
-                          return GestureDetector(
-                              onTap: () {
-                                chatProvider.markMessagesAsRead(chatId, userId);
-                                Navigator.push(context, MaterialPageRoute(
-                                  builder: (_) => ChatScreen(
-                                    chatId: chatId,
-                                    senderId: userId,
-                                    receiverId: item.userId,
-                                    receiverName: item.name,
-                                    receiverAvatar: item.image,
-                                  ),
-                                ));
-                              },
-                              child: buildGroupChatItem(context,item , index, chatProvider));
-                            ListTile(
-                            leading: CircleAvatar(backgroundImage: NetworkImage(item.image), radius: 30,),
-                            title: Text(item.name),
-                            subtitle: Text(item.lastMessage ?? "No messages yet"),
-                            trailing: Column(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              crossAxisAlignment: CrossAxisAlignment.end,
-                              children: [
-                                Text(
-                                  formatChatTimestamp(item.lastMessageTime),
-                                  style: TextStyle(
-                                    fontSize: 12.0,
-                                    color: Colors.grey,
-                                  ),
-                                ),
-                                if(item.currentUserUnreadCount > 0)
-                                  Container(
-                                  width : 25.w, height : 25.h,
-                                  padding: EdgeInsets.symmetric(
-                                    horizontal: responsiveSize(8),
-                                    vertical: responsiveSize(2),
-                                  ),
-                                  decoration: BoxDecoration(
-                                    color: Colors.orange,
-                                    borderRadius: BorderRadius.circular(responsiveSize(55)),
-                                  ),
-                                  constraints: const BoxConstraints(minWidth: 20),
-                                  child: Center(
-                                    child: Text(
-                                      "${item.currentUserUnreadCount}",
-                                      style: const TextStyle(
-                                        color: Colors.white,
-                                        fontSize: 12.0,
-                                      ),
+        body: Consumer<ChatProvider>(
+          builder: (context, value, child) {
+            return SingleChildScrollView(
+              keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+              child: Column(
+                children: [
+                  const Padding(padding: EdgeInsets.only(top: 12)),
+                  Row(
+                    children: [
+                      Expanded(
+                          flex: 5,
+                          child: Padding(
+                            padding: const EdgeInsets.all(5.0),
+                            child: Padding(
+                                padding: EdgeInsets.symmetric(
+                                    horizontal: responsiveSize(8.0)),
+                                child: BahamasTextFormField(
+                                  controller: value.searchController,
+                                  hintText: 'Search name, email, or role',
+                                  onChanged: (query) {
+                                    value.setSearchQuery(query);
+                                  },
+                                  isValidator: false,
+                                  suffixIcon: value
+                                          .searchController.text.isEmpty
+                                      ? SizedBox()
+                                      : InkWell(
+                                          onTap: () {
+                                            value.clearSearchQuery;
+                                          },
+                                          child: Padding(
+                                            padding: const EdgeInsets.symmetric(
+                                                horizontal: 14.0),
+                                            child: Row(
+                                              mainAxisSize: MainAxisSize.min,
+                                              children: [
+                                                Icon(
+                                                  Icons.clear,
+                                                  size: 15.51,
+                                                  color: Color(0XFF0D0221),
+                                                ),
+                                              ],
+                                            ),
+                                          ),
+                                        ),
+                                  prefixIcon: Padding(
+                                    padding: const EdgeInsets.symmetric(
+                                        horizontal: 14.0),
+                                    child: Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        Image.asset(
+                                          AppAssets.search2,
+                                          width: 15.51,
+                                          height: 15.51,
+                                          color: Color(0XFF0D0221),
+                                        ),
+                                      ],
                                     ),
                                   ),
-                                ),
-
-                                // Chip(label: Text("${item.currentUserUnreadCount}")),
-
-                              ],
+                                )),
+                          )),
+                      Expanded(
+                        flex: 1,
+                        child: Padding(
+                          padding: EdgeInsets.only(right: responsiveSize(8.0)),
+                          child: CircleAvatar(
+                            radius: 25,
+                            backgroundColor: const Color(0XFF00778B),
+                            child: Image.asset(
+                              AppAssets.filterIcon,
+                              width: 18,
+                              height: 18,
                             ),
-                            onTap: () {
-                              chatProvider.markMessagesAsRead(chatId, userId);
-                              Navigator.push(context, MaterialPageRoute(
-                                builder: (_) => ChatScreen(
-                                  chatId: chatId,
-                                  senderId: userId,
-                                  receiverId: item.userId,
-                                  receiverName: item.name,
-                                  receiverAvatar: item.image,
-                                ),
-                              ));
-                            },
-                          );
-                        },
-                      );
-                    } else if (snapshot.hasError) {
-                      return Text("Error: ${snapshot.error}");
-                    } else {
-                      return Center(child: CircularProgressIndicator());
-                    }
-                  },
-                ),
-             SizedBox(height: responsiveSize(50.0)),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 1),
+                  InkWell(
+                    onTap: () {
+                      chatProvider.toggleArchiveView();
+                    },
+                    child: Padding(
+                      padding: EdgeInsets.all(12.0),
+                      child: Row(
+                        children: [
+                          Icon(
+                            Icons.archive_outlined,
+                            color: Color(0XFF00778B),
+                            size: 30,
+                          ),
+                          SizedBox(width: 7),
+                          Text(
+                              chatProvider.showArchived
+                                  ? "Hide Archived"
+                                  : "Show Archived",
+                              style: TextStyle(
+                                  fontWeight: FontWeight.bold, fontSize: 19)),
+                        ],
+                      ),
+                    ),
+                  ),
+                  SizedBox(height: responsiveSize(1.0)),
+                  StreamBuilder<List<ChatListItem>>(
+                    stream: chatProvider.getRealTimeChatList(userId!),
+                    builder: (context, snapshot) {
+                      if (snapshot.hasData) {
+                        final items = snapshot.data!;
 
-           ],
-         ),
-       );
+                        return ListView.builder(
+                          shrinkWrap: true,
+                          physics: NeverScrollableScrollPhysics(),
+                          itemCount: items.length,
+                          itemBuilder: (context, index) {
+                            final item = items[index];
+                            final chatId = chatProvider.generateChatId(
+                                userId, item.userId);
+                            return GestureDetector(
+                                onTap: () {
+                                  chatProvider.markMessagesAsRead(
+                                      chatId, userId);
+                                  Navigator.push(
+                                      context,
+                                      MaterialPageRoute(
+                                        builder: (_) => ChatScreen(
+                                          chatId: chatId,
+                                          senderId: userId,
+                                          receiverId: item.userId,
+                                          receiverName: item.name,
+                                          receiverAvatar: item.image,
+                                        ),
+                                      ));
+                                },
+                                child: buildGroupChatItem(
+                                    context, item, index, chatProvider));
+                            // ListTile(
+                            //   leading: CircleAvatar(
+                            //     backgroundImage: NetworkImage(item.image),
+                            //     radius: 30,
+                            //   ),
+                            //   title: Text(item.name),
+                            //   subtitle:
+                            //       Text(item.lastMessage ?? "No messages yet"),
+                            //   trailing: Column(
+                            //     mainAxisAlignment: MainAxisAlignment.center,
+                            //     crossAxisAlignment: CrossAxisAlignment.end,
+                            //     children: [
+                            //       Text(
+                            //         formatChatTimestamp(item.lastMessageTime),
+                            //         style: TextStyle(
+                            //           fontSize: 12.0,
+                            //           color: Colors.grey,
+                            //         ),
+                            //       ),
+                            //       if (item.currentUserUnreadCount > 0)
+                            //         Container(
+                            //           width: 25.w,
+                            //           height: 25.h,
+                            //           padding: EdgeInsets.symmetric(
+                            //             horizontal: responsiveSize(8),
+                            //             vertical: responsiveSize(2),
+                            //           ),
+                            //           decoration: BoxDecoration(
+                            //             color: Colors.orange,
+                            //             borderRadius: BorderRadius.circular(
+                            //                 responsiveSize(55)),
+                            //           ),
+                            //           constraints:
+                            //               const BoxConstraints(minWidth: 20),
+                            //           child: Center(
+                            //             child: Text(
+                            //               "${item.currentUserUnreadCount}",
+                            //               style: const TextStyle(
+                            //                 color: Colors.white,
+                            //                 fontSize: 12.0,
+                            //               ),
+                            //             ),
+                            //           ),
+                            //         ),
 
-        },
+                            //       // Chip(label: Text("${item.currentUserUnreadCount}")),
+                            //     ],
+                            //   ),
+                            //   onTap: () {
+                            //     chatProvider.markMessagesAsRead(chatId, userId);
+                            //     Navigator.push(
+                            //         context,
+                            //         MaterialPageRoute(
+                            //           builder: (_) => ChatScreen(
+                            //             chatId: chatId,
+                            //             senderId: userId,
+                            //             receiverId: item.userId,
+                            //             receiverName: item.name,
+                            //             receiverAvatar: item.image,
+                            //           ),
+                            //         ));
+                            //   },
+                            // );
+                          },
+                        );
+                      } else if (snapshot.hasError) {
+                        return Text("Error: ${snapshot.error}");
+                      } else {
+                        return Center(child: CircularProgressIndicator());
+                      }
+                    },
+                  ),
+                  SizedBox(height: responsiveSize(50.0)),
+                ],
+              ),
+            );
+          },
         ),
       ),
     );
   }
 
   Widget buildGroupChatItem(
-      BuildContext context,
-      ChatListItem item, // Make sure you're passing ChatListItem
-      int index,
-      ChatProvider chatProvider,
-
-      ) {
+    BuildContext context,
+    ChatListItem item, // Make sure you're passing ChatListItem
+    int index,
+    ChatProvider chatProvider,
+  ) {
     // Format time
     String formattedTime = formatChatTimestamp(item.lastMessageTime);
     final screenWidth = MediaQuery.of(context).size.width;
     double responsiveSize(double size) {
       return size * (screenWidth / 375);
     }
+
     return Slidable(
       // Slide from left to right
       startActionPane: ActionPane(
@@ -348,8 +364,10 @@ class MessageScreen extends StatelessWidget {
             },
             backgroundColor: const Color(0XFF3BB900),
             foregroundColor: Colors.white,
-            child: Image.asset(AppAssets.archive,
-            height: 25.h, width: 25.w,
+            child: Image.asset(
+              AppAssets.archive,
+              height: 25.h,
+              width: 25.w,
             ),
             // label: 'Archive',
           ),
@@ -388,8 +406,11 @@ class MessageScreen extends StatelessWidget {
             },
             backgroundColor: const Color(0xFFFE4A49),
             foregroundColor: Colors.white,
-           child: Image.asset(AppAssets.delete,
-           height: 25.h, width: 25.w,),
+            child: Image.asset(
+              AppAssets.delete,
+              height: 25.h,
+              width: 25.w,
+            ),
           ),
         ],
       ),
@@ -397,7 +418,9 @@ class MessageScreen extends StatelessWidget {
       // Main chat item UI
       child: Container(
         decoration: BoxDecoration(
-          color: item.currentUserUnreadCount > 0 ? AppColors.lightBlue:Colors.white,
+          color: item.currentUserUnreadCount > 0
+              ? AppColors.lightBlue
+              : Colors.white,
           borderRadius: BorderRadius.circular(responsiveSize(8.0)),
         ),
         padding: EdgeInsets.all(responsiveSize(8.0)),
@@ -405,7 +428,10 @@ class MessageScreen extends StatelessWidget {
         child: Row(
           children: [
             CircleAvatar(
-              backgroundImage: CachedNetworkImageProvider(item.image),
+              backgroundImage: CachedNetworkImageProvider(
+                item.image,
+                errorListener: (p0) {},
+              ),
               radius: responsiveSize(30),
             ),
             SizedBox(width: responsiveSize(16.0)),

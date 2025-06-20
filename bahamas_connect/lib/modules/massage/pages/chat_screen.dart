@@ -1,8 +1,11 @@
 import 'dart:io';
 
+import 'package:bahamas_connect/main.dart';
+import 'package:bahamas_connect/modules/file_upload/provider/file_upload_provider.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:http/http.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
@@ -34,6 +37,8 @@ class ChatScreen extends StatefulWidget {
 class _ChatScreenState extends State<ChatScreen> {
   late TextEditingController _messageController;
   XFile? _pickedImage;
+  final fileUploadProvider =
+      Provider.of<FileUploadProvider>(navKey.currentContext!, listen: false);
 
   @override
   void initState() {
@@ -46,6 +51,7 @@ class _ChatScreenState extends State<ChatScreen> {
     _messageController.dispose();
     super.dispose();
   }
+
   String formatLastActive(DateTime? lastActive) {
     if (lastActive == null) return 'Offline';
 
@@ -58,17 +64,23 @@ class _ChatScreenState extends State<ChatScreen> {
     if (difference.inDays < 7) return '${difference.inDays} day ago';
     return DateFormat('dd MMM').format(lastActive);
   }
+
   Future<void> _pickImage() async {
     final picker = ImagePicker();
     final image = await picker.pickImage(source: ImageSource.gallery);
     if (image != null) {
+      fileUploadProvider.setSelectedFile(File(image.path));
       setState(() {
         _pickedImage = image;
       });
     }
   }
 
+  bool _isLoading = false;
   void _sendMessage(BuildContext context) async {
+    setState(() {
+      _isLoading = true;
+    });
     final provider = Provider.of<ChatProvider>(context, listen: false);
 
     final messageText = _messageController.text.trim();
@@ -80,18 +92,63 @@ class _ChatScreenState extends State<ChatScreen> {
       "message": messageText,
       "timestamp": DateTime.now().millisecondsSinceEpoch,
       "isRead": false,
+      "type": "text"
     };
-
     if (_pickedImage != null) {
-      final imageUrl = await provider.uploadImageToFirebase(_pickedImage!);
+      fileUploadProvider.setSelectedFile(File(_pickedImage!.path));
+    }
+    if (fileUploadProvider.selectedFile != null) {
+      await fileUploadProvider.uploadSelectedFile("image");
       data['type'] = 'image';
-      data['imageUrl'] = imageUrl;
+      data['message'] = '';
+      data['imageUrl'] = fileUploadProvider.uploadedFile!.url;
     } else {
       data['type'] = 'text';
+      data['message'] = messageText;
       data['imageUrl'] = '';
     }
 
-    await provider.sendMessage(widget.chatId, data);
+    await provider.sendMessage(widget.chatId, data).then(
+      (value) {
+        fileUploadProvider.clearSelection();
+        setState(() {
+          _isLoading = false;
+        });
+      },
+    );
+    _messageController.clear();
+    setState(() {
+      _pickedImage = null;
+    });
+  }
+
+  showDeleteDialog(messageID) {
+    showDialog(
+        context: context,
+        builder: (context) => AlertDialog(
+              content: Text("Are you sure you want to delete this message?"),
+              actions: [
+                InkWell(onTap: Navigator.of(context).pop, child: Text("Close")),
+                InkWell(
+                    onTap: () {
+                      deleteMessage(messageID);
+                      Navigator.of(context).pop();
+                    },
+                    child: Text("Delete"))
+              ],
+            ));
+  }
+
+  deleteMessage(String messageID) async {
+    final provider = Provider.of<ChatProvider>(context, listen: false);
+    await provider.deleteMessage(widget.chatId, messageID).then(
+      (value) {
+        fileUploadProvider.clearSelection();
+        setState(() {
+          _isLoading = false;
+        });
+      },
+    );
     _messageController.clear();
     setState(() {
       _pickedImage = null;
@@ -104,90 +161,100 @@ class _ChatScreenState extends State<ChatScreen> {
 
     final today = DateTime(now.year, now.month, now.day);
     final yesterday = today.subtract(Duration(days: 1));
-    final messageDate = DateTime(messageTime.year, messageTime.month, messageTime.day);
+    final messageDate =
+        DateTime(messageTime.year, messageTime.month, messageTime.day);
 
     if (messageDate == today) {
       return DateFormat('HH:mm').format(messageTime);
     } else if (messageDate == yesterday) {
       return 'Yesterday';
     } else if (messageDate.isAfter(yesterday.subtract(Duration(days: 6)))) {
-    return '${DateFormat('EEEE').format(messageTime)}';
+      return '${DateFormat('EEEE').format(messageTime)}';
     } else {
-    return DateFormat('MMM d').format(messageTime);
+      return DateFormat('MMM d').format(messageTime);
     }
-    }
-
+  }
 
   Widget _buildMessage(ChatMessage message) {
     final isMe = message.senderId == widget.senderId;
-    final formattedTime = formatMessageTime(message.timestamp.millisecondsSinceEpoch);
+    final formattedTime =
+        formatMessageTime(message.timestamp.millisecondsSinceEpoch);
 
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 4.0, horizontal: 12.0),
-      child: Align(
-        alignment: isMe ? Alignment.centerRight : Alignment.centerLeft,
-        child: Column(
-          crossAxisAlignment:
-          isMe ? CrossAxisAlignment.end : CrossAxisAlignment.start,
-          children: [
-            Container(
-              constraints: BoxConstraints(maxWidth: MediaQuery.of(context).size.width * 0.7),
-              padding: EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: isMe ? Color(0xFFFCEBE1) : Color(0XFFEAF7FB),
-                borderRadius: isMe ?BorderRadius.only(
-                  topLeft: Radius.circular(10),
-                  bottomRight: Radius.circular(10),
-                  bottomLeft: Radius.circular(10),
-                ) : BorderRadius.only(
-
-                  topRight: Radius.circular(10),
-                  bottomRight: Radius.circular(10),
-                  bottomLeft: Radius.circular(10),
+    return InkWell(
+      onLongPress: () {
+        showDeleteDialog(message.id);
+      },
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 4.0, horizontal: 12.0),
+        child: Align(
+          alignment: isMe ? Alignment.centerRight : Alignment.centerLeft,
+          child: Column(
+            crossAxisAlignment:
+                isMe ? CrossAxisAlignment.end : CrossAxisAlignment.start,
+            children: [
+              Container(
+                constraints: BoxConstraints(
+                    maxWidth: MediaQuery.of(context).size.width * 0.7),
+                padding: EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: isMe ? Color(0xFFFCEBE1) : Color(0XFFEAF7FB),
+                  borderRadius: isMe
+                      ? BorderRadius.only(
+                          topLeft: Radius.circular(10),
+                          bottomRight: Radius.circular(10),
+                          bottomLeft: Radius.circular(10),
+                        )
+                      : BorderRadius.only(
+                          topRight: Radius.circular(10),
+                          bottomRight: Radius.circular(10),
+                          bottomLeft: Radius.circular(10),
+                        ),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    if (message.type == MessageType.image)
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(10),
+                        child: CachedNetworkImage(
+                          imageUrl: message.imageUrl!,
+                          placeholder: (_, __) =>
+                              Center(child: CircularProgressIndicator()),
+                          errorWidget: (_, __, ___) => Icon(Icons.error),
+                          height: 150,
+                          width: double.infinity,
+                          fit: BoxFit.cover,
+                        ),
+                      ),
+                    if (message.type == MessageType.text)
+                      Text(
+                        message.text,
+                        textAlign: TextAlign.start,
+                        style: TextStyle(fontSize: 16),
+                      ),
+                    SizedBox(height: 4),
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      mainAxisAlignment: MainAxisAlignment.end,
+                      children: [
+                        Text(
+                          formattedTime,
+                          textAlign: TextAlign.end,
+                          style: TextStyle(fontSize: 12, color: Colors.black54),
+                        ),
+                        SizedBox(width: 4.0),
+                        Icon(
+                          Icons.check,
+                          size: 16.0,
+                          color: Colors.black54,
+                        ),
+                      ],
+                    ),
+                  ],
                 ),
               ),
-              child: Column(
-                // crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  if (message.type == MessageType.image)
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(10),
-                      child: CachedNetworkImage(
-                        imageUrl: message.imageUrl!,
-                        placeholder: (_, __) => Center(child: CircularProgressIndicator()),
-                        errorWidget: (_, __, ___) => Icon(Icons.error),
-                        height: 150,
-                        width: double.infinity,
-                        fit: BoxFit.cover,
-                      ),
-                    ),
-                  if (message.type == MessageType.text)
-                    Text(
-                      message.text,
-                      style: TextStyle(fontSize: 16),
-                    ),
-                  SizedBox(height: 4),
-                  Row(
-                    mainAxisSize: MainAxisSize.min,
-                    mainAxisAlignment: MainAxisAlignment.end,
-                    children: [
-                      Text(
-                        formattedTime,
-                        textAlign: TextAlign.end,
-                        style: TextStyle(fontSize: 12, color: Colors.black54),
-                      ),
-                      SizedBox(width: 4.0),
-                      Icon(
-                        Icons.check,
-                        size: 16.0,
-                        color: Colors.black54,
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -232,9 +299,7 @@ class _ChatScreenState extends State<ChatScreen> {
                   widget.receiverName,
                   style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
                 ),
-                Text(
-                    'Online',
-                    style: TextStyle(fontSize: 14)),
+                Text('Online', style: TextStyle(fontSize: 14)),
               ],
             )
           ],
@@ -274,17 +339,37 @@ class _ChatScreenState extends State<ChatScreen> {
               ),
               _pickedImage != null
                   ? Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 14.0, vertical: 8),
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(12),
-                  child: Image.file(
-                    File(_pickedImage!.path),
-                    height: 150,
-                    width: double.infinity,
-                    fit: BoxFit.cover,
-                  ),
-                ),
-              )
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 14.0, vertical: 8),
+                      child: Stack(
+                        alignment: Alignment.topRight,
+                        children: [
+                          ClipRRect(
+                            borderRadius: BorderRadius.circular(12),
+                            child: Image.file(
+                              File(_pickedImage!.path),
+                              height: 150,
+                              width: double.infinity,
+                              fit: BoxFit.cover,
+                            ),
+                          ),
+                          InkWell(
+                            onTap: () {
+                              setState(() {
+                                _pickedImage = null;
+                              });
+                            },
+                            child: Padding(
+                              padding: const EdgeInsets.all(5),
+                              child: Icon(
+                                Icons.cancel,
+                                color: Colors.white,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    )
                   : SizedBox.shrink(),
               Consumer(
                 builder: (context, value, child) {
@@ -299,6 +384,8 @@ class _ChatScreenState extends State<ChatScreen> {
                             decoration: InputDecoration(
                               hintText: 'Type a message',
                               filled: true,
+                              enabled: _pickedImage == null ||
+                                  _pickedImage!.path.isEmpty,
                               fillColor: Colors.grey[300],
                               border: OutlineInputBorder(
                                 borderSide: BorderSide.none,
@@ -313,8 +400,18 @@ class _ChatScreenState extends State<ChatScreen> {
                           onPressed: _pickImage,
                         ),
                         SizedBox(width: 4),
-                        if (_messageController.text.isEmpty&& _pickedImage == null)
-                          IconButton(icon: Icon(Icons.keyboard_voice_outlined), onPressed: () {})
+                        if (_isLoading)
+                          CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: Colors.deepOrangeAccent,
+                            constraints:
+                                BoxConstraints(minWidth: 25, minHeight: 25),
+                          )
+                        else if (_messageController.text.isEmpty &&
+                            _pickedImage == null)
+                          IconButton(
+                              icon: Icon(Icons.keyboard_voice_outlined),
+                              onPressed: () {})
                         else
                           IconButton(
                             icon: Icon(Icons.send),
@@ -325,12 +422,10 @@ class _ChatScreenState extends State<ChatScreen> {
                     ),
                   );
                 },
-
               ),
             ],
           );
         },
-
       ),
     );
   }

@@ -11,115 +11,120 @@ import '../models/ChatListItem_model.dart';
 import '../models/chat_model.dart';
 import '../models/user_model.dart';
 
-
 class ChatProvider with ChangeNotifier {
-   TextEditingController messageController = TextEditingController();
-   TextEditingController searchController = TextEditingController();
+  TextEditingController messageController = TextEditingController();
+  TextEditingController searchController = TextEditingController();
   final FirebaseService _service = FirebaseService();
   bool _isLoading = false;
   bool get isLoading => _isLoading;
-   String _searchQuery = "";
-   bool _showArchived = false;
-   List<ChatUser> allUsers = [];
-   List<ChatUser> get getAllUsers => allUsers;
-   bool get showArchived => _showArchived;
-   String get searchQuery => _searchQuery;
-   // Future<void> fetchAllUsers(String currentUserId) async {
-   //   final snapshot = await _service.getAllUsers(currentUserId).first;
-   //   allUsers = snapshot.docs.map((doc) => ChatUser.fromMap(doc.data(), doc.id)).toList();
-   //   notifyListeners();
-   // }
-   void toggleArchiveView() {
-     _showArchived = !_showArchived;
-     notifyListeners();
-   }
-   void setSearchQuery(String value) {
-     _searchQuery = value;
-     notifyListeners();
-   }
-   void clearSearchQuery() {
-     searchController.text = "";
-     searchController.clear();
-     _searchQuery = "";
-     notifyListeners();
-   }
+  String _searchQuery = "";
+  bool _showArchived = false;
+  List<ChatUser> allUsers = [];
+  List<ChatUser> get getAllUsers => allUsers;
+  bool get showArchived => _showArchived;
+  String get searchQuery => _searchQuery;
+  // Future<void> fetchAllUsers(String currentUserId) async {
+  //   final snapshot = await _service.getAllUsers(currentUserId).first;
+  //   allUsers = snapshot.docs.map((doc) => ChatUser.fromMap(doc.data(), doc.id)).toList();
+  //   notifyListeners();
+  // }
+  void toggleArchiveView() {
+    _showArchived = !_showArchived;
+    notifyListeners();
+  }
 
-   setLoading(bool value) {
+  void setSearchQuery(String value) {
+    _searchQuery = value;
+    notifyListeners();
+  }
+
+  void clearSearchQuery() {
+    searchController.text = "";
+    searchController.clear();
+    _searchQuery = "";
+    notifyListeners();
+  }
+
+  setLoading(bool value) {
     _isLoading = value;
     notifyListeners();
   }
 
-   Future<void> archiveChat(String chatId, String userId) async {
-     await _service.archiveChat(chatId, userId);
-   }
+  Future<void> archiveChat(String chatId, String userId) async {
+    await _service.archiveChat(chatId, userId);
+  }
 
-   Future<void> unarchiveChat(String chatId, String userId) async {
-     await _service.unarchiveChat(chatId, userId);
-   }
+  Future<void> unarchiveChat(String chatId, String userId) async {
+    await _service.unarchiveChat(chatId, userId);
+  }
+
   Stream<QuerySnapshot> getMessages(String chatId) {
     return _service.getMessages(chatId);
   }
-   int _totalUnreadMessages = 0;
-   int get totalUnreadMessages => _totalUnreadMessages;
 
-   void setTotalUnreadMessages(int value) {
-     _totalUnreadMessages = value;
-     notifyListeners();
-   }
-   String formatLastActive(DateTime? lastActive) {
-     if (lastActive == null) return 'Offline';
+  int _totalUnreadMessages = 0;
+  int get totalUnreadMessages => _totalUnreadMessages;
 
-     final now = DateTime.now();
-     final difference = now.difference(lastActive);
+  void setTotalUnreadMessages(int value) {
+    _totalUnreadMessages = value;
+    notifyListeners();
+  }
 
-     if (difference.inMinutes < 1) return 'Just now';
-     if (difference.inHours < 1) return '${difference.inMinutes} min ago';
-     if (difference.inHours < 24) return '${difference.inHours} hr ago';
-     if (difference.inDays < 7) return '${difference.inDays} day ago';
-     return DateFormat('dd MMM').format(lastActive);
-   }
+  String formatLastActive(DateTime? lastActive) {
+    if (lastActive == null) return 'Offline';
 
-   // String getReceiverStatus(String receiverId) {
-   //   final ChatUser? user = allUsers.firstWhereOrNull((u) => u.id == receiverId);
-   //   if (user == null) return "Offline";
-   //   return user.isOnline ? 'Online' : 'Last seen ${formatLastActive(user.lastActive)}';
-   // }
+    final now = DateTime.now();
+    final difference = now.difference(lastActive);
+
+    if (difference.inMinutes < 1) return 'Just now';
+    if (difference.inHours < 1) return '${difference.inMinutes} min ago';
+    if (difference.inHours < 24) return '${difference.inHours} hr ago';
+    if (difference.inDays < 7) return '${difference.inDays} day ago';
+    return DateFormat('dd MMM').format(lastActive);
+  }
+
+  // String getReceiverStatus(String receiverId) {
+  //   final ChatUser? user = allUsers.firstWhereOrNull((u) => u.id == receiverId);
+  //   if (user == null) return "Offline";
+  //   return user.isOnline ? 'Online' : 'Last seen ${formatLastActive(user.lastActive)}';
+  // }
   String generateChatId(String userId1, String userId2) {
     List<String> ids = [userId1, userId2]..sort();
     return ids.join("_");
   }
-   XFile? pickedImage;
-   clearImage(){
-     messageController.clear();
-   pickedImage = null;
-   notifyListeners();
-   }
-   Future<FileUploadResponse> uploadSelectedFile(String type , File file) async {
-     // if (_selectedFile == null) return;
 
-     final service = FileUploadService();
-     try {
-       final result = await service.uploadFile(file, type);
-       // _uploadedFile = file;
-       return result;
-       notifyListeners();
-     } catch (e) {
-       rethrow;
-     }
-   }
-  Future<void> sendMessage(String chatId, Map<String, dynamic> messageData, {String? imageUrl}) async {
-    if (pickedImage != null) {
-      final url = await uploadSelectedFile("Image" ,pickedImage as File);
-      messageData['type'] = 'image';
-      messageData['imageUrl'] = url;
-    } else {
-      messageData['type'] = 'text';
-      messageData['imageUrl'] = '';
+  XFile? pickedImage;
+  clearImage() {
+    messageController.clear();
+    pickedImage = null;
+    notifyListeners();
+  }
+
+  Future<FileUploadResponse> uploadSelectedFile(String type, File file) async {
+    // if (_selectedFile == null) return;
+
+    final service = FileUploadService();
+    try {
+      final result = await service.uploadFile(file, type);
+      // _uploadedFile = file;
+      return result;
+      notifyListeners();
+    } catch (e) {
+      rethrow;
     }
+  }
 
-    messageData['type'] = imageUrl == null ? 'text' : 'image';
-    messageData['imageUrl'] = imageUrl ?? '';
+  Future<void> sendMessage(String chatId, Map<String, dynamic> messageData,
+      {String? imageUrl}) async {
     await _service.sendMessage(chatId, messageData);
+    clearImage();
+  }
+
+  Future<void> deleteMessage(
+    String chatId,
+    String messageId,
+  ) async {
+    await _service.deleteMessage(chatId, messageId);
     clearImage();
   }
 
@@ -172,73 +177,76 @@ class ChatProvider with ChangeNotifier {
   //     return items;
   //   });
   // }
-   Stream<List<ChatListItem>> getRealTimeChatList(String currentUserId) {
-     return FirebaseFirestore.instance
-         .collection('users')
-         .where('uid', isNotEqualTo: currentUserId)
-         .snapshots()
-         .asyncMap((snapshot) async {
-       List<ChatListItem> items = [];
-       int totalUnread = 0;
-       for (var doc in snapshot.docs) {
-         final userData = ChatUser.fromMap(doc.data(), doc.id);
-         final String chatId = generateChatId(currentUserId, userData.id);
+  Stream<List<ChatListItem>> getRealTimeChatList(String currentUserId) {
+    return FirebaseFirestore.instance
+        .collection('users')
+        .where('uid', isNotEqualTo: currentUserId)
+        .snapshots()
+        .asyncMap((snapshot) async {
+      List<ChatListItem> items = [];
+      int totalUnread = 0;
+      for (var doc in snapshot.docs) {
+        final userData = ChatUser.fromMap(doc.data(), doc.id);
+        final String chatId = generateChatId(currentUserId, userData.id);
 
-         final DocumentSnapshot chatSnapshot = await FirebaseFirestore.instance
-             .collection('chats')
-             .doc(chatId)
-             .get();
+        final DocumentSnapshot chatSnapshot = await FirebaseFirestore.instance
+            .collection('chats')
+            .doc(chatId)
+            .get();
 
-         late Chat chatData;
-         if (chatSnapshot.exists) {
-           chatData = Chat.fromMap(chatSnapshot.data() as Map<String, dynamic>, chatSnapshot.id);
-         } else {
-           chatData = Chat(
-             id: chatId,
-             participants: [currentUserId, userData.id],
-             lastMessage: "",
-             perUserUnreadCount: {},
-             lastMessageTime: DateTime.now(),
-             archived: {},
-           );
-         }
-         // final int currentUserUnreadCount = chatData.perUserUnreadCount[currentUserId] ?? 0;
-         // Skip archived chats unless user wants to see them
-         final isArchived = chatData.archived[currentUserId] ?? false;
-         if (_showArchived != isArchived) continue;
+        late Chat chatData;
+        if (chatSnapshot.exists) {
+          chatData = Chat.fromMap(
+              chatSnapshot.data() as Map<String, dynamic>, chatSnapshot.id);
+        } else {
+          chatData = Chat(
+            id: chatId,
+            participants: [currentUserId, userData.id],
+            lastMessage: "",
+            perUserUnreadCount: {},
+            lastMessageTime: DateTime.now(),
+            archived: {},
+          );
+        }
+        // final int currentUserUnreadCount = chatData.perUserUnreadCount[currentUserId] ?? 0;
+        // Skip archived chats unless user wants to see them
+        final isArchived = chatData.archived[currentUserId] ?? false;
+        if (_showArchived != isArchived) continue;
 
-         final int currentUserUnreadCount = chatData.perUserUnreadCount[currentUserId] ?? 0;
-         totalUnread += currentUserUnreadCount;
+        final int currentUserUnreadCount =
+            chatData.perUserUnreadCount[currentUserId] ?? 0;
+        totalUnread += currentUserUnreadCount;
 
-         items.add(ChatListItem(
-           userId: userData.id,
-           name: userData.name,
-           image: userData.image,
-           lastMessage: chatData.lastMessage,
-           currentUserUnreadCount: currentUserUnreadCount,
-           lastMessageTime: chatData.lastMessageTime,
-           isArchived: isArchived,
-           isOnline: userData.isOnline,
-           lastSeen: userData.lastActive,
-         ));
-       }
+        items.add(ChatListItem(
+          userId: userData.id,
+          name: userData.name,
+          image: userData.image,
+          lastMessage: chatData.lastMessage,
+          currentUserUnreadCount: currentUserUnreadCount,
+          lastMessageTime: chatData.lastMessageTime,
+          isArchived: isArchived,
+          isOnline: userData.isOnline,
+          lastSeen: userData.lastActive,
+        ));
+      }
 
-       // 🔍 Apply search filter
-       if (_searchQuery.isNotEmpty) {
-         final query = _searchQuery.toLowerCase();
-         items = items.where((item) {
-           final nameMatch = item.name.toLowerCase().contains(query);
-           final messageMatch = item.lastMessage?.toLowerCase().contains(query) ?? false;
-           return nameMatch || messageMatch;
-         }).toList();
-       }
-       setTotalUnreadMessages(totalUnread);
-       // 📅 Sort by latest message
-       items.sort((a, b) => b.lastMessageTime.compareTo(a.lastMessageTime));
+      // 🔍 Apply search filter
+      if (_searchQuery.isNotEmpty) {
+        final query = _searchQuery.toLowerCase();
+        items = items.where((item) {
+          final nameMatch = item.name.toLowerCase().contains(query);
+          final messageMatch =
+              item.lastMessage?.toLowerCase().contains(query) ?? false;
+          return nameMatch || messageMatch;
+        }).toList();
+      }
+      setTotalUnreadMessages(totalUnread);
+      // 📅 Sort by latest message
+      items.sort((a, b) => b.lastMessageTime.compareTo(a.lastMessageTime));
 
-       return items;
-     });
-   }
+      return items;
+    });
+  }
 
   Future<String> uploadImageToFirebase(XFile image) async {
     return await _service.uploadImage(image);

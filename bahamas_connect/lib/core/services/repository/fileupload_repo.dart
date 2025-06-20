@@ -9,7 +9,7 @@ import '../../../modules/file_upload/file_upload_response.dart';
 
 class FileUploadService {
   // static const String uploadUrl = "http://103.189.173.7:7200/api/common/file-upload";
-  static  String uploadUrl = BhamasaApiConstant.uploadImage;
+  static String uploadUrl = BhamasaApiConstant.uploadImage;
 
   Future<FileUploadResponse> uploadFile(File file, String type) async {
     var request = http.MultipartRequest('POST', Uri.parse(uploadUrl));
@@ -23,7 +23,8 @@ class FileUploadService {
 
     if (response.statusCode == 200) {
       final jsonResponse = json.decode(respStr);
-      return FileUploadResponse(url: jsonResponse['url'], type: type);
+      return FileUploadResponse(
+          url: (jsonResponse['result'] as List).first, type: type);
     } else {
       throw Exception("Failed to upload file");
     }

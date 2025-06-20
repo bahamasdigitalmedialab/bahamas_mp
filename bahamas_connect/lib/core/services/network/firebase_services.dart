@@ -1,10 +1,13 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_storage/firebase_storage.dart';
-import 'package:image_picker/image_picker.dart';import 'dart:io';
+import 'package:image_picker/image_picker.dart';
+import 'dart:io';
 
 class FirebaseService {
-  final CollectionReference users = FirebaseFirestore.instance.collection('users');
-  final CollectionReference chats = FirebaseFirestore.instance.collection('chats');
+  final CollectionReference users =
+      FirebaseFirestore.instance.collection('users');
+  final CollectionReference chats =
+      FirebaseFirestore.instance.collection('chats');
 
   Stream<QuerySnapshot> getAllUsers(String currentUserId) {
     return users.where('uid', isNotEqualTo: currentUserId).snapshots();
@@ -12,8 +15,11 @@ class FirebaseService {
 
   Stream<DocumentSnapshot> getChat(String chatId) {
     return chats.doc(chatId).snapshots();
-  }Future<void> archiveChat(String chatId, String userId) async {
-    final DocumentReference chatRef = FirebaseFirestore.instance.collection('chats').doc(chatId);
+  }
+
+  Future<void> archiveChat(String chatId, String userId) async {
+    final DocumentReference chatRef =
+        FirebaseFirestore.instance.collection('chats').doc(chatId);
     final DocumentSnapshot snapshot = await chatRef.get();
 
     if (snapshot.exists) {
@@ -26,7 +32,8 @@ class FirebaseService {
   }
 
   Future<void> unarchiveChat(String chatId, String userId) async {
-    final DocumentReference chatRef = FirebaseFirestore.instance.collection('chats').doc(chatId);
+    final DocumentReference chatRef =
+        FirebaseFirestore.instance.collection('chats').doc(chatId);
     final DocumentSnapshot snapshot = await chatRef.get();
 
     if (snapshot.exists) {
@@ -39,7 +46,11 @@ class FirebaseService {
   }
 
   Stream<QuerySnapshot> getMessages(String chatId) {
-    return chats.doc(chatId).collection('messages').orderBy('timestamp').snapshots();
+    return chats
+        .doc(chatId)
+        .collection('messages')
+        .orderBy('timestamp')
+        .snapshots();
   }
 
   Future<void> sendMessage(String chatId, Map<String, dynamic> data) async {
@@ -51,14 +62,14 @@ class FirebaseService {
         'participants': [data['senderId'], data['receiverId']],
         'lastMessage': data['message'],
         'lastMessageTime': data['timestamp'],
-        'perUserUnreadCount': {
-          data['receiverId']: 1
-        },
+        'perUserUnreadCount': {data['receiverId']: 1},
       });
     } else {
       final dataMap = snapshot.data() as Map<String, dynamic>;
-      final Map<String, int> unreadCounts = Map<String, int>.from(dataMap['perUserUnreadCount'] ?? {});
-      unreadCounts[data['receiverId']] = (unreadCounts[data['receiverId']] ?? 0) + 1;
+      final Map<String, int> unreadCounts =
+          Map<String, int>.from(dataMap['perUserUnreadCount'] ?? {});
+      unreadCounts[data['receiverId']] =
+          (unreadCounts[data['receiverId']] ?? 0) + 1;
 
       await chatRef.update({
         'lastMessage': data['message'],
@@ -74,13 +85,23 @@ class FirebaseService {
         .add(data);
   }
 
+  Future<void> deleteMessage(String chatId, String messageID) async {
+    await FirebaseFirestore.instance
+        .collection('chats')
+        .doc(chatId)
+        .collection('messages')
+        .doc(messageID)
+        .delete();
+  }
+
   Future<void> markMessagesAsRead(String chatId, String currentUserId) async {
     final chatRef = FirebaseFirestore.instance.collection('chats').doc(chatId);
     final DocumentSnapshot snapshot = await chatRef.get();
 
     if (snapshot.exists) {
       final data = snapshot.data() as Map<String, dynamic>;
-      final Map<String, int> unreadCounts = Map<String, int>.from(data['perUserUnreadCount'] ?? {});
+      final Map<String, int> unreadCounts =
+          Map<String, int>.from(data['perUserUnreadCount'] ?? {});
 
       unreadCounts[currentUserId] = 0;
 
@@ -90,7 +111,8 @@ class FirebaseService {
 
   Future<String> uploadImage(XFile image) async {
     final storageRef = FirebaseStorage.instance.ref();
-    final imagePath = 'chat_images/${DateTime.now().millisecondsSinceEpoch}.jpg';
+    final imagePath =
+        'chat_images/${DateTime.now().millisecondsSinceEpoch}.jpg';
     final imageRef = storageRef.child(imagePath);
 
     await imageRef.putFile(File(image.path));
