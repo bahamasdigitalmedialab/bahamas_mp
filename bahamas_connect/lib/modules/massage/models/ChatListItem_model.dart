@@ -1,5 +1,7 @@
 class ChatListItem {
+
   final String userId;
+
   final String name;
   final String image;
   final String? lastMessage;
@@ -11,6 +13,7 @@ class ChatListItem {
 
   ChatListItem({
     required this.userId,
+
     required this.name,
     required this.image,
     this.lastMessage,

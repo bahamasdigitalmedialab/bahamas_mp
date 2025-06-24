@@ -1,6 +1,7 @@
 import 'package:bahamas_connect/core/routes/route_manager.dart';
 import 'package:bahamas_connect/core/services/local/local_service.dart';
 import 'package:bahamas_connect/core/utils/app_provider.dart';
+import 'package:country_code_picker/country_code_picker.dart';
 import 'package:firebase_core/firebase_core.dart';
 // import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
@@ -131,6 +132,11 @@ class _BahamasConnectState extends State<BahamasConnect> {
         splitScreenMode: true,
         useInheritedMediaQuery: true,
         child: MaterialApp(
+          localizationsDelegates: [
+            CountryLocalizations.delegate,
+
+
+          ],
           title: 'Bahamas Connect',
           debugShowCheckedModeBanner: false,
           navigatorKey: navKey,

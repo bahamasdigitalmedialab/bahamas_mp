@@ -32,6 +32,13 @@ class _SetPasswordScreenState extends State<SetPasswordScreen> {
     super.initState();
   }
   @override
+  void dispose() {
+    // TODO: implement dispose
+    final provider = Provider.of<AuthenticationProvider>(context, listen: false);
+    provider.clearPasswordController();
+    super.dispose();
+  }
+  @override
   Widget build(BuildContext context) {
     final setPasswordFormKey = GlobalKey<FormState>();
     return Scaffold(
@@ -102,7 +109,7 @@ class _SetPasswordScreenState extends State<SetPasswordScreen> {
                           return 'Please enter password';
                         } else {
                           if (!regex.hasMatch(value)) {
-                            return 'Enter valid password [password Must Contain 1 UpperCase 1 Lower Case And Minimm 8 Character]';
+                            return 'Enter valid password [password Must Contain AtLeast 1 UpperCase 1 Lower Case And Minimum 8 Character]';
                           } else {
                             return null;
                           }

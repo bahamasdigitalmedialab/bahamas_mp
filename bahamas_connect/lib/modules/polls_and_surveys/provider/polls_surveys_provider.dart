@@ -83,7 +83,7 @@ valiator(){
     notifyListeners();
   }
   // drop down result
-  List resultList = ["After Each Entry","After the closing date"];
+  List resultList = ["After Each Entry","after Closing date"];
 
   String? selectResult;
   void checkResult(String result1){
@@ -231,9 +231,10 @@ notifyListeners();
   }
 
   //polls & surveys filer
-  bool isSingleQue = true;
-  void updateQueType(bool type){
+  String isSingleQue = "All";
+  void updateQueType(String type){
     isSingleQue = type;
+    filteredPollsSurveys();
     notifyListeners();
   }
 
@@ -277,11 +278,12 @@ setButtonLoading(bool value){
 
   PollsAndSurveysData? _pollsModel;
   PollsAndSurveysData? get pollsModel => _pollsModel;
-
-
-
   PollsAndSurveysModel? _surveysModel;
   PollsAndSurveysModel? get surveysModel => _surveysModel;
+  PollsAndSurveysData? _filteredPolls;
+  PollsAndSurveysData? get filteredPolls => _filteredPolls;
+  PollsAndSurveysData? _filteredSurveys;
+  PollsAndSurveysData? get filteredSurveys => _filteredSurveys;
 
   PollQuestionListModel? _questionsList;
   PollQuestionListModel? get questionsList => _questionsList;
@@ -506,11 +508,95 @@ optionsClear(){
 //  filteredPoll.docs.where((element) => element.,)
 //
 //   }
+void filteredPollsSurveys(){
+    if(isSingleQue == "All"){
+      _filteredPolls = _pollsModel;
+      _filteredSurveys = _surveysModel?.data;
+
+    }
+    if(isSingleQue == "Single") {
+      List<PollOrSurvey> pollsList = _pollsModel?.docs.where((element) => element.filtered_questions == 1 ,).toList() ?? [];
+      List<PollOrSurvey> surveyList = _surveysModel?.data?.docs.where((element) => element.filtered_questions == 1 ,).toList() ?? [];
+
+      _filteredPolls = PollsAndSurveysData(
+        docs: pollsList,
+        hasNextPage: _pollsModel!.hasNextPage,
+        hasPrevPage: _pollsModel!.hasPrevPage,
+        limit: _pollsModel!.limit,
+        page: _pollsModel!.page,
+        pagingCounter:_pollsModel!.pagingCounter ,
+        totalDocs: _pollsModel!.totalDocs,
+        totalPages: _pollsModel!.totalPages,
+        nextPage: _pollsModel!.nextPage,
+        prevPage: _pollsModel!.prevPage,
+
+
+      );
+      _filteredSurveys = PollsAndSurveysData(
+        docs: surveyList,
+        hasNextPage: _surveysModel!.data?.hasNextPage ?? false,
+        hasPrevPage: _surveysModel?.data?.hasPrevPage ?? false,
+        limit: _surveysModel?.data?.limit ?? 10,
+        page: _surveysModel?.data?.page ?? 1,
+        pagingCounter:_surveysModel?.data?.pagingCounter  ?? 2,
+        totalDocs: _surveysModel?.data?.totalDocs ?? 5,
+        totalPages: _surveysModel?.data?.totalPages ?? 2,
+        nextPage: _surveysModel?.data?.nextPage ?? 1,
+        prevPage: _surveysModel?.data?.prevPage ?? 2,
+
+
+      );
+      notifyListeners();
+    }
+    if(isSingleQue == "Multi"){
+      List<PollOrSurvey> pollsList = _pollsModel?.docs.where((element) => element.filtered_questions > 1 ,).toList() ?? [];
+      List<PollOrSurvey> surveyList = _surveysModel?.data?.docs.where((element) => element.filtered_questions > 1 ,).toList() ?? [];
+
+      _filteredPolls = PollsAndSurveysData(
+        docs: pollsList,
+        hasNextPage: _pollsModel!.hasNextPage,
+        hasPrevPage: _pollsModel!.hasPrevPage,
+        limit: _pollsModel!.limit,
+        page: _pollsModel!.page,
+        pagingCounter:_pollsModel!.pagingCounter ,
+        totalDocs: _pollsModel!.totalDocs,
+        totalPages: _pollsModel!.totalPages,
+        nextPage: _pollsModel!.nextPage,
+        prevPage: _pollsModel!.prevPage,
+
+
+      );
+      _filteredSurveys = PollsAndSurveysData(
+        docs: surveyList,
+        hasNextPage: _surveysModel!.data?.hasNextPage ?? false,
+        hasPrevPage: _surveysModel?.data?.hasPrevPage ?? false,
+        limit: _surveysModel?.data?.limit ?? 10,
+        page: _surveysModel?.data?.page ?? 1,
+        pagingCounter:_surveysModel?.data?.pagingCounter  ?? 2,
+        totalDocs: _surveysModel?.data?.totalDocs ?? 5,
+        totalPages: _surveysModel?.data?.totalPages ?? 2,
+        nextPage: _surveysModel?.data?.nextPage ?? 1,
+        prevPage: _surveysModel?.data?.prevPage ?? 2,
+
+
+
+
+      );
+
+      notifyListeners();
+    }
+
+
+notifyListeners();
+}
 Future<void> fetchPolls() async {
     setLoading(true);
+    isSingleQue == "All";
+    notifyListeners();
     final result = await PollsRepository().fetchPollsAndSurveysList("Polls");
     if (result != null && result.status == 200) {
       _pollsModel = result.data;
+      _filteredPolls = _pollsModel;
       setLoading(false);
       notifyListeners();
     } else {
@@ -521,9 +607,12 @@ Future<void> fetchPolls() async {
   }
 Future<void> fetchSurveys() async {
     setLoading(true);
+    isSingleQue == "All";
+    notifyListeners();
     final result = await PollsRepository().fetchPollsAndSurveysList("Survey");
     if (result != null && result.status == 200) {
       _surveysModel = result;
+      _filteredSurveys = _surveysModel?.data;
       notifyListeners();
       setLoading(false);
     } else {
@@ -699,10 +788,11 @@ Future<void> editPollSurvey(String id) async {
       return;
     }
 
-    else if (questions.isEmpty) {
-      Utils.toastMessage("Please add at least one question");
-      return;
-    } else {
+    // else if (questions.isEmpty) {
+    //   Utils.toastMessage("Please add at least one question");
+    //   return;
+    // }
+    else {
       final Map<String, dynamic>data =  {
         "title": pollNameController.text,
         "description": descriptionController.text,
@@ -710,7 +800,7 @@ Future<void> editPollSurvey(String id) async {
         "start_date": _launchDate,
         "end_date": _closingDate,
         "show_results": selectResult,
-        "questions": _questions.map((q) => q.toJson()).toList(),
+        // "questions": _questions.map((q) => q.toJson()).toList(),
 
       };
 

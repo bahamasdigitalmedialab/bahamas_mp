@@ -1,166 +1,135 @@
-import 'event_model.dart';
-
 class FeedbackListModel {
-  final int status;
-  final String statusText;
-  final String message;
-  final FeedbackModel? data;
-  final int exeTime;
+  int? status;
+  String? statusText;
+  String? message;
+  Data? data;
+  int? exeTime;
 
-  FeedbackListModel({
-    required this.status,
-    required this.statusText,
-    required this.message,
-    this.data,
-    required this.exeTime,
-  });
+  FeedbackListModel(
+      {this.status, this.statusText, this.message, this.data, this.exeTime});
 
-  factory FeedbackListModel.fromJson(Map<String, dynamic> json) {
-    return FeedbackListModel(
-      status: json['status'],
-      statusText: json['statusText'],
-      message: json['message'],
-      data: json['data']!= null ?FeedbackModel.fromJson(json['data']) : null,
-      exeTime: json['exeTime'],
-    );
+  FeedbackListModel.fromJson(Map<String, dynamic> json) {
+    status = json['status'];
+    statusText = json['statusText'];
+    message = json['message'];
+    data = json['data'] != null ? new Data.fromJson(json['data']) : null;
+    exeTime = json['exeTime'];
   }
 
   Map<String, dynamic> toJson() {
-    return {
-      'status': status,
-      'statusText': statusText,
-      'message': message,
-      'data': data?.toJson(),
-      'exeTime': exeTime,
-    };
+    final Map<String, dynamic> data = new Map<String, dynamic>();
+    data['status'] = this.status;
+    data['statusText'] = this.statusText;
+    data['message'] = this.message;
+    if (this.data != null) {
+      data['data'] = this.data!.toJson();
+    }
+    data['exeTime'] = this.exeTime;
+    return data;
   }
 }
-class FeedbackModel {
-  // final EventDetailData event;
 
-  final List<FeedbackQuestion> data;
+class Data {
+  List<Data1>? data1;
 
-  // final List<dynamic> userAnswers;
+  Data({this.data1});
 
-  FeedbackModel({
-    // required this.event,
-
-    required this.data,
-
-    // required this.userAnswers,
-  });
-
-  factory FeedbackModel.fromJson(Map<String, dynamic> json) {
-    var qnaList = json['data'] as List;
-    List<FeedbackQuestion> questions = qnaList.map((item) => FeedbackQuestion.fromJson(item)).toList();
-
-    return FeedbackModel(
-      // event: json['event_id'] != null ? EventDetailData.fromJson(json['event_id']) : EventDetailData.empty(),
-
-      data: questions,
-
-      // userAnswers: json['user_answers'],
-    );
+  Data.fromJson(Map<String, dynamic> json) {
+    if (json['data'] != null) {
+      data1 = <Data1>[];
+      json['data'].forEach((v) {
+        data1!.add(new Data1.fromJson(v));
+      });
+    }
   }
 
   Map<String, dynamic> toJson() {
-    return {
-      // 'event_id': event.toJson(),
-
-      'qna': data.map((q) => q.toJson()).toList(),
-
-      // 'user_answers': userAnswers,
-    };
+    final Map<String, dynamic> data = new Map<String, dynamic>();
+    if (this.data1 != null) {
+      data['data'] = this.data1!.map((v) => v.toJson()).toList();
+    }
+    return data;
   }
 }
-class FeedbackListData {
-  // final EventDetailData event;
-  final String createdBy;
-  final bool isActive;
-  final bool isDelete;
-  final String id;
-  final List<FeedbackQuestion> qna;
-  final String createdAt;
-  final String updatedAt;
-  final int v;
-  // final List<dynamic> userAnswers;
 
-  FeedbackListData({
-    // required this.event,
-    required this.createdBy,
-    required this.isActive,
-    required this.isDelete,
-    required this.id,
-    required this.qna,
-    required this.createdAt,
-    required this.updatedAt,
-    required this.v,
-    // required this.userAnswers,
-  });
+class Data1 {
+  String? eventId;
+  String? createdBy;
+  bool? isActive;
+  bool? isDelete;
+  String? sId;
+  dynamic qna;
+  // List<Qna> qna;
+  String? createdAt;
+  String? updatedAt;
+  int? iV;
 
-  factory FeedbackListData.fromJson(Map<String, dynamic> json) {
-    var qnaList = json['qna'] as List;
-    List<FeedbackQuestion> questions = qnaList.map((item) => FeedbackQuestion.fromJson(item)).toList();
+  Data1(
+      {this.eventId,
+        this.createdBy,
+        this.isActive,
+        this.isDelete,
+        this.sId,
+        required this.qna,
+        this.createdAt,
+        this.updatedAt,
+        this.iV});
 
-    return FeedbackListData(
-      // event: json['event_id'] != null ? EventDetailData.fromJson(json['event_id']) : EventDetailData.empty(),
-      createdBy: json['created_by'],
-      isActive: json['is_active'],
-      isDelete: json['is_delete'],
-      id: json['_id'],
-      qna: questions,
-      createdAt: json['created_at'],
-      updatedAt: json['updated_at'],
-      v: json['__v'],
-      // userAnswers: json['user_answers'],
-    );
+  Data1.fromJson(Map<String, dynamic> json) {
+    eventId = json['event_id'];
+    createdBy = json['created_by'];
+    isActive = json['is_active'];
+    isDelete = json['is_delete'];
+    sId = json['_id'];
+    if (json['qna'] != null) {
+      qna = <Qna>[];
+      json['qna'].forEach((v) {
+        qna.add(new Qna.fromJson(v));
+      });
+    }
+    createdAt = json['created_at'];
+    updatedAt = json['updated_at'];
+    iV = json['__v'];
   }
 
   Map<String, dynamic> toJson() {
-    return {
-      // 'event_id': event.toJson(),
-      'created_by': createdBy,
-      'is_active': isActive,
-      '_id': id,
-      'qna': qna.map((q) => q.toJson()).toList(),
-      'created_at': createdAt,
-      'updated_at': updatedAt,
-      '__v': v,
-      // 'user_answers': userAnswers,
-    };
+    final Map<String, dynamic> data = new Map<String, dynamic>();
+    data['event_id'] = this.eventId;
+    data['created_by'] = this.createdBy;
+    data['is_active'] = this.isActive;
+    data['is_delete'] = this.isDelete;
+    data['_id'] = this.sId;
+    if (this.qna != null) {
+      data['qna'] = this.qna!.map((v) => v.toJson()).toList();
+    }
+    data['created_at'] = this.createdAt;
+    data['updated_at'] = this.updatedAt;
+    data['__v'] = this.iV;
+    return data;
   }
 }
-class FeedbackQuestion {
-  final String question;
-  final String type; // single_choice, multi_choice, text, yes_no
-  final List<String> options;
-  final String id;
 
-  FeedbackQuestion({
-    required this.question,
-    required this.type,
-    required this.options,
-    required this.id,
-  });
+class Qna {
+  String? question;
+  String? type;
+  List<String>? option;
+  String? sId;
 
-  factory FeedbackQuestion.fromJson(Map<String, dynamic> json) {
-    var optionList = json['option'] as List?;
-    List<String> options = optionList?.map((i) => i.toString()).toList() ?? [];
+  Qna({this.question, this.type, this.option, this.sId});
 
-    return FeedbackQuestion(
-      question: json['question'] ?? "",
-      type: json['type'] ?? "text",
-      options: options,
-      id: json['_id'] ?? "",
-    );
+  Qna.fromJson(Map<String, dynamic> json) {
+    question = json['question'];
+    type = json['type'];
+    option = json['option'].cast<String>();
+    sId = json['_id'];
   }
 
   Map<String, dynamic> toJson() {
-    return {
-      'question': question,
-      'type': type,
-      'option': options.isNotEmpty ? options : null,
-      '_id': id,
-    };
+    final Map<String, dynamic> data = new Map<String, dynamic>();
+    data['question'] = this.question;
+    data['type'] = this.type;
+    data['option'] = this.option;
+    data['_id'] = this.sId;
+    return data;
   }
 }

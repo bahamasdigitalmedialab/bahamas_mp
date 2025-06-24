@@ -1,11 +1,16 @@
+import 'dart:developer';
+
 import 'package:bahamas_connect/modules/massage/models/chat_model.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_slidable/flutter_slidable.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
+import '../../../components/bahamas_button.dart';
 import '../../../components/bahamas_text_field.dart';
+import '../../../components/bahamas_text_widget.dart';
 import '../../../core/utils/app_assets.dart';
 import '../../../core/utils/app_colors.dart';
 import '../../../main.dart';
@@ -92,28 +97,44 @@ class MessageScreen extends StatelessWidget {
                   ),
                 ),
                 // Your Actions (user avatar)
-                Padding(
-                  padding: EdgeInsets.only(right: responsiveSize(8.0)),
-                  child: CircleAvatar(
-                    radius: responsiveSize(20),
-                    // backgroundImage: Image.asset(AppAssets.user1)  as ImageProvider<Object>?,
-                    child: Stack(
-                      children: [
-                        Align(
-                          alignment: Alignment.bottomRight,
-                          child: Container(
-                            width: responsiveSize(10),
-                            height: responsiveSize(10),
-                            decoration: BoxDecoration(
-                              color: Colors.green,
-                              shape: BoxShape.circle,
-                              border: Border.all(color: Colors.white, width: 1),
+                Consumer<ProfileProvider>(
+                  builder: (context, value, child) {
+                    final profile =  value.profile?.data;
+                    return CircleAvatar(
+                      radius: responsiveSize(20),
+                      // backgroundImage: CachedNetworkImageProvider(profile.profileImage
+                      //
+                      // ),
+                      child: Stack(
+                        children: [
+                          Align(
+                            alignment: Alignment.bottomRight,
+                            child: Container(
+                              width: responsiveSize(10),
+                              height: responsiveSize(10),
+                              decoration: BoxDecoration(
+                                color: Colors.green,
+                                shape: BoxShape.circle,
+                                border: Border.all(color: Colors.white, width: 1),
+                              ),
                             ),
                           ),
-                        ),
-                      ],
-                    ),
-                  ),
+                          Center(child: ClipRRect(
+                              borderRadius: BorderRadius.circular(100),
+                            child: CachedNetworkImage(imageUrl:profile?.image ?? '' ,
+                              placeholder: (context, url) =>  Center(child: Padding(
+                                padding: const EdgeInsets.all(8.0),
+                                child: CircularProgressIndicator(),
+                              ),),
+                              errorWidget: (context, url, error) => Image.asset(AppAssets.userIcon),
+
+                            ),
+                          ),)
+                        ],
+                      ),
+                    );
+                  },
+
                 ),
               ],
             ),
@@ -201,7 +222,7 @@ class MessageScreen extends StatelessWidget {
                   const SizedBox(height: 1),
                   InkWell(
                     onTap: () {
-                      chatProvider.toggleArchiveView();
+                      // chatProvider.toggleArchiveView();
                     },
                     child: Padding(
                       padding: EdgeInsets.all(12.0),
@@ -213,10 +234,10 @@ class MessageScreen extends StatelessWidget {
                             size: 30,
                           ),
                           SizedBox(width: 7),
-                          Text(
-                              chatProvider.showArchived
-                                  ? "Hide Archived"
-                                  : "Show Archived",
+                          Text("Archived",
+                              // chatProvider.showArchived
+                              //     ? "Hide Archived"
+                              //     : "Show Archived",
                               style: TextStyle(
                                   fontWeight: FontWeight.bold, fontSize: 19)),
                         ],
@@ -255,7 +276,7 @@ class MessageScreen extends StatelessWidget {
                                       ));
                                 },
                                 child: buildGroupChatItem(
-                                    context, item, index, chatProvider));
+                                    chatId ,context, item, index, chatProvider));
                             // ListTile(
                             //   leading: CircleAvatar(
                             //     backgroundImage: NetworkImage(item.image),
@@ -324,7 +345,9 @@ class MessageScreen extends StatelessWidget {
                       } else if (snapshot.hasError) {
                         return Text("Error: ${snapshot.error}");
                       } else {
-                        return Center(child: CircularProgressIndicator());
+                        return SizedBox(
+                            height: MediaQuery.of(context).size.height * 0.8,
+                            child: Center(child: CircularProgressIndicator()));
                       }
                     },
                   ),
@@ -339,6 +362,7 @@ class MessageScreen extends StatelessWidget {
   }
 
   Widget buildGroupChatItem(
+      String chatID,
     BuildContext context,
     ChatListItem item, // Make sure you're passing ChatListItem
     int index,
@@ -383,20 +407,68 @@ class MessageScreen extends StatelessWidget {
             onPressed: (context) async {
               bool? confirmDelete = await showDialog<bool>(
                 context: context,
-                builder: (context) => AlertDialog(
-                  title: const Text("Are you sure?"),
-                  content: const Text("Do you want to delete this chat?"),
-                  actions: [
-                    TextButton(
-                      onPressed: Navigator.of(context).pop,
-                      child: const Text("Cancel"),
+                builder: (context) =>  AlertDialog(
+                  contentPadding: EdgeInsets.symmetric(
+                      vertical: 10.h,
+                      horizontal: 10.w),
+                  backgroundColor:
+                  AppColors.white,
+                  content:
+                  SizedBox(
+                    height:
+                    250.h,
+                    child:
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: [
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            SizedBox(height: 30.h, width: 30.w),
+                            Image.asset(AppAssets.iconDeleteCircle, height: 100.w, width: 100.w),
+                            InkWell(
+                                onTap: () {
+                                  Navigator.of(context).pop();
+                                },
+                                child: Image.asset(AppAssets.iconClear, height: 35.w, width: 35.w, fit: BoxFit.fill)),
+                          ],
+                        ),
+                        SizedBox(height: 10.h),
+                        BahamasTextWidget(
+                          text: "Are you sure?",
+                          fontSize: 20.sp,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.blackBlue,
+                        ),
+                        BahamasTextWidget(
+                          text: "Are you sure you want to Delete this Thread?",
+                          fontSize: 16.sp,
+                          fontWeight: FontWeight.w400,
+                          color: AppColors.grey,
+                        ),
+                        SizedBox(height: 15.h),
+                        Padding(
+                          padding: EdgeInsets.symmetric(horizontal: 45.w),
+                          child: BahamasButton(
+                            height: 40.h,
+                            textStyle: GoogleFonts.montserrat(fontSize: 14.sp, fontWeight: FontWeight.w700, color: AppColors.white),
+                            radius: BorderRadius.circular(50.r),
+                            onTap: () {
+                              // Navigator.of(context).pop();
+                              chatProvider.deleteChat(chatID);
+                              Navigator.of(
+                                  context)
+                                  .pop();
+                              log("confirm Delete thread");
+                            },
+                            buttonText: 'Yes, Confirm',
+                          ),
+                        ),
+                      ],
                     ),
-                    TextButton(
-                      onPressed: () => Navigator.of(context).pop(true),
-                      child: const Text("Yes"),
-                    ),
-                  ],
-                ),
+                  ),
+                )
               );
 
               if (confirmDelete == true) {

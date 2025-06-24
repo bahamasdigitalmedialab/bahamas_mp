@@ -297,7 +297,7 @@ RefreshIndicator(
                 fontWeight: FontWeight.w700,
               ),
               hSizedBox,
-    issueData?.media != null ?Column(children: issueData!.media!.map((image) {
+    issueData?.attachments != null ?Column(children: issueData!.attachments!.map((image) {
       return   uploadedImageWidget();
     }).toList(),) : Center(child: CircularProgressIndicator(),),
 
@@ -311,7 +311,7 @@ RefreshIndicator(
               hSizedBox1,
               BahamasTextWidget(
                 textAlign: TextAlign.left,
-                text: "2972 Westheimer Rd. Santa Ana, Illinois 85486 ",
+                text: issueData?.location,
                 fontSize: 13,
                 color: AppColors.grey,
                 fontWeight: FontWeight.w500,
@@ -633,7 +633,7 @@ closedShadow:  [
                   padding: EdgeInsets.zero,
                   constraints: BoxConstraints(),
                   onPressed: () {
-                    _showFullImage(context,value.issueDetailModel!.data!.media!.first );
+                    _showFullImage(context,value.issueDetailModel!.data!.attachments!.first );
                   },
                   icon: Icon(Icons.visibility, color: AppColors.blackBlue),
                 ),
@@ -643,7 +643,7 @@ closedShadow:  [
                   onPressed: () async {
                    final  status =  await Utils.requestStoragePermission();
                    log(status.name);
-                    _downloadImage(context,value.issueDetailModel!.data!.media!.first );
+                    _downloadImage(context,value.issueDetailModel!.data!.attachments!.first );
                   },
                   icon: Icon(Icons.file_download_outlined,
                       color: AppColors.blackBlue),

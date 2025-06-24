@@ -170,6 +170,7 @@ class GeneralEventDetails extends StatelessWidget {
 
               ElevatedButton(
                 onPressed: () {
+
                 },
                 style: ElevatedButton.styleFrom(
                   backgroundColor: Colors.white,

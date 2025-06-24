@@ -28,6 +28,7 @@ class _LiveEventDetailsScreenState extends State<LiveEventDetailsScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final eventProvider = Provider.of<EventProvider>(context, listen: false);
       eventProvider.fetchEventDetail(widget.eventId);
+      eventProvider.fetchAttendeeList(widget.eventId);
     });
   }
   @override
@@ -37,7 +38,8 @@ class _LiveEventDetailsScreenState extends State<LiveEventDetailsScreen> {
       body: Consumer<EventProvider>(
         builder: (context, eventProvider, child) {
           final eventDetail = eventProvider.eventDetailModel?.data?.event;
-          log("this is images length ==> ${eventDetail?.image.length}");
+          final attendeeList = eventProvider.attendeeList?.data?.list?.docs;
+          log("this is attendeeList length ==> ${eventProvider.attendeeList?.data?.list}");
           return eventProvider.isLoading ? Center(child: CircularProgressIndicator(),):
           eventDetail != null ?
           ListView(
@@ -54,7 +56,7 @@ class _LiveEventDetailsScreenState extends State<LiveEventDetailsScreen> {
                           child: CachedNetworkImage(
 placeholder: (context, url) => Center(child: CircularProgressIndicator(),),
                             errorWidget: (context, url, error) => Center(child: Icon(Icons.error),),
-                            imageUrl: eventDetail.image.isNotEmpty ?eventDetail.image.first : "",
+                            imageUrl: eventDetail.image?.isNotEmpty ?? false ?eventDetail.image?.first ?? "" : "",
                             height: 170,
                             width: double.infinity,
                             fit: BoxFit.cover,)
@@ -86,7 +88,7 @@ placeholder: (context, url) => Center(child: CircularProgressIndicator(),),
                                 horizontal: 12, vertical: 8),
                               child: Row(
                               children: List.generate(
-                                eventDetail.image.length,
+                                eventDetail.image?.length ?? 0,
                                     (index) => Container(
                                   margin: EdgeInsets.only(right: 5),
                                   width: 47,
@@ -99,7 +101,7 @@ placeholder: (context, url) => Center(child: CircularProgressIndicator(),),
                                   child: ClipRRect(
                                     borderRadius: BorderRadius.circular(5),
                                     child: Image.network(
-                                      eventDetail.image[index],
+                                      eventDetail.image?[index] ?? '',
                                       width: 47,
                                       height: 47,
                                       fit: BoxFit.cover,
@@ -178,10 +180,13 @@ placeholder: (context, url) => Center(child: CircularProgressIndicator(),),
                           ),
                         ),
                         SizedBox(width: 10),
-                        Image.asset(
-                          AppAssets.gpsIcon,
-                          height: 55,
-                          width: 55,
+                        GestureDetector(
+                          onTap: () =>    eventProvider.openMapLocation(eventDetail.latitude??12.33, eventDetail.longitude ?? 12.33),
+                          child: Image.asset(
+                            AppAssets.gpsIcon,
+                            height: 55,
+                            width: 55,
+                          ),
                         ),
                       ],
                     ),
@@ -198,41 +203,51 @@ placeholder: (context, url) => Center(child: CircularProgressIndicator(),),
                       color: AppColors.divider,
                     ),
                     hSizedBox1,
-                    BahamasTextWidget(
-                      textAlign: TextAlign.left,
-                      text: "Attendees",
-                      fontWeight: FontWeight.bold,
-                      fontSize: 16,
-                    ),
-                    hSizedBox1,
-                    Container(
-                      padding: EdgeInsets.symmetric(horizontal: 10),
-                      decoration: BoxDecoration(
-                        color: AppColors.primaryLight,
-                        borderRadius: BorderRadius.circular(10),
-                      ),
-                      child: eventDetail.attendees.isEmpty ?Center(child: Text("No Attendees For This Event"),) :
-                      ListView.builder(
-                        itemCount: eventDetail.attendees.length,
-                        itemBuilder: (context, index) {
-                        return attendeesWidget();
-                      },),
-                    ),
-                    hSizedBox2,
-                    BahamasButton(
-                      height: 55,
-                      buttonColor: AppColors.red,
-                      radius: BorderRadius.circular(100),
-                      fontWeight: FontWeight.w700,
-                      width: MediaQuery.of(context).size.width,
-                      onTap: () {},
-                      prefixIcon: Image.asset(
-                        AppAssets.liveDotIcon,
-                        height: 18,
-                      ),
-                      buttonText: "Join Live Stream",
-                    ),
-                    hSizedBox2,
+                   eventDetail.isLive ? Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        BahamasTextWidget(
+                          textAlign: TextAlign.left,
+                          text: "Attendees",
+                          fontWeight: FontWeight.bold,
+                          fontSize: 16,
+                        ),
+                        hSizedBox1,
+                        Container(
+                          padding: EdgeInsets.symmetric(horizontal: 10),
+                          decoration: BoxDecoration(
+                            color: AppColors.primaryLight,
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                          child: attendeeList?.isEmpty ?? true ?Center(child: Text("No Attendees For This Event"),) :
+                          ListView.builder(
+                            shrinkWrap: true,
+
+                            itemCount: attendeeList?.length ?? 0,
+                            itemBuilder: (context, index) {
+                              final attendeeData = attendeeList?[index];
+                            return attendeesWidget(attendeeData?.name , attendeeData?.profile, attendeeData?.email);
+                          },),
+                        ),
+                        hSizedBox2,
+                        BahamasButton(
+                          height: 55,
+                          buttonColor: AppColors.red,
+                          radius: BorderRadius.circular(100),
+                          fontWeight: FontWeight.w700,
+                          width: MediaQuery.of(context).size.width,
+                          onTap: () {
+                            eventProvider.joinLiveEvent(widget.eventId);
+                          },
+                          prefixIcon: Image.asset(
+                            AppAssets.liveDotIcon,
+                            height: 18,
+                          ),
+                          buttonText: "Join Live Stream",
+                        ),
+                        hSizedBox2,
+                      ],
+                    ) : SizedBox.shrink(),
                     BahamasButton(
                       height: 55,
                       buttonColor: AppColors.transparent,
@@ -241,8 +256,10 @@ placeholder: (context, url) => Center(child: CircularProgressIndicator(),),
                       textSize: 16,
                       borderColor: AppColors.blackBlue,
                       width: MediaQuery.of(context).size.width,
-                      onTap: () {},
-                      prefixIcon: Icon(
+                      onTap: () {
+                        eventProvider.fetchAndExportRSVP(widget.eventId);
+                      },
+                      prefixIcon: eventProvider.buttonLoading ? Center(child: CircularProgressIndicator(),):Icon(
                         Icons.file_download_outlined,
                         color: AppColors.blackBlue,
                       ),
@@ -272,31 +289,33 @@ placeholder: (context, url) => Center(child: CircularProgressIndicator(),),
     );
   }
 
-  Widget attendeesWidget() {
+  Widget attendeesWidget(String? name ,String? imageUrl , String? role ) {
     return ListTile(
       dense: true,
       contentPadding: EdgeInsets.zero,
       leading: ClipRRect(
         borderRadius: BorderRadius.circular(100),
-        child: Image.network(
-          "",
+        child: CachedNetworkImage(
+          imageUrl: imageUrl ?? '',
+
           height: 45,
           width: 45,
           fit: BoxFit.cover,
-          errorBuilder: (context, error, stackTrace) {
-            return Image.asset(
-              height: 45,
-              width: 45,
-              AppAssets.user1,
-              fit: BoxFit.cover,
-            );
-          },
+          errorWidget: (context, url, error) => Image.asset(
+            height: 45,
+            width: 45,
+            AppAssets.user1,
+            fit: BoxFit.cover,
+          ),
+          placeholder: (context, url) => Center(child: Padding(
+            padding: EdgeInsets.all(8),
+              child: CircularProgressIndicator()),),
         ),
       ),
       title: Row(
         children: [
           BahamasTextWidget(
-            text: "Esther Howard",
+            text: name,
             fontSize: 14,
             fontWeight: FontWeight.w600,
           ),
@@ -305,7 +324,7 @@ placeholder: (context, url) => Center(child: CircularProgressIndicator(),),
       subtitle: Row(
         children: [
           BahamasTextWidget(
-            text: "Parliament Manager",
+            text: role,
             fontSize: 12,
             fontWeight: FontWeight.w400,
             color: AppColors.grey,

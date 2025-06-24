@@ -16,11 +16,12 @@ class VerifyOtpScreen extends StatefulWidget {
   @override
   State<VerifyOtpScreen> createState() => _VerifyOtpScreenState();
 }
-
+late final FocusNode focusNode;
 class _VerifyOtpScreenState extends State<VerifyOtpScreen> {
   @override
   void initState() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
+      focusNode = FocusNode();
       final authProvider = Provider.of<AuthenticationProvider>(context, listen: false);
       authProvider.otpController.clear();
       Provider.of<AuthenticationProvider>(context, listen: false).initTimer();
@@ -63,6 +64,7 @@ class _VerifyOtpScreenState extends State<VerifyOtpScreen> {
       ),
     );
     return Scaffold(
+
       body: Consumer<AuthenticationProvider>(
           builder: (context, authProvider, child) {
         return Form(
@@ -121,14 +123,21 @@ class _VerifyOtpScreenState extends State<VerifyOtpScreen> {
                     hSizedBox2,
                     Pinput(
                       length: 4,
-
+                      focusNode: focusNode,
                       defaultPinTheme: defaultPinTheme,
                       focusedPinTheme: focusedPinTheme,
                       submittedPinTheme: submittedPinTheme,
                       showCursor: true,
-mouseCursor:WidgetStateMouseCursor.textable,
+
+              cursor: Text("|"),
+                  mouseCursor:WidgetStateMouseCursor.textable,
                       autofocus: true,
                       enabled: true,
+                      readOnly: false,
+
+                      onTap: () {
+                        // authProvider.otpController.selection = TextSelection.collapsed(offset: index);
+                      },
                       preFilledWidget: Text("-"),
                       keyboardType: TextInputType.phone,
                       controller: authProvider.otpController,
@@ -166,7 +175,6 @@ mouseCursor:WidgetStateMouseCursor.textable,
                       radius: BorderRadius.circular(98),
                       width: MediaQuery.of(context).size.width,
                       onTap: () {
-
                         authProvider.verifyOtp();
                         // Navigator.pushNamed(
                         //   context,

@@ -55,34 +55,37 @@ class _PollsAndSurveysScreenState extends State<PollsAndSurveysScreen> with Tick
                               children: [
                                 InkWell(
                                   onTap: (){
-                                    controller.updateQueType(true);
+                                    controller.updateQueType('Single');
+                                    Navigator.pop(context);
                                   },
                                   child: Container(
                                     height: 55.h,
                                     width: double.infinity,
                                     decoration: BoxDecoration(
                                         borderRadius: BorderRadius.circular(10.r),
-                                        color: controller.isSingleQue == true ?  AppColors.primary : AppColors.white,
+                                        color: controller.isSingleQue == "Single" ?  AppColors.primary : AppColors.white,
                                         border: Border.all(color: AppColors.greyD0D0)),
                                     child: Center(
                                       child: BahamasTextWidget(text: "Single Question", fontSize: 15.sp,
-                                          fontWeight: FontWeight.w700, color: controller.isSingleQue == true ?  AppColors.white : AppColors.blackBlue),
+                                          fontWeight: FontWeight.w700, color: controller.isSingleQue == "Single" ?  AppColors.white : AppColors.blackBlue),
                                     ),
                                   ),
                                 ),
                                 SizedBox(height: 20.h),
                                 InkWell(
                                   onTap: (){
-                                    controller.updateQueType(false);
+                                    controller.updateQueType("Multi");
+                                    Navigator.pop(context);
+
                                   },
                                   child: Container(
                                     height: 55.h,
                                     width: double.infinity,
                                     decoration: BoxDecoration(
                                         borderRadius: BorderRadius.circular(10.r),
-                                        color: controller.isSingleQue == false ?  AppColors.primary : AppColors.white, border: Border.all(color: AppColors.greyD0D0)),
+                                        color: controller.isSingleQue == "Multi" ?  AppColors.primary : AppColors.white, border: Border.all(color: AppColors.greyD0D0)),
                                     child: Center(
-                                      child: BahamasTextWidget(text: "Multi Question", fontSize: 15.sp, fontWeight: FontWeight.w700,color: controller.isSingleQue == false ?  AppColors.white : AppColors.blackBlue),
+                                      child: BahamasTextWidget(text: "Multi Question", fontSize: 15.sp, fontWeight: FontWeight.w700,color: controller.isSingleQue  == "Multi" ?  AppColors.white : AppColors.blackBlue),
                                     ),
                                   ),
                                 )

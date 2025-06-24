@@ -148,11 +148,15 @@ log("account Approval ==> Account is Approved");
 
 sp?.putString(LocalConfig.loginType, response.user!.type);
           await saveUserToFirestore(User!, fcmtoken);
+    
            Navigator.pushNamedAndRemoveUntil(
             navKey.currentContext!,
             AppRoutes.dashboard,
                 (route) => false,
-          );
+          ).then((value) {
+             emailController.clear();
+             passwordController.clear();
+          },);
 
         }
         return;

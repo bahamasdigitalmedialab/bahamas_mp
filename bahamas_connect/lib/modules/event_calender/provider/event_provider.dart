@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:developer';
 import 'dart:io';
 import 'package:bahamas_connect/core/routes/routes.dart';
@@ -8,13 +9,21 @@ import 'package:bahamas_connect/core/utils/app_date_time_formatter.dart';
 import 'package:bahamas_connect/core/utils/utils.dart';
 import 'package:bahamas_connect/main.dart';
 import 'package:bahamas_connect/modules/event_calender/models/event_model.dart';
+import 'package:excel/excel.dart';
 import 'package:flutter/cupertino.dart';
+import 'package:flutter/material.dart';
+import 'package:http/http.dart' as http;
 import 'package:image_picker/image_picker.dart';
+import 'package:open_file/open_file.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:permission_handler/permission_handler.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/services/network/networkapiServices.dart';
 import '../../../core/utils/api_constants.dart';
 import '../../../models/constituency_model.dart';
+import '../models/attendeelist_model.dart';
 import '../models/category_model.dart';
 import '../models/event_list_model.dart';
 import '../models/feedbackCreate_model.dart';
@@ -28,13 +37,28 @@ class EventProvider extends ChangeNotifier {
   final  eventTitleController = TextEditingController();
   final  venueController = TextEditingController();
   final  eventDateController = TextEditingController();
+  void openMapLocation(double lat, double lng) async {
+    // final latu = double.parse(lat);
+    // final logi = double.parse(lng);
+    log("this is lat and long $lat and $lng");
+    final Uri mapUri = Platform.isIOS
+        ? Uri.parse('http://maps.apple.com/?q=$lat,$lng')
+        : Uri.parse('https://www.google.com/maps/search/?api=1&query=$lat,$lng');
 
+    if (await canLaunchUrl(mapUri)) {
+      await launchUrl(mapUri, mode: LaunchMode.externalApplication);
+    } else {
+      throw 'Could not launch map URL';
+    }
+  }
 
 
   EventListModel? _eventListModel;
   EventListModel? get eventListModel => _eventListModel;
   EventDetailModel? _eventDetailModel;
   EventDetailModel? get eventDetailModel => _eventDetailModel;
+  AttendeeListModel? _attendeeList;
+  AttendeeListModel? get attendeeList => _attendeeList;
   EventListModel? _upcomingEventList;
   EventListModel? get upcomingEventList => _upcomingEventList;
   EventListModel? _completedEventList;
@@ -71,10 +95,10 @@ void clearFormData(){
   notifyListeners();
   log("this is selected image address ==> ${imageFile?.path}");
 }
-  void setStartEndDate(String value,){
+  void setStartEndDate(String value,String date, String time){
     startEndDateTime = value;
-    // eventDate = date;
-    // eventTime = time;
+    eventDate = date;
+    eventTime = time;
 // eventDateController.text ="$value $date $time";
 eventDateController.text =value;
     notifyListeners();
@@ -123,6 +147,7 @@ setVenueController(String value ){
   notifyListeners();
 }
 
+
   Future<void> pickImage(ImageSource source) async {
     final picker = ImagePicker();
     final pickedFile = await picker.pickImage(source: source);
@@ -164,18 +189,19 @@ log("file uploaded successfully");
     final prefs = await SharedPreferences.getInstance();
 final title = eventTitleController.text;
 final description = descriptionController.text;
-    final response = await eventRepo.createEvent(title, venue, category , eventDate, eventTime ,description,);
+    final response = await eventRepo.createEvent(title, venue,latitude , longitude, category ,  eventTime,eventDate ,description,);
     log("response in provider ==> ${response?.status} and status ${response?.statusText}");
     if(response?.status == 201 && response?.statusText == "SUCCESS"){
+
 sp?.putString(LocalConfig.feedbackEventId, response?.id);
+setLoading(false);
 
       // _eventListModel = response;
 
-
  Utils.greentoastMessage("Event Created Successfully");
-setLoading(false);
+fetchUpcomingEvent().then((value) =>   Navigator.pop(navKey.currentContext!),);
 
-      Navigator.pop(navKey.currentContext!);
+
 clearFormData();
 notifyListeners();
     } else {
@@ -189,6 +215,23 @@ notifyListeners();
   }
 
 //
+  Future<void> joinLiveEvent(String eventId) async {
+    setLoading(true);
+    final eventRepo = EventRepository();
+    final response = await eventRepo.joinLiveEvent(eventId);
+    log("response in provider ==> ${response?.status}");
+    if(response?.status == 200 ){
+      setLoading(false);
+      Utils.greentoastMessage("SuccessFully Joined Event");
+      // Navigator.pop(navKey.currentContext!);
+    }
+    else if (response?.statusText == "BAD_REQUEST"){
+      setLoading(false);
+      Utils.toastMessage("Failed to Join Event");
+
+    }
+    notifyListeners();
+  }
   Future<void> submitRsvp(String key, String eventId) async {
     setLoading(true);
     final eventRepo = EventRepository();
@@ -207,12 +250,215 @@ notifyListeners();
     notifyListeners();
   }
 
+  Future<void> exportRSVPToExcel(List<Map<String, dynamic>> docs) async {
+    final dir = await  getApplicationDocumentsDirectory();
+    final filePath = "${dir.path}/rsvp_list.xlsx";
+    log('this is directory $dir $filePath');
+    // final permission = await Permission.storage.request();
+    // if (!permission.isGranted) return;
+
+
+    final excel = Excel.createExcel();
+    final sheet = excel['RSVP List'];
+
+    // Add header row
+    sheet.appendRow([
+      TextCellValue('S.No'),
+      TextCellValue('Name'),
+      TextCellValue('Mobile Number'),
+      TextCellValue('Email'),
+      TextCellValue('Verification Status'),
+      TextCellValue('Status'),
+      TextCellValue('Bio'),
+    ]);
+
+    // Add data rows
+    for (int i = 0; i < docs.length; i++) {
+      final user = docs[i]['user_id'];
+      sheet.appendRow([
+        TextCellValue('${i + 1}'),
+        TextCellValue(user['name'] ?? ''),
+        TextCellValue('${user['country_code'] ?? ''} ${user['mobile_number'] ?? ''}'),
+        TextCellValue(user['email'] ?? ''),
+        TextCellValue(user['Verification_status'] ?? ''),
+        TextCellValue(docs[i]['status'] ?? ''),
+        TextCellValue(user['bio'] ?? ''),
+      ]);
+    }
+
+    final file = File(filePath)
+      ..createSync(recursive: true)
+      ..writeAsBytesSync(excel.save()!);
+    if(filePath.isNotEmpty ){
+      log("file downloaded");
+
+      Utils.actionSnackBar("file Downloaded", SnackBarAction(
+        label: "Open",
+        onPressed: () {
+          OpenFile.open(filePath); // Opens file using open_file package
+        },
+      )  ,navKey.currentContext!);
+    }else {
+      log("file not downloaded");
+      Utils.snackBar("File Not Downloaded", navKey.currentContext!);
+    }
+    print('Excel saved to: $filePath');
+  }
+  Future<void> getFeedbackListAndExportToExcel(String eventId) async {
+     String url = 'http://103.189.173.7:7200/api/mp/event/feedback-list/$eventId'; // 🔁 Replace with your real API
+     final headers = {
+       "Content-Type": "application/json",
+       "Authorization": "Bearer ${sp?.getString(LocalConfig.token)?.trim()}",
+     };
+
+    try {
+
+      // final permission = await Permission.storage.request();
+      // if (permission.isGranted == false) {
+      //   print('Permission denied');
+      //   return;
+      // }
+
+      final response = await http.get(Uri.parse(url), headers: headers);
+
+      if (response.statusCode == 200) {
+        final jsonData = json.decode(response.body);
+        final List<dynamic> docs = jsonData['data']['list']['docs'];
+
+        final excel = Excel.createExcel();
+        final sheet = excel['Feedback List'];
+
+        // Header
+        sheet.appendRow([
+          TextCellValue('S.No'),
+          TextCellValue('Name'),
+          TextCellValue('Mobile'),
+          TextCellValue('Email'),
+          TextCellValue('Bio'),
+          TextCellValue('Event Title'),
+          TextCellValue('Venue'),
+          TextCellValue('Date'),
+          TextCellValue('Answers'),
+        ]);
+
+        // Rows
+        for (int i = 0; i < docs.length; i++) {
+          final item = docs[i];
+          final user = item['feedback_by'];
+          final event = item['event_id'];
+          final answers = item['answers'] as List;
+
+          final answersSummary = answers.map((a) {
+            final answer = a['answer'];
+            return answer is List ? answer.join(", ") : answer.toString();
+          }).join(" | ");
+
+          sheet.appendRow([
+            TextCellValue('${i + 1}'),
+            TextCellValue(user['name'] ?? ''),
+            TextCellValue('${user['country_code'] ?? ''} ${user['mobile_number'] ?? ''}'),
+            TextCellValue(user['email'] ?? ''),
+            TextCellValue(user['bio'] ?? ''),
+            TextCellValue(event['title'] ?? ''),
+            TextCellValue(event['venue'] ?? ''),
+            TextCellValue(event['date'] ?? ''),
+            TextCellValue(answersSummary),
+          ]);
+        }
+
+        final dir = await getExternalStorageDirectory();
+        final filePath = '${dir!.path}/feedback_list.xlsx';
+        final file = File(filePath)
+          ..createSync(recursive: true)
+          ..writeAsBytesSync(excel.save()!);
+        if(filePath.isNotEmpty){
+          print('✅ Feedback Excel saved at: $filePath');
+
+          Utils.actionSnackBar("file Downloaded", SnackBarAction(
+            label: "Open",
+            onPressed: () {
+              OpenFile.open(filePath); // Opens file using open_file package
+            },
+          )  ,navKey.currentContext!);
+        }
+      } else {
+        print('❌ Failed: ${response.statusCode}');
+      }
+    } catch (e) {
+      print('❗ Error fetching feedback: $e');
+    }
+  }
+bool buttonLoading = false;
+  setbuttonLoading(bool value){
+    buttonLoading = value;
+    notifyListeners();
+  }
+  void fetchAndExportRSVP(String eventId) async {
+
+    final rsvpList = await getRSVPList(eventId);
+    if (rsvpList.isNotEmpty) {
+      await exportRSVPToExcel(rsvpList);
+    } else {
+      print('No data found or failed to fetch RSVP list');
+    }
+  }
+
+  Future<List<Map<String, dynamic>>> getRSVPList(String eventId) async {
+    // String url = 'http://103.189.173.7:7200/api/mp/event/RSVP-list/$eventId'; // Replace with your real API
+    String url = 'http://103.189.173.7:7200/api/mp/event/RSVP-list/6853f7a821f09a91a1a40827'; // Replace with your real API
+    final headers = {
+      "Content-Type": "application/json",
+      "Authorization": "Bearer ${sp?.getString(LocalConfig.token)?.trim()}",
+    };
+    setbuttonLoading(true);
+    try {
+      final response = await http.get(Uri.parse(url), headers: headers);
+
+      if (response.statusCode == 200) {
+        final Map<String, dynamic> data = json.decode(response.body);
+        final List<dynamic> docs = data['data']['list']['docs'];
+        log("this is docs data ${docs.toString()}");
+setbuttonLoading(false);
+print("this is data from docs ${docs.cast<Map<String, dynamic>>()}");
+        return docs.cast<Map<String, dynamic>>();
+      } else {
+        setbuttonLoading(false);
+
+        print('Failed to fetch RSVP list: ${response.statusCode}');
+        return [];
+      }
+    } catch (e) {
+      setbuttonLoading(false);
+      print('Error fetching RSVP list: $e');
+      return [];
+    }
+  }
+  Future<void> fetchAttendeeList(String eventId) async {
+    final eventRepo = EventRepository();
+      // setLoading(true);
+      final response = await eventRepo.fetchAttendeeList(eventId);
+      log("this is attendee provider response ${response?.status}");
+      if (response?.status == 200) {
+
+_attendeeList = response;
+notifyListeners();
+// setLoading(false);
+
+      }
+      else {
+
+
+        Utils.toastMessage("failed to Load Attendees List");
+      }
+    // setLoading(false);
+
+  }
   Future<void> fetchCategoryList() async {
     final eventRepo = EventRepository();
 setLoading(true);
       final response = await eventRepo.fetchCategoryList();
       if (response != null && response.status) {
-        
+
 _categories = response.data;
 setLoading(false);
 log("this is constituecies list length ${_categories.length.toString()}");
@@ -220,6 +466,7 @@ log("this is constituecies list length ${_categories.length.toString()}");
     setLoading(false);
 
   }
+
 //Fetch Events
   Future<void> fetchEventDetail(String eventDetail) async {
   final eventRepo = EventRepository();
@@ -233,10 +480,18 @@ log("this is constituecies list length ${_categories.length.toString()}");
   setLoading(false);
 
 }
-  Future<void> fetchEventByDate() async {
+
+bool eventLoading = false;
+  seteventLoading(bool value){
+    eventLoading = value;
+    notifyListeners();
+  }
+
+  Future<void> fetchEventByDate(String date) async {
+
   final eventRepo = EventRepository();
     final prefs = await SharedPreferences.getInstance();
-final date = changeDateYMD(DateTime.now().toString());
+// final date = changeDateYMD(DateTime.now().toString());
     setLoading(true);
 notifyListeners();
 

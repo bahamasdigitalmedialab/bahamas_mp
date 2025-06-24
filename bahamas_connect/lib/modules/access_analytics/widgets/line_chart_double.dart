@@ -29,17 +29,19 @@ LineChart resolutionRateChart(List<FlSpot> resolvedData,List<FlSpot> raisedData,
   return LineChart(
 
     LineChartData(
-
       minY: 0,
       maxY: interval,
+
       borderData: FlBorderData(
-        show: false
+        show: false,
       ),
       titlesData: FlTitlesData(
+
         leftTitles: AxisTitles(
+
           sideTitles: SideTitles(
             showTitles: true,
-            interval: interval/3,
+            interval: interval/2,
             getTitlesWidget: (value, _) => Text(
               value.toInt().toString(),
               style:  TextStyle(fontSize: 8.sp),
@@ -47,10 +49,12 @@ LineChart resolutionRateChart(List<FlSpot> resolvedData,List<FlSpot> raisedData,
           ),
         ),
         bottomTitles: AxisTitles(
+
           sideTitles: SideTitles(
+
             showTitles: true,
             getTitlesWidget: (value, _) {
-              const days = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JULY', 'AUG', 'SEP', 'OUT', "NOV",'DEC' ];
+              const days = ["MON", "TUE", 'WED', "THU" , 'FRI', "SAT", "SUN"];
               return Text(days[value.toInt()], style: const TextStyle(fontSize: 12));
             },
           ),
@@ -59,6 +63,7 @@ LineChart resolutionRateChart(List<FlSpot> resolvedData,List<FlSpot> raisedData,
         topTitles: AxisTitles(sideTitles: SideTitles(showTitles: false)),
       ),
       gridData: FlGridData(
+
         show: true,
         horizontalInterval: 100,
         drawVerticalLine: false,
@@ -101,6 +106,7 @@ LineChart resolutionRateChart(List<FlSpot> resolvedData,List<FlSpot> raisedData,
         ),
       ],
       lineTouchData: LineTouchData(
+
         getTouchedSpotIndicator: (barData, spotIndexes) {
           return spotIndexes.map((index) {
             return TouchedSpotIndicatorData(
@@ -109,6 +115,7 @@ LineChart resolutionRateChart(List<FlSpot> resolvedData,List<FlSpot> raisedData,
             );
           }).toList();
         },
+
         touchTooltipData: LineTouchTooltipData(
           // tooltipBgColor: Colors.black,
           tooltipRoundedRadius: 8,

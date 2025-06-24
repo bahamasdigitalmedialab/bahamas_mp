@@ -37,28 +37,43 @@ class _SigninScreenState extends State<SigninScreen> {
 
 
   WidgetsBinding.instance.addPostFrameCallback((_) async {
+    // signInKey;
     final loginProvider = context.read<LoginProvider>();
     final bool? isremember = sp?.getBool(LocalConfig.isRememberMeChecked);
     log(isremember.toString());
     log("is remember me $isremember");
     // loginProvider.isRememberMeChecked = sp?.getBool(LocalConfig.isRememberMeChecked);
-    if(isremember ?? false){
-      if (sp?.getString(LocalConfig.rememberEmail) != null &&
-          sp?.getString(LocalConfig.rememberEmail) != "") {
-        loginProvider.emailController.text =
-            sp?.getString(LocalConfig.rememberEmail);
-        loginProvider.passwordController.text =
-            sp?.getString(LocalConfig.rememberPassword);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final loginProvider = context.read<LoginProvider>();
+      final bool? isremember = sp?.getBool(LocalConfig.isRememberMeChecked);
+
+      if (isremember ?? false) {
+        final email = sp?.getString(LocalConfig.rememberEmail);
+        final password = sp?.getString(LocalConfig.rememberPassword);
+
+        if (email != null && email.isNotEmpty) {
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            loginProvider.emailController.text = email;
+            loginProvider.passwordController.text = password ?? "";
+          });
+        }
+      } else {
+        loginProvider.emailController.clear();
+        loginProvider.passwordController.clear();
       }
-    }else{
-      loginProvider.emailController.clear();
-      loginProvider.passwordController.clear();
-    }
+    });
 
     debugPrint(
         "Remember email : ${sp?.getString(LocalConfig.rememberEmail)}");
   });
     super.initState();
+  }
+  @override
+  void dispose() {
+    // TODO: implement dispose
+    signInKey.currentState?.reset();
+    super.dispose();
+
   }
   @override
   Widget build(BuildContext context) {
@@ -285,7 +300,11 @@ keyboardType: TextInputType.emailAddress,
                                     Navigator.pushNamed(
                                       context,
                                       AppRoutes.signup,
-                                    );
+                                    ).then((value) {
+                                      signInKey.currentState?.reset();
+                                      loginProvider.emailController.clear();
+                                      loginProvider.passwordController.clear();
+                                    },);
                                   }),
                           ])),
                         ),

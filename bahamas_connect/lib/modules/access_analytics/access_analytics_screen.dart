@@ -45,7 +45,7 @@ class _AccessAnalyticsScreenState extends State<AccessAnalyticsScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Column(crossAxisAlignment: CrossAxisAlignment.start,
+                data?.topMPTeamMember != null ? Column(crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     BahamasTextWidget(
                       text: "Top Performing Team Member",
@@ -97,7 +97,7 @@ class _AccessAnalyticsScreenState extends State<AccessAnalyticsScreen> {
                       ),
                     ),
                   ],
-                ),
+                ) : SizedBox.shrink(),
                 SizedBox(height: 20.h),
                 BahamasTextWidget(
                   text: "Constituent Insights",
@@ -129,7 +129,8 @@ class _AccessAnalyticsScreenState extends State<AccessAnalyticsScreen> {
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              SizedBox(
+                              Container(
+                                margin: EdgeInsets.only(bottom: 10),
                                 width: 160.w,
                                 child: Row(
                                   children: [
@@ -138,7 +139,7 @@ class _AccessAnalyticsScreenState extends State<AccessAnalyticsScreen> {
                                       height: 42.h,
                                       decoration: BoxDecoration(
                                         borderRadius: BorderRadius.circular(4.r),
-                                        color: AppColors.primaryLight,
+                                        color: index == 0 ? Color(0xFFA1D2D6) : index == 1 ? Color(0xFF00778B) : Color(0xFFDE781A)  ,
                                       ),
                                     ),
                                     SizedBox(width: 14.w),
@@ -147,10 +148,10 @@ class _AccessAnalyticsScreenState extends State<AccessAnalyticsScreen> {
                                         crossAxisAlignment: CrossAxisAlignment.start,
                                         children: [
                                           BahamasTextWidget(text: forumData?.forumCategoryName ?? "N/a",
-                                              color: AppColors.blackBlue, fontSize: 14.sp, fontWeight: FontWeight.w700),
+                                              color: AppColors.blackBlue, fontSize: 11.sp, fontWeight: FontWeight.w700),
                                           BahamasTextWidget(text: forumData?.forumName ?? "N/a",
                                               textAlign: TextAlign.start, color: AppColors.black,
-                                              fontSize: 14.sp, fontWeight: FontWeight.w400),
+                                              fontSize: 11.sp, fontWeight: FontWeight.w400),
                                         ],
                                       ),
                                     ),
@@ -342,7 +343,10 @@ class _AccessAnalyticsScreenState extends State<AccessAnalyticsScreen> {
                             SizedBox(height: 10.h),
                             metrics!.categoryWiseDistribution.isEmpty ? Center(child: BahamasTextWidget(text: "No Data Found"),):Column(
                               children: [
-                                PieChartSample2(),
+                                PieChartSample2(
+                                  length: 1,
+                                  percentage: "100%",
+                                ),
                                 SizedBox(height: 15.h),
                                 ListView.builder(
                                   shrinkWrap: true,
@@ -489,11 +493,7 @@ class _AccessAnalyticsScreenState extends State<AccessAnalyticsScreen> {
                           FlSpot(4, metrics.monthlyRaisedVsResolved[4].resolved.toDouble() ?? 0),
                           FlSpot(5, metrics.monthlyRaisedVsResolved[5].resolved.toDouble() ?? 0),
                           FlSpot(6, metrics.monthlyRaisedVsResolved[6].resolved.toDouble() ?? 0),
-                          FlSpot(6, metrics.monthlyRaisedVsResolved[7].resolved.toDouble() ?? 0),
-                          FlSpot(6, metrics.monthlyRaisedVsResolved[8].resolved.toDouble() ?? 0),
-                          FlSpot(6, metrics.monthlyRaisedVsResolved[9].resolved.toDouble() ?? 0),
-                          FlSpot(6, metrics.monthlyRaisedVsResolved[10].resolved.toDouble() ?? 0),
-                          FlSpot(6, metrics.monthlyRaisedVsResolved[11].resolved.toDouble() ?? 0),
+
                         ],
                             [
                               FlSpot(0, metrics.monthlyRaisedVsResolved[0].raised.toDouble() ?? 0),
@@ -503,15 +503,11 @@ class _AccessAnalyticsScreenState extends State<AccessAnalyticsScreen> {
                               FlSpot(4, metrics.monthlyRaisedVsResolved[4].raised.toDouble() ?? 0),
                               FlSpot(5, metrics.monthlyRaisedVsResolved[5].raised.toDouble() ?? 0),
                               FlSpot(6, metrics.monthlyRaisedVsResolved[6].raised.toDouble() ?? 0),
-                              FlSpot(6, metrics.monthlyRaisedVsResolved[7].raised.toDouble() ?? 0),
-                              FlSpot(6, metrics.monthlyRaisedVsResolved[8].raised.toDouble() ?? 0),
-                              FlSpot(6, metrics.monthlyRaisedVsResolved[9].raised.toDouble() ?? 0),
-                              FlSpot(6, metrics.monthlyRaisedVsResolved[10].raised.toDouble() ?? 0),
-                              FlSpot(6, metrics.monthlyRaisedVsResolved[11].raised.toDouble() ?? 0),
+
                             ],
                        
 
-                         20
+                         10,
 
                         ),
                       ),

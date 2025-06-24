@@ -74,9 +74,8 @@ setIsDeleted(bool value){
 }
   Future<void> fetchMpTeam() async {
     if (_isLoading) return;
+setLoading(true);
 
-    _isLoading = true;
-    notifyListeners();
 
     final result = await MpteamRepo().fetchMpTeamList();
 
@@ -84,13 +83,13 @@ setIsDeleted(bool value){
     if (result != null && result.status == 200) {
       _mpTeamList = result;
       _filteredMpTeamList = result;
-      _isLoading = false;
-      notifyListeners();
+setLoading(false);
+notifyListeners();
     }
      else {
       Utils.toastMessage("Failed to load MP team");
-      _isLoading = true;
-      notifyListeners();
+      setLoading(false);
+
     }
 
     notifyListeners();
@@ -226,9 +225,11 @@ notifyListeners();
 
       // Optionally refresh list
 
-      fetchMpTeam();
+      notifyListeners();
       setLoading(false);
-        Navigator.pop(navKey.currentContext!);
+      await fetchMpTeam().then((value) => Navigator.pop(navKey.currentContext!),);
+
+
 
     } else {
       setLoading(false);

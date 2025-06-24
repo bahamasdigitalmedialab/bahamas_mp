@@ -13,31 +13,29 @@ class PollsScreen extends StatefulWidget {
 }
 
 class _PollsScreenState extends State<PollsScreen> {
-  @override
-  void initState() {
-    // TODO: implement initState
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      final provider = Provider.of<PollsAndSurveysProvider>(context, listen: false);
-      provider.fetchPolls();
-    },);
-    super.initState();
-  }
+  // @override
+  // void initState() {
+  //   // TODO: implement initState
+  //   WidgetsBinding.instance.addPostFrameCallback((_) {
+  //     final provider = Provider.of<PollsAndSurveysProvider>(context, listen: false);
+  //     provider.fetchPolls();
+  //   },);
+  //   super.initState();
+  // }
 
   @override
   Widget build(BuildContext context) {
 
     return Scaffold(
       body: Consumer<PollsAndSurveysProvider>(builder: (context, pollsAndSurveysProvider, child)  {
-      final polls = pollsAndSurveysProvider.pollsModel?.docs ?? [];
-        return pollsAndSurveysProvider.isLoading ? Center(child: CircularProgressIndicator(),) :Padding(
-          padding: EdgeInsets.only(left: 16.w, right: 16.w, top: 20.h, bottom: 80.h),
-          child:SingleChildScrollView(
-            child: RefreshIndicator(
-              onRefresh: () {
-                return  pollsAndSurveysProvider.fetchPolls();
-              },
+      final polls = pollsAndSurveysProvider.filteredPolls?.docs ?? [];
+        return pollsAndSurveysProvider.isLoading ? Center(child: CircularProgressIndicator(),) :RefreshIndicator(
+          onRefresh: () => pollsAndSurveysProvider.fetchPolls(),
+          child: Padding(
+            padding: EdgeInsets.only(left: 16.w, right: 16.w, top: 20.h, bottom: 80.h),
+            child: SingleChildScrollView(
               child: Column(
-                // shrinkWrap: true,
+
                 children: [
                   if(polls.isEmpty)
                   SizedBox(
@@ -46,6 +44,7 @@ class _PollsScreenState extends State<PollsScreen> {
                   if(polls.isNotEmpty)
                   ListView.builder(
                     shrinkWrap: true,
+
                      physics: NeverScrollableScrollPhysics(),
                      itemCount: polls.length ?? 0,
                      itemBuilder: (context, index) {
@@ -56,7 +55,7 @@ class _PollsScreenState extends State<PollsScreen> {
                 ],
               ),
             ),
-          )
+          ),
         );
       },
 

@@ -56,7 +56,7 @@ class _HorizontalDatePickerState extends State<HorizontalDatePicker> {
                 final date1 =  changeDateYMD(formatedDate);
                 dataProvider.dateSelected = date1;
                 dataProvider.fetchHome(context);
-                log("this is selected formated date $date1");
+                log("this is selected formated date $formatedDate");
       
               }),
               child: Container(

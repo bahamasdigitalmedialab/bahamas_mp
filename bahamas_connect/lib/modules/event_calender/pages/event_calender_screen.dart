@@ -6,6 +6,7 @@ import 'package:bahamas_connect/components/bahamas_text_widget.dart';
 import 'package:bahamas_connect/components/sizes_box.dart';
 import 'package:bahamas_connect/core/routes/routes.dart';
 import 'package:bahamas_connect/core/utils/app_assets.dart';
+import 'package:bahamas_connect/core/utils/app_date_time_formatter.dart';
 import 'package:bahamas_connect/modules/event_calender/provider/calender_provider.dart';
 import 'package:bahamas_connect/modules/event_calender/provider/event_provider.dart';
 import 'package:cached_network_image/cached_network_image.dart';
@@ -29,10 +30,11 @@ class _EventCalenderScreenState extends State<EventCalenderScreen> with TickerPr
   @override
   void initState() {
     _tabController = TabController(length: 3, vsync: this);
+    final date = changeDateYMD(DateTime.now().toString());
 
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       final eventProvider = Provider.of<EventProvider>(context, listen: false);
-      await eventProvider.fetchEventByDate();
+      await eventProvider.fetchEventByDate(date);
       await eventProvider.fetchCompletedEvent();
       await eventProvider.fetchUpcomingEvent();
     });
@@ -42,11 +44,12 @@ DateTime selected = DateTime.now();
   @override
   Widget build(BuildContext context) {
     final eventProvider = Provider.of<EventProvider>(context, listen: false);
+    final date = changeDateYMD(DateTime.now().toString());
         return Scaffold(
       backgroundColor: AppColors.whiteFB,
       body: RefreshIndicator(
         onRefresh: () async{
-          await eventProvider.fetchEventByDate();
+          await eventProvider.fetchEventByDate(date);
           await eventProvider.fetchCompletedEvent();
           await eventProvider.fetchUpcomingEvent();
         },
@@ -109,8 +112,9 @@ DateTime selected = DateTime.now();
                             ),
                             selectedDayPredicate: (day) => isSameDay(day, calenderProvider.selectedDate),
                             onDaySelected: (selectedDay, focusedDay) {
-                              log(" selected Date = $selectedDay");
+                              log(" selected Date = ${changeDateYMD(selectedDay.toString())}");
         calenderProvider.setDate(selectedDay);
+        eventProvider.fetchEventByDate(changeDateYMD(selectedDay.toString()));
 
                             },
                           );
@@ -148,7 +152,7 @@ DateTime selected = DateTime.now();
               final eventListData = eventProvider.eventListModel?.data.list.docs ?? [];
               final completedEventList = eventProvider.completedEventList?.data.list.docs ?? [];
               final upcomingEventList = eventProvider.upcomingEventList?.data.list.docs ?? [];
-              log('${eventListData.length} <== data log');
+              // log('${eventListData.length} <== data log');
               return TabBarView(controller: _tabController, children: [
 
                 eventListData.isEmpty ?  Center(child: Text("No Event Found"),):
@@ -156,16 +160,18 @@ DateTime selected = DateTime.now();
                   itemBuilder: (context, index) {
 
                     final eventData = eventListData[index];
-                    log('${eventData.id} <== data log');
+                    // log('${eventData.id} <== data log');
                     return  eventCard(
                       id: eventData.id,
                       title: eventData.title ?? "N/a",
                       address: eventData.venue,
+                      lat: eventData.lat,
+                      lang: eventData.lang,
                       description: eventData.description,
                       imageUrl: eventData.image?.isEmpty ?? true ? null : eventData.image?.first ,
                       eventType: "MP’s Public Appearance",
                       isRsvp: eventData.isRsvp ? true:false,
-                      isLive: true,
+                      isLive: eventData.isLive,
                     );
                   },              ),
 
@@ -174,15 +180,19 @@ DateTime selected = DateTime.now();
                   itemBuilder: (context, index) {
 
                     final eventData = upcomingEventList[index];
-                    log('${eventData.id} <== data log');
+                    // log('${eventData.id} <== data log');
                     return  eventCard(
                       id: eventData.id,
                       title: eventData.title,
                       address: eventData.venue,
                       description: eventData.description,
+                      lat: eventData.lat,
+                      lang: eventData.lang,
                       imageUrl: eventData.image!.isNotEmpty ?eventData.image?.first : "N/a",
                       eventType: "MP’s Public Appearance",
                       isRsvp: eventData.isRsvp ? true:false,
+                      isLive: eventData.isLive
+                      // isLive: eventData.isLive
                       // isLive: eventData.i,
                     );
                   },              ),
@@ -190,21 +200,19 @@ DateTime selected = DateTime.now();
                 ListView.builder(
                   itemCount: completedEventList.length,
                   itemBuilder: (context, index) {
-
                     final eventData = completedEventList[index];
-                    log("this is completed Data ==> ${eventData.status}");
-                    log('${eventData.id} <== data log');
                     return  eventCard(
                       id: eventData.id,
                       title: eventData.title ?? "N/a",
                       address: eventData.venue ?? "N/a",
                       description: eventData.description,
                       isCompleted: true,
-
+                      lat: eventData.lat,
+                      lang: eventData.lang,
                       imageUrl: eventData.image?.isEmpty ?? true ? "N/a":eventData.image?.firstOrNull,
                       eventType: "MP’s Public Appearance",
                       isRsvp: eventData.isRsvp,
-                      isLive: false,
+                      isLive: eventData.isLive,
                     );
                   },
 
@@ -225,10 +233,12 @@ DateTime selected = DateTime.now();
     required String address,
     required String description,
     required String? imageUrl,
+    dynamic lat,
+    dynamic lang,
     bool? isRsvp = false,
     bool? isLive = false,
     String? eventType = "General Event",
-    bool? isCompleted = false,
+    bool isCompleted = false,
   }) {
     final eventProvider = Provider.of<EventProvider>(context, listen: false);
     return Container(
@@ -247,70 +257,87 @@ DateTime selected = DateTime.now();
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Stack(
-            children: [
-              ClipRRect(
-                borderRadius: BorderRadius.circular(12),
+          InkWell(
+            onTap: () {
+             isCompleted ?Navigator.pushNamed(
+                 context,
+                 AppRoutes.completedEventDetails,
+                 arguments: {
+                   "eventId": id,
+                 }
+             ) : Navigator.pushNamed(
+                  context,
+                  AppRoutes.liveEventDetails,
+                  arguments: {
+                    "eventId": id,
+                  }
+              );
+            },
+            child: Stack(
+              children: [
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(12),
 
-                child:CachedNetworkImage(
-                  placeholder: (context, url) => Center(child: CircularProgressIndicator()),
-errorWidget:(context, url, error) {
-  return  Icon(Icons.image);
-},
-imageUrl:   imageUrl ?? "",
-                    height: 170,
-                    width: double.infinity,
-                    fit: BoxFit.cover,
-                  ),
-              ),
-              Positioned(
-                top: 10,
-                left: 10,
-                child: Container(
-                  padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                  decoration: BoxDecoration(
-                    color: AppColors.green,
-                    borderRadius: BorderRadius.circular(4),
-                  ),
-                  child: BahamasTextWidget(
-                    textAlign: TextAlign.left,
-                    text: eventType,
-                    color: AppColors.white,
-                    fontSize: 12,
-                    fontWeight: FontWeight.bold,
+                  child:CachedNetworkImage(
+                    placeholder: (context, url) => Center(child: CircularProgressIndicator()),
+            errorWidget:(context, url, error) {
+              return  Icon(Icons.image);
+            },
+            imageUrl:   imageUrl ?? "",
+                      height: 170,
+                      width: double.infinity,
+                      fit: BoxFit.cover,
+                    ),
+                ),
+                Positioned(
+                  top: 10,
+                  left: 10,
+                  child: Container(
+                    padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                    decoration: BoxDecoration(
+                      color: AppColors.green,
+                      borderRadius: BorderRadius.circular(4),
+                    ),
+                    child: BahamasTextWidget(
+                      textAlign: TextAlign.left,
+                      text: eventType,
+                      color: AppColors.white,
+                      fontSize: 12,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                 ),
-              ),
-              // Positioned(
-              //   bottom: 5,
-              //   child: Padding(
-              //     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-              //     child: Row(
-              //       children: List.generate(
-              //         6,
-              //         (index) => Container(
-              //           margin: EdgeInsets.only(right: 5),
-              //           width: 47,
-              //           height: 47,
-              //           decoration: BoxDecoration(
-              //             borderRadius: BorderRadius.circular(5),
-              //             border: Border.all(color: AppColors.white, width: 1),
-              //           ),
-              //           child: ClipRRect(
-              //             borderRadius: BorderRadius.circular(5),
-              //             child: Image.asset(
-              //               AppAssets.banner1,
-              //               width: 47,
-              //               height: 47,
-              //               fit: BoxFit.cover,
-              //             ),
-              //           ),
-              //         ),
-              //       ),
-              //     ),
-              //   ),
-              // )
-            ],
+                // Positioned(
+                //   bottom: 5,
+                //   child: Padding(
+                //     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                //     child: Row(
+                //       children: List.generate(
+                //         6,
+                //         (index) => Container(
+                //           margin: EdgeInsets.only(right: 5),
+                //           width: 47,
+                //           height: 47,
+                //           decoration: BoxDecoration(
+                //             borderRadius: BorderRadius.circular(5),
+                //             border: Border.all(color: AppColors.white, width: 1),
+                //           ),
+                //           child: ClipRRect(
+                //             borderRadius: BorderRadius.circular(5),
+                //             child: Image.asset(
+                //               AppAssets.banner1,
+                //               width: 47,
+                //               height: 47,
+                //               fit: BoxFit.cover,
+                //             ),
+                //           ),
+                //         ),
+                //       ),
+                //     ),
+                //   ),
+                // )
+              ],
+            ),
           ),
           hSizedBox1,
           Padding(
@@ -348,10 +375,16 @@ imageUrl:   imageUrl ?? "",
                   ),
                 ),
                 SizedBox(width: 10),
-                Image.asset(
-                  AppAssets.gpsIcon,
-                  height: 55,
-                  width: 55,
+                InkWell(
+                  onTap: () {
+                    log("this is lat and long $lat and $lang");
+                    eventProvider.openMapLocation(lat, lang);
+                  },
+                  child: Image.asset(
+                    AppAssets.gpsIcon,
+                    height: 55,
+                    width: 55,
+                  ),
                 ),
               ],
             ),
@@ -385,13 +418,7 @@ imageUrl:   imageUrl ?? "",
                             textSize: 16,
                             width: MediaQuery.of(context).size.width,
                             onTap: () {
-                              Navigator.pushNamed(
-                                context,
-                                AppRoutes.liveEventDetails,
-                                arguments: {
-                                  "eventId": id,
-                                }
-                              );
+eventProvider.joinLiveEvent(id);
                             },
                             buttonText: "Live Stream",
                           ),

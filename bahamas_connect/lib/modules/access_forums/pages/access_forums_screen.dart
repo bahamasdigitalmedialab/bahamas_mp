@@ -65,12 +65,13 @@ accessForumsProvider.queryController.clear();
                  ),
                ),
                hSizedBox1,
-               accessForums?.docs?.isEmpty ?? true  ? Expanded(child: SingleChildScrollView(child: Center(child: Text("No Forums Found"),))) :Expanded(
+               accessForums?.docs?.isEmpty ?? true  ? Expanded(child: SingleChildScrollView(child: Center(child: Text("No Forums Found"),))) :
+
+               Expanded(
                  child: ListView.builder(itemCount: accessForums?.docs?.length,
                    physics: AlwaysScrollableScrollPhysics(),
                    itemBuilder: (context, index) {
                    final forumdata = accessForums?.docs?[index];
-
                    dateformator(String dateTime) {
                      DateTime parsed = DateTime.parse(forumdata?.lastCheckedAt ?? DateTime.now().toString());
                      String formattedTime = DateFormat('d MMM, yyyy hh:mm a')
@@ -80,7 +81,8 @@ accessForumsProvider.queryController.clear();
                    }
                    return AccessForumsWidget(
                      id: forumdata!.id,
-                 time: forumdata.lastCheckedAt==null   ? "No Data":dateformator(forumdata.lastCheckedAt ),
+                     image: forumdata.image,
+                     time: forumdata.lastCheckedAt==null   ? "No Data":dateformator(forumdata.lastCheckedAt ),
                      newThreadsNumber: "${forumdata.newThreadCount}",
                      commentsNumber:"${forumdata.totalComments}" ,
                      membersNumber: "${forumdata.totalMembers}",

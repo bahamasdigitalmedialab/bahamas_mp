@@ -42,8 +42,7 @@ class _HomeScreenState extends State<HomeScreen> {
     // TODO: implement initState
 final chatprovider = Provider.of<ChatProvider>(context, listen: false);
 chatprovider.getRealTimeChatList(userId);
-
-    // WidgetsBinding.instance.addPostFrameCallback((_) async {
+// WidgetsBinding.instance.addPostFrameCallback((_) async {
     //
     //   final profileProvider = Provider.of<ProfileProvider>(context, listen: false);
     //   final homeProvider = Provider.of<HomeProvider>(context, listen: false);
@@ -272,129 +271,135 @@ chatprovider.getRealTimeChatList(userId);
                                       children: [
                                         HorizontalDatePicker(),
                                         // hSizedBox2,
-                                        Row(
-
-                                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                        hasTodayEvents ? Column(
                                           children: [
-                                            BahamasTextWidget(
-                                              text: "Today",
-                                              textAlign: TextAlign.left,
-                                              fontSize: 13,
-                                              fontWeight: FontWeight.w700,
+                                            Row(
+
+                                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                              children: [
+                                                BahamasTextWidget(
+                                                  text: "Today",
+                                                  textAlign: TextAlign.left,
+                                                  fontSize: 13,
+                                                  fontWeight: FontWeight.w700,
+                                                ),
+                                                TextButton(onPressed: () {
+                                                  Navigator.pushNamed(
+                                                    context,
+                                                    AppRoutes.eventCalender,
+                                                  );
+                                                }, child: Text("View All", style: TextStyle(color: Color(0xFF00778B)),))
+                                              ],
                                             ),
-                                            TextButton(onPressed: () {
-                                              Navigator.pushNamed(
-                                                context,
-                                                AppRoutes.eventCalender,
-                                              );
-                                            }, child: Text("View All", style: TextStyle(color: Color(0xFF00778B)),))
-                                          ],
-                                        ),
-                                        hSizedBox1,
-                                     Container(
-                                       padding: const EdgeInsets.symmetric(vertical: 12),
-                                       decoration: BoxDecoration(
-                                         color: Colors.white,
-                                         borderRadius: BorderRadius.circular(10),
-                                         boxShadow: [
-                                           BoxShadow(color: AppColors.shadow, blurRadius: 4),
-                                         ],
-                                       ),
-                                       child:  hasTodayEvents ? Column(
-                                         children:    homedata.todayEventList!.map((event) =>
-                                           Padding(
-                                             padding: const EdgeInsets.symmetric(
-                                                 vertical: 12.0, horizontal: 16.0),
-                                             child: Row(
-                                               crossAxisAlignment: CrossAxisAlignment.center,
-                                               mainAxisSize: MainAxisSize.min,
-                                               children: [
-                                                 /// Time label
-                                                 // hSizedBox,
-                                                 SizedBox(
-                                                   width: 60,
-                                                   child: Text(
-                                                     event.time ?? "N/a",
-                                                     style: TextStyle(
-                                                       fontWeight: FontWeight.w500,
-                                                       color: Colors.black87,
-                                                     ),
-                                                   ),
-                                                 ),
+                                            hSizedBox1,
+                                             Container(
+                                                                                   padding: const EdgeInsets.symmetric(vertical: 12),
+                                                                                   decoration: BoxDecoration(
+                                             color: Colors.white,
+                                             borderRadius: BorderRadius.circular(10),
+                                             boxShadow: [
+                                               BoxShadow(color: AppColors.shadow, blurRadius: 4),
+                                             ],
+                                                                                   ),
+                                                                                   
+                                                                                   child:  hasTodayEvents ? Column(
+                                             children:    homedata.todayEventList!.map((event) =>
+                                               Padding(
+                                                 padding: const EdgeInsets.symmetric(
+                                                     vertical: 12.0, horizontal: 16.0),
+                                                 child: Row(
+                                                   crossAxisAlignment: CrossAxisAlignment.center,
+                                                   mainAxisSize: MainAxisSize.min,
+                                                   children: [
 
-                                                 /// Event card
-                                                 Expanded(
-                                                   child: Container(
-                                                     padding: const EdgeInsets.all(12),
-                                                     margin: const EdgeInsets.only(left: 8),
-                                                     decoration: BoxDecoration(
-                                                       color: Color(0xFFFFF1E8),
-                                                       borderRadius: BorderRadius.circular(16),
-                                                     ),
-                                                     child: GestureDetector(
-                                                       onTap: () {
-                                                         Navigator.pushNamed(context, AppRoutes.liveEventDetails,arguments: {
-                                                           "eventId" : event.id
-                                                         });
-                                                       },
-                                                       child: Row(
-                                                         children: [
-                                                           /// Event details
-                                                           Expanded(
-                                                             child: Column(
-                                                               crossAxisAlignment:
-                                                               CrossAxisAlignment.start,
-                                                               children: [
-                                                                 Text(
-                                                                   event?.title ?? "N/a",
-                                                                   style: TextStyle(
-                                                                     fontSize: 16,
-                                                                     fontWeight: FontWeight.bold,
-                                                                     color: Colors.black87,
-                                                                   ),
-                                                                 ),
-                                                                 const SizedBox(height: 4),
-                                                                 Text(
-                                                                   'Time ${event?.time}',
-                                                                   style: TextStyle(
-                                                                     fontSize: 13,
-                                                                     color: Colors.black54,
-                                                                   ),
-                                                                 ),
-                                                               ],
-                                                             ),
-                                                           ),
-
-                                                           /// Red dot
-                                                           Container(
-                                                             width: 16,
-                                                             height: 16,
-                                                             decoration: BoxDecoration(
-                                                               color: Colors.red.shade100,
-                                                               shape: BoxShape.circle,
-                                                             ),
-                                                             child: Center(
-                                                               child: Container(
-                                                                 width: 8,
-                                                                 height: 8,
-                                                                 decoration: BoxDecoration(
-                                                                   color: Colors.red,
-                                                                   shape: BoxShape.circle,
-                                                                 ),
-                                                               ),
-                                                             ),
-                                                           ),
-                                                         ],
+                                                     /// Time label
+                                                     // hSizedBox,
+                                                     SizedBox(
+                                                       width: 60,
+                                                       child: Text(
+                                                         event.time ?? "N/a",
+                                                         style: TextStyle(
+                                                           fontWeight: FontWeight.w500,
+                                                           color: Colors.black87,
+                                                         ),
                                                        ),
                                                      ),
-                                                   ),
+
+                                                     /// Event card
+                                                     Expanded(
+                                                       child: GestureDetector(
+                                                         onTap: () {
+                                                           Navigator.pushNamed(context, AppRoutes.liveEventDetails,arguments: {
+                                                             "eventId" : event.id
+                                                           });
+                                                         },
+                                                         child: Container(
+                                                           padding: const EdgeInsets.all(12),
+                                                           margin: const EdgeInsets.only(left: 8),
+                                                           decoration: BoxDecoration(
+                                                             color: Color(0xFFFFF1E8),
+                                                             borderRadius: BorderRadius.circular(16),
+                                                           ),
+                                                           child: Row(
+                                                             children: [
+                                                               /// Event details
+                                                               Expanded(
+                                                                 child: Column(
+                                                                   crossAxisAlignment:
+                                                                   CrossAxisAlignment.start,
+                                                                   children: [
+                                                                     Text(
+                                                                       event?.title ?? "N/a",
+                                                                       style: TextStyle(
+                                                                         fontSize: 16,
+                                                                         fontWeight: FontWeight.bold,
+                                                                         color: Colors.black87,
+                                                                       ),
+                                                                     ),
+                                                                     const SizedBox(height: 4),
+                                                                     Text(
+                                                                       'Time ${event?.time}',
+                                                                       style: TextStyle(
+                                                                         fontSize: 13,
+                                                                         color: Colors.black54,
+                                                                       ),
+                                                                     ),
+                                                                   ],
+                                                                 ),
+                                                               ),
+
+                                                               /// Red dot
+                                                               Container(
+                                                                 width: 16,
+                                                                 height: 16,
+                                                                 decoration: BoxDecoration(
+                                                                   color: Colors.red.shade100,
+                                                                   shape: BoxShape.circle,
+                                                                 ),
+                                                                 child: Center(
+                                                                   child: Container(
+                                                                     width: 8,
+                                                                     height: 8,
+                                                                     decoration: BoxDecoration(
+                                                                       color: Colors.red,
+                                                                       shape: BoxShape.circle,
+                                                                     ),
+                                                                   ),
+                                                                 ),
+                                                               ),
+                                                             ],
+                                                           ),
+                                                         ),
+                                                       ),
+                                                     ),
+                                                   ],
                                                  ),
-                                               ],
-                                             ),
-                                           )
-                                       )
-                                           .toList().sublist(0,homedata.todayEventList!.length > 1 ?2: null)) : Center(child: Text("No Event Found"),),
-                                     ),
+                                               )
+                                                                                   )
+                                               .toList().sublist(0,homedata.todayEventList!.length > 1 ?2: null)) : Center(child: Text("No Event Found"),),
+                                                                                 ),
+                                          ],
+                                        ) : SizedBox.shrink(),
       // Container(
       //   padding: const EdgeInsets.symmetric(vertical: 12),
       //   decoration: BoxDecoration(
@@ -746,7 +751,7 @@ chatprovider.getRealTimeChatList(userId);
                                                                               color: AppColors.blackBlue),
                                                                   ),
                                                                   Text(
-                                                                    "${homedata?.totalMPTeam ?? 0}",
+                                                                    "${homedata.totalMPTeam ?? 0}",
                                                                     style: GoogleFonts.nunitoSans(
                                                                               fontSize: 28,
                                                                               fontWeight: FontWeight.w900,
@@ -778,31 +783,37 @@ chatprovider.getRealTimeChatList(userId);
                                         hSizedBox1,
 
                                         if (homedata?.recentTwoReport?.isNotEmpty ?? true)
-                                                        ListView.builder(itemCount : homedata?.recentTwoReport?.length,
-                                                          shrinkWrap: true,
-                                                          physics: NeverScrollableScrollPhysics(),
-                                                          itemBuilder: (context, index) {
-                                                            final report = homedata?.recentTwoReport?[index];
-                                                            final formatedReportedDate = changeDateFormatDHA(report?.dateReported);
-                                                            return IssuesReportedWidget(status: report?.status ?? "N/a",
+Column(children: homedata.recentTwoReport!.map((e) => IssuesReportedWidget(status: e?.status ?? "N/a",
 
-                                                              title: report?.title ?? "N/a",
-                                                              id: report?.id ?? "N/a",
-                                                              issueId: report?.titleid ?? "N/a",dateTime: formatedReportedDate,);
-                                                          },),
-                                        if (homedata?.recentTwoReport?.isEmpty ?? true)
-                                          Container( padding: const EdgeInsets.symmetric(vertical: 12),
-                                            decoration: BoxDecoration(
-                                              color: Colors.white,
-                                              borderRadius: BorderRadius.circular(10),
-                                              boxShadow: [
-                                                BoxShadow(color: AppColors.shadow, blurRadius: 4),
-                                              ],
-                                            ),
-                                            child:   Center(child: BahamasTextWidget(text: "No Issue Report Found"),),
-                                          ),
+  title: e.title ?? "N/a",
+  id: e.id ?? "N/a",
+  issueId: e.titleid ?? "N/a",dateTime: changeDateFormatDHA(e.dateReported),),).toList()),
+                                                        // ListView.builder(itemCount : homedata.recentTwoReport?.length,
+                                                        //   shrinkWrap: true,
+                                                        //   physics: NeverScrollableScrollPhysics(),
+                                                        //   itemBuilder: (context, index) {
+                                                        //     final report = homedata.recentTwoReport?[index];
+                                                        //     final formatedReportedDate = changeDateFormatDHA(report?.dateReported);
+                                                        //     return IssuesReportedWidget(status: report?.status ?? "N/a",
+                                                        //
+                                                        //       title: report?.title ?? "N/a",
+                                                        //       id: report?.id ?? "N/a",
+                                                        //       issueId: report?.titleid ?? "N/a",dateTime: formatedReportedDate,);
+                                                        //   },),
+                                        if (homedata.recentTwoReport?.isEmpty ?? true)
+                                          SizedBox.shrink(),
+                                          // Container( padding: const EdgeInsets.symmetric(vertical: 12),
+                                          //   decoration: BoxDecoration(
+                                          //     color: Colors.white,
+                                          //     borderRadius: BorderRadius.circular(10),
+                                          //     boxShadow: [
+                                          //       BoxShadow(color: AppColors.shadow, blurRadius: 4),
+                                          //     ],
+                                          //   ),
+                                          //   child:   Center(child: BahamasTextWidget(text: "No Issue Report Found"),),
+                                          // ),
 
-                                        SizedBox(height: 100,),
+                                        SizedBox(height: 100),
 
 
 

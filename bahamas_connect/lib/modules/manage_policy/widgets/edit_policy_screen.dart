@@ -200,7 +200,7 @@ initialItems:policyProvider.categoryTags,
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
                             BahamasTextWidget(
-                                text: controller.selectedDate != null ? DateFormat('dd MMM yyyy').format(controller.selectedDate!) : "Select date",
+                                text: controller.selectedDate != null ? DateFormat('dd MMM yyyy hh:mm a').format(controller.selectedDate!) : "Select date",
                                 color: controller.selectedDate != null ? AppColors.blackBlue : AppColors.placeholder,
                                 fontSize: 14.sp,
                                 fontWeight: FontWeight.w500),

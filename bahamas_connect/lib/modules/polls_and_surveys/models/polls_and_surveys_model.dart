@@ -144,6 +144,7 @@ class PollOrSurvey {
   final String updatedAt;
   final int v;
   final int totalResponse;
+  final int filtered_questions;
 
   PollOrSurvey({
     required this.id,
@@ -164,6 +165,7 @@ class PollOrSurvey {
     required this.updatedAt,
     required this.v,
     required this.totalResponse,
+    required this.filtered_questions,
   });
   String get timeLeft {
     if (endDate.isEmpty || endDate == "") return "N/A";
@@ -213,6 +215,7 @@ class PollOrSurvey {
       updatedAt: json['updated_at'],
       v: json['__v'],
       totalResponse: json['total_response'] ?? 0,
+      filtered_questions:  (json['filtered_questions'] as List).length,
     );
   }
 
@@ -236,6 +239,7 @@ class PollOrSurvey {
       'updated_at': updatedAt,
       '__v': v,
       'total_response': totalResponse,
+      'filtered_questions': filtered_questions,
     };
   }
 }

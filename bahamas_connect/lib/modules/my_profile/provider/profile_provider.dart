@@ -61,7 +61,7 @@ setOutTime(String value){
     // originalWorkOut = profile?.data.working_out ?? "";
     // originalMobileNumber = profile?.data.mobileNumber ?? "";
     // originalCountryCode = profile?.data.countryCode ?? "";
-    bioController.text = _profile?.data.bio ?? "N/a";
+    bioController.text = _profile!.data.bio ?? "";
 fullNameCController.text = _profile?.data.name ?? "N/a";
   emailController.text = _profile?.data.email ?? "N/a";
   phoneNumberController.text = _profile?.data.mobileNumber ?? "";
@@ -84,7 +84,10 @@ fullNameCController.text = _profile?.data.name ?? "N/a";
   TextEditingController countryCodeController = TextEditingController();
   String? areaName;
   List areaNameList = ["Jaipur", "Nagour", "Ajmer"];
-
+setCountryCode(String countryCode){
+  countryCodeController.text = countryCode;
+  notifyListeners();
+}
 
  bool _isLoading = false;
  bool get isLoading => _isLoading;
@@ -127,13 +130,15 @@ setLoading(bool value){
         "working_in": workInController.text.trim(),
         "working_out" : workOutController.text.trim(),
         "mobile_number" : phoneNumberController.text.trim(),
-        "country_code": countryCodeController.text.trim(),
+        "country_code": countryCodeController.text,
 
       };
       final result = await ProfileRepo().updateProfile(data);
       if(result != null && result.status){
         setLoading(false);
         Utils.greentoastMessage("Profile Updated Successfully");
+        fetchProfile();
+        notifyListeners();
         Navigator.pop(context);
 
       }

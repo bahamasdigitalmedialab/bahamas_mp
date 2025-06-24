@@ -5,6 +5,7 @@ import 'package:bahamas_connect/core/routes/routes.dart';
 import 'package:bahamas_connect/core/services/repository/policy_repository.dart';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
+import 'package:intl/intl.dart';
 import 'package:omni_datetime_picker/omni_datetime_picker.dart';
 import 'package:open_file/open_file.dart';
 import 'package:path_provider/path_provider.dart';
@@ -75,9 +76,10 @@ notifyListeners();
       lastDate: DateTime(2100),
     );
     if (picked != null) {
+      debugPrint("this is SelectedDate ==> $selectedDate");
+      debugPrint("this is SelectedDate ==> ${DateTime.now().toString()}");
       selectedDate = picked;
-      debugPrint("this is SelectedDate ==> $picked");
-      debugPrint("this is SelectedDate ==> ${DateTime.now()}");
+
       notifyListeners();
     }
   }
@@ -196,6 +198,7 @@ if(categoryTags.isEmpty){
 }else if(selectedDate == null){
   Utils.toastMessage("Please Select Effective Date");
 }else {
+  log("this is selected Date $selectedDate");
   setButtonLoading(true);
   final Map<String , dynamic> data = {
     "title": titleController.text.trim(),

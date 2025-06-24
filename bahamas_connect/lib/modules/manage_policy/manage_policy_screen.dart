@@ -379,7 +379,7 @@ onTap: () {
                                 SizedBox(height: 8.h),
                                 Row(
                                   children: [
-                                    ManageDateAndText(date: changeDateFormatDHA(policyData?.effectiveDate.toString()), text: 'Effective date'),
+                                    ManageDateAndText(date: changeDateFormatDHA(policyData?.effectiveDate), text: 'Effective date'),
                                     SizedBox(width: 7.w),
                                     ManageDateAndText(date: changeDateFormatDHA(policyData?.updatedAt), text: 'Last update'),
                                   ],

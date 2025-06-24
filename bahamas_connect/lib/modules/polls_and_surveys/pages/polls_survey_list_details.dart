@@ -94,13 +94,13 @@ statusValue(){
                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
                           onSelected: (value) {
                             if (value == 0) {
-                              isPoll ? {
-                                pollsAndSurveysProvider.pollNameController.text = data?.title ?? "",
-                                pollsAndSurveysProvider.descriptionController.text = data?.description ?? "",
-                                pollsAndSurveysProvider.pollSurveyId = data?.id ?? "",
-                                pollsAndSurveysProvider.setLaunchDate(data?.startDate ?? ''),
-                                pollsAndSurveysProvider.setClosingDate(data?.endDate ?? ''),
-                              } : null;
+                              // isPoll ? {
+                                pollsAndSurveysProvider.pollNameController.text = data?.title ?? "";
+                                pollsAndSurveysProvider.descriptionController.text = data?.description ?? "";
+                                pollsAndSurveysProvider.pollSurveyId = data?.id ?? "";
+                                pollsAndSurveysProvider.setLaunchDate(data?.startDate ?? '');
+                                pollsAndSurveysProvider.setClosingDate(data?.endDate ?? '');
+                              // } : null;
                               Navigator.pushNamed(context,
                                    AppRoutes.editSurveysScreen ,);
                             } else if (value == 1) {

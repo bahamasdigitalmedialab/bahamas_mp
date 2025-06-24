@@ -1,3 +1,5 @@
+import 'dart:developer';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_storage/firebase_storage.dart';
 import 'package:image_picker/image_picker.dart';
@@ -92,6 +94,31 @@ class FirebaseService {
         .collection('messages')
         .doc(messageID)
         .delete();
+  }
+  Future<void> deleteChat(String chatId) async {
+    log("chat id ==> $chatId");
+    await deleteCollection(chatId);
+    await FirebaseFirestore.instance
+        .collection('chats')
+        .doc(chatId).delete();
+
+    // delete();
+
+  }
+  Future<void> deleteCollection( String chatID) async {
+    final collection = FirebaseFirestore.instance.collection('chats').doc(chatID).collection('messages');
+    final snapshots = await collection.get();
+
+    final batch = FirebaseFirestore.instance.batch();
+
+    for (var doc in snapshots.docs) {
+      batch.delete(doc.reference);
+    }
+
+    await batch.commit();
+
+      // Recursive call to delete next batch
+      await deleteCollection(chatID);
   }
 
   Future<void> markMessagesAsRead(String chatId, String currentUserId) async {

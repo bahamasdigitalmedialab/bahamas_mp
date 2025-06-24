@@ -188,7 +188,7 @@ Future<AuthResponse> signUp(String name, String email , String constituency, Str
     "name": name,
     "email": email,
     "constituency_id": constituency,
-    "image": image,
+    "government_image": image,
     "password": password,
   };
 log("signup authrepo called");

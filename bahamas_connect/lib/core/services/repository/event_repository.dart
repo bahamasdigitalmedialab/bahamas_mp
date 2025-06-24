@@ -11,8 +11,10 @@ import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../../main.dart';
 import '../../../models/constituency_model.dart';
+import '../../../modules/event_calender/models/attendeelist_model.dart';
 import '../../../modules/event_calender/models/category_model.dart';
 import '../../../modules/event_calender/models/feedback_question_model.dart';
+import '../../routes/routes.dart';
 import '../../utils/api_constants.dart';
 import '../../utils/utils.dart';
 import '../local/local_config.dart';
@@ -23,6 +25,68 @@ import '../network/networkapiServices.dart';
 class EventRepository {
 
 
+  Future<AttendeeListModel?> fetchRsvpList(String eventId) async {
+    final headers = {
+      "Content-Type": "application/json",
+      "Authorization": "Bearer ${sp?.getString(LocalConfig.token)?.trim()}",
+    };
+    final apiServices = NetworkApiService();
+    // final url = BhamasaApiConstant.getCategoryList + eventId;
+    final url = Uri.parse(BhamasaApiConstant.getRsvpList + eventId);
+
+    try {
+      // final response = await apiServices.getGetApiResponse(url, headers);
+      // log("this is response for attendeeList ${response?.status}");
+      final response = await http.get(url, headers: headers);
+      final jsonResponse = jsonDecode(response.body);
+      log("${jsonResponse.toString()} <== this is attendee repo response response");
+      // if (jsonResponse['status'] == 200) {
+          if (jsonResponse['status'] == 200) {
+            log("${response.statusCode} <== response");
+
+            return AttendeeListModel.fromJson(jsonResponse);
+          } else {
+            print("Failed to load Attendee List");
+            return AttendeeListModel.fromJson(jsonResponse);
+
+        return null;
+      }
+     }catch (e) {
+      print("Error fetching constituency list: $e");
+      return null;
+    }
+  }
+  Future<AttendeeListModel?> fetchAttendeeList(String eventId) async {
+    final headers = {
+      "Content-Type": "application/json",
+      "Authorization": "Bearer ${sp?.getString(LocalConfig.token)?.trim()}",
+    };
+    final apiServices = NetworkApiService();
+    // final url = BhamasaApiConstant.getCategoryList + eventId;
+    final url = Uri.parse(BhamasaApiConstant.getAttendeeList + eventId);
+
+    try {
+      // final response = await apiServices.getGetApiResponse(url, headers);
+      // log("this is response for attendeeList ${response?.status}");
+      final response = await http.get(url, headers: headers);
+      final jsonResponse = jsonDecode(response.body);
+      log("${jsonResponse.toString()} <== this is attendee repo response response");
+      // if (jsonResponse['status'] == 200) {
+          if (jsonResponse['status'] == 200) {
+            log("${response.statusCode} <== response");
+
+            return AttendeeListModel.fromJson(jsonResponse);
+          } else {
+            print("Failed to load Attendee List");
+            return AttendeeListModel.fromJson(jsonResponse);
+
+        return null;
+      }
+     }catch (e) {
+      print("Error fetching constituency list: $e");
+      return null;
+    }
+  }
   Future<CategoryModel?> fetchCategoryList() async {
     final headers = {
       "Content-Type": "application/json",
@@ -123,7 +187,7 @@ log("${response.statusCode} <== this is response response");
       return null;
     }
   }
-  Future<EventResponse?> createEvent(String title,String venue, String categoryId, String eventDate,
+  Future<EventResponse?> createEvent(String title,String venue,dynamic latitude, dynamic longitude, String categoryId, String eventDate,
       String eventTime,String description) async
   {
     final url = Uri.parse(BhamasaApiConstant.createEvent);
@@ -141,7 +205,9 @@ log("${response.statusCode} <== this is response response");
     final Map<String, dynamic>data = {
       "title": title,
       "venue": venue,
-      "is_rsvp": is_rsvp,
+      "lat": venue,
+      "latitude": latitude,
+      "longitude": longitude,
       "constituency_id": constituencyId,
       "category_id": categoryId,
       "date": eventDate,
@@ -172,6 +238,80 @@ log("${response.statusCode} <== this is response response");
       print("Error creating Event: $e");
       print("Error creating Event: $stacked");
       // Utils.toastMessage("An error occurred while creating Event");
+      return null;
+    }
+  }
+  Future<ThreadResponse?> submitFeedBack(String eventId , dynamic data) async {
+    final url = Uri.parse(BhamasaApiConstant.submitEventFeedBack + eventId);
+
+    final sp = await SharedPreferences.getInstance();
+    final token = sp.getString(LocalConfig.token);
+
+    if (token == null || token.isEmpty) {
+      Utils.toastMessage("Authentication token not found");
+      return null;
+    }
+
+    final headers = {
+      "Content-Type": "application/json",
+      "Authorization": "Bearer $token",
+    };
+
+    try {
+final response = await http.post(url, headers: headers, body: data);
+      final jsonResponse = jsonDecode(response.body);
+log("${response.statusCode} <== this is response");
+      if (jsonResponse['status'] == 200) {
+        log("${response.statusCode} <== response");
+
+        return ThreadResponse.fromJson(jsonResponse);
+
+      } else {
+        Utils.toastMessage(jsonResponse['message'] ?? "Failed to submit FeedBack");
+        // Navigator.popAndPushNamed(navKey.currentContext!, AppRoutes.eventCalender);
+
+        return null;
+      }
+    } catch (e ,stacked) {
+      print("Error Submitting FeedBack: $e");
+      print("Error Submitting FeedBack: $stacked");
+      Utils.toastMessage("An error occurred while submitting FeedBack");
+      return null;
+    }
+  }
+  Future<ThreadResponse?> joinLiveEvent(String eventId) async {
+    final url = Uri.parse(BhamasaApiConstant.joinLiveEvent);
+
+    final sp = await SharedPreferences.getInstance();
+    final token = sp.getString(LocalConfig.token);
+
+    if (token == null || token.isEmpty) {
+      Utils.toastMessage("Authentication token not found");
+      return null;
+    }
+    final Map<String, dynamic>data = {
+   'event_id': eventId
+    };
+    final headers = {
+      "Content-Type": "application/json",
+      "Authorization": "Bearer $token",
+    };
+
+    try {
+final response = await http.post(url, headers: headers, body: jsonEncode(data));
+      final jsonResponse = jsonDecode(response.body);
+log("${response.statusCode} <== this is response");
+      if (jsonResponse['status'] == 200) {
+        log("${response.statusCode} <== response");
+        return ThreadResponse.fromJson(jsonResponse);
+      } else {
+        return ThreadResponse.fromJson(jsonResponse);
+
+      }
+    } catch (e ,stacked) {
+      print("Error Joining Live Event: $e");
+      print("Error Joining Live Event: $stacked");
+      Utils.toastMessage("An error occurred while Joining Live Event");
       return null;
     }
   }

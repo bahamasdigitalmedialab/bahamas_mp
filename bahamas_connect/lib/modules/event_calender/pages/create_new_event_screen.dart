@@ -149,7 +149,7 @@ controller: eventProvider.eventDateController,
                           String onlyTime = timeOfDay.format(context); // This respects locale (e.g., 12:35 PM)
 
 
-                eventProvider.setStartEndDate("${changeDateFormatDHA(dateTime!.first.toString())} - ${changeDateFormatDHA(dateTime.last.toString())}");
+                eventProvider.setStartEndDate("${changeDateFormatDHA(dateTime!.first.toString())} - ${changeDateFormatDHA(dateTime.last.toString())}", onlyTime, onlyDate);
 
 
                         },
@@ -174,6 +174,7 @@ controller: eventProvider.eventDateController,
                         return InkWell(
                           onTap: () {
                             // Navigator.pushNamed(context, AppRoutes.testChart);
+                            log("clicked");
                             eventProvider.pickImage(ImageSource.gallery);
                             // controller.getUploadGallery(context);
                           },

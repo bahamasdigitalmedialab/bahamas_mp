@@ -5,6 +5,7 @@ import 'package:bahamas_connect/components/bahamas_button.dart';
 import 'package:bahamas_connect/components/bahamas_text_field.dart';
 import 'package:bahamas_connect/components/bahamas_text_widget.dart';
 import 'package:bahamas_connect/modules/my_profile/provider/profile_provider.dart';
+import 'package:cached_network_image/cached_network_image.dart';
 import '../../../core/utils/app_assets.dart';
 import '../../../core/utils/app_colors.dart';
 import 'package:bahamas_connect/modules/my_profile/provider/my_profile_provider.dart';
@@ -102,20 +103,22 @@ profileProvider.setProfileFields();
                               ),
                               child: ClipRRect(
                                 borderRadius: BorderRadius.circular(100),
-                                child: Image.network(
-                                  profile?.image ?? "",
+                                child: CachedNetworkImage(
+                                  imageUrl:  profile?.image ?? "",
                                   height: 100,
                                   width: 100,
                                   fit: BoxFit.cover,
+                                  placeholder:(context, url) =>  Center(child: Padding(
+                                    padding: const EdgeInsets.all(20.0),
+                                    child: CircularProgressIndicator(),
+                                  ),),
+                                  errorWidget:(context, url, error) =>  Image.asset(
+                                    AppAssets.user1,
+                                    height: 100,
+                                    width: 100,
+                                    fit: BoxFit.cover,
+                                  ),
 
-                                  errorBuilder: (context, error, stackTrace) {
-                                    return Image.asset(
-                                      AppAssets.user1,
-                                      height: 100,
-                                      width: 100,
-                                      fit: BoxFit.cover,
-                                    );
-                                  },
 
                                 ),
                               ),
@@ -242,16 +245,19 @@ Navigator.pop(context);
                             child: CountryCodePicker(
                               padding: EdgeInsets.zero,
                               margin: EdgeInsets.only(right: 5.w),
-                              initialSelection: "+${profileProvider.countryCode}",
+                              initialSelection: profileProvider.countryCode,
                               showCountryOnly: false,
                               showOnlyCountryWhenClosed: false,
                               alignLeft: false,
                               backgroundColor: AppColors.white,
                               dialogBackgroundColor: AppColors.white,
                               flagWidth: 21.w,
+
                               searchPadding: EdgeInsets.zero,
                               onChanged: (value) {
-                                context.read<MyProfileProvider>().countryCodeController.text = (value.dialCode ?? "").toString();
+                                profileProvider.setCountryCode(value.dialCode.toString());
+                                // context.read<MyProfileProvider>().countryCodeController.text = (value.dialCode ?? "").toString();
+
                               },
                             ),
                           ),

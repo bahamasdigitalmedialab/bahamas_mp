@@ -204,60 +204,60 @@ class _SignupScreenState extends State<SignupScreen> {
                          },),
 
                          // Password
-                         BahamasTextFormField(
-                           label: "Enter Password",
-                           hintText: "Enter your password",
-                           inputFormatters: [LengthLimitingTextInputFormatter(25)],
-                           validator: (value) {
-                             RegExp regex =
-                             RegExp(r'^(?=.*?[A-Z])(?=.*?[a-z]).{8,}$');
-                             if (value!.isEmpty) {
-                               return 'Please enter password';
-                             } else {
-                               if (!regex.hasMatch(value)) {
-                                 return 'Enter valid password [password Must Contain 1 UpperCase 1 Lower Case And Minimm 8 Character]';
-                               } else {
-                                 return null;
-                               }
-                             }
-                           },
-                           prefixIcon: Container(
-                             padding: EdgeInsets.symmetric(vertical: 14),
-                             height: 40,
-                             child: Image.asset(
-                               AppAssets.lockIcon,
-                               height: 20,
-                               fit: BoxFit.contain,
-                             ),
-                           ),
-                           isPassword: true,
-                           obscureText: authProvider.isPasswordObscured,
-                           onVisibilityIconTap: () {
-                             authProvider.togglePasswordVisibility();
-                           },
-                           controller: authProvider.passwordController,
-                         ),
-                         //Confirm Password
-                         BahamasTextFormField(
-                           label: "Enter confirm Password",
-                           hintText: "Confirm Password",
-                           inputFormatters: [LengthLimitingTextInputFormatter(25)],
-                           prefixIcon: Container(
-                             padding: EdgeInsets.symmetric(vertical: 14),
-                             height: 40,
-                             child: Image.asset(
-                               AppAssets.lockIcon,
-                               height: 20,
-                               fit: BoxFit.contain,
-                             ),
-                           ),
-                           isPassword: true,
-                           obscureText: authProvider.isConfirmPasswordObscured,
-                           onVisibilityIconTap: () {
-                             authProvider.toggleConfirmPasswordVisibility();
-                           },
-                           controller: authProvider.confirmPasswordController,
-                         ),
+                         // BahamasTextFormField(
+                         //   label: "Enter Password",
+                         //   hintText: "Enter your password",
+                         //   inputFormatters: [LengthLimitingTextInputFormatter(25)],
+                         //   validator: (value) {
+                         //     RegExp regex =
+                         //     RegExp(r'^(?=.*?[A-Z])(?=.*?[a-z]).{8,}$');
+                         //     if (value!.isEmpty) {
+                         //       return 'Please enter password';
+                         //     } else {
+                         //       if (!regex.hasMatch(value)) {
+                         //         return 'Enter valid password [password Must Contain 1 UpperCase 1 Lower Case And Minimm 8 Character]';
+                         //       } else {
+                         //         return null;
+                         //       }
+                         //     }
+                         //   },
+                         //   prefixIcon: Container(
+                         //     padding: EdgeInsets.symmetric(vertical: 14),
+                         //     height: 40,
+                         //     child: Image.asset(
+                         //       AppAssets.lockIcon,
+                         //       height: 20,
+                         //       fit: BoxFit.contain,
+                         //     ),
+                         //   ),
+                         //   isPassword: true,
+                         //   obscureText: authProvider.isPasswordObscured,
+                         //   onVisibilityIconTap: () {
+                         //     authProvider.togglePasswordVisibility();
+                         //   },
+                         //   controller: authProvider.passwordController,
+                         // ),
+                         // //Confirm Password
+                         // BahamasTextFormField(
+                         //   label: "Enter confirm Password",
+                         //   hintText: "Confirm Password",
+                         //   inputFormatters: [LengthLimitingTextInputFormatter(25)],
+                         //   prefixIcon: Container(
+                         //     padding: EdgeInsets.symmetric(vertical: 14),
+                         //     height: 40,
+                         //     child: Image.asset(
+                         //       AppAssets.lockIcon,
+                         //       height: 20,
+                         //       fit: BoxFit.contain,
+                         //     ),
+                         //   ),
+                         //   isPassword: true,
+                         //   obscureText: authProvider.isConfirmPasswordObscured,
+                         //   onVisibilityIconTap: () {
+                         //     authProvider.toggleConfirmPasswordVisibility();
+                         //   },
+                         //   controller: authProvider.confirmPasswordController,
+                         // ),
                          Column(
                            crossAxisAlignment: CrossAxisAlignment.start,
                            children: [

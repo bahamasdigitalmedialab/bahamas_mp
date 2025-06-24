@@ -31,11 +31,15 @@ class BhamasaApiConstant {
   static final eventList = "${BASE_URL}mp/event/list?";
   static final eventDetail = "${BASE_URL}mp/event/view/";
   static final submitRsvp = "${BASE_URL}mp/event/submit-rsvp/";
+  static final joinLiveEvent = "${BASE_URL}mp/join-event/join";
   static final createEvent = "${BASE_URL}mp/event/add-edit";
   static final createFeedBackQuestion = "${BASE_URL}mp/event/create-feedback";
   static final eventCategoryList = "${BASE_URL}common/category-list";
   static final getFeedBackQuestion = "${BASE_URL}mp/event/get-feedback/";
+  static final submitEventFeedBack   = "${BASE_URL}mp/event/submit-feedback/";
   static final getCategoryList = "${BASE_URL}common/category-list";
+  static final getAttendeeList = "${BASE_URL}mp/join-event/attendees-list/";
+  static final getRsvpList = "${BASE_URL}mp/event/RSVP-list/";
 
 
   //Polls & Survey endpoints

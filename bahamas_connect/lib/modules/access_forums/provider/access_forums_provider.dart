@@ -28,7 +28,6 @@ class AccessForumsProvider extends ChangeNotifier {
 
   void filterForums(String query) {
     if (_forumModel == null) return;
-
     if (query.isEmpty) {
       _filteredForumListModel = _forumModel;
     } else {

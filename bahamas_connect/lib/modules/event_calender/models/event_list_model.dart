@@ -130,10 +130,13 @@ class Event {
   final String constituencyId;
   final dynamic category; // Could be a String or another object
   final String venue;
+  final dynamic lat;
+  final dynamic lang;
   final String status;
   final String time;
   final bool isFeedback;
   final bool isRsvp;
+  final bool isLive;
   final List<dynamic> attendees;
   final bool isActive;
   final bool isDelete;
@@ -152,10 +155,13 @@ class Event {
     required this.constituencyId,
     this.category,
     required this.venue,
+    required this.lat,
+    required this.lang,
     required this.status,
     required this.time,
     required this.isFeedback,
     required this.isRsvp,
+    required this.isLive,
     required this.attendees,
     required this.isActive,
     required this.isDelete,
@@ -175,10 +181,13 @@ class Event {
       constituencyId: json['constituency_id'],
       category: json['category'],
       venue: json['venue'],
+      lat: json['latitude'],
+      lang: json['longitude'],
       status: json['status'],
       time: json['time'],
       isFeedback: json['is_feedback'],
       isRsvp: json['is_rsvp'],
+      isLive: json['is_live'],
       attendees: json['attendees'] ?? [],
       isActive: json['is_active'],
       isDelete: json['is_delete'],
@@ -204,10 +213,13 @@ class Event {
       'constituency_id': constituencyId,
       'category': category,
       'venue': venue,
+      'latitude': lat,
+      'longitude': lang,
       'status': status,
       'time': time,
       'is_feedback': isFeedback,
       'is_rsvp': isRsvp,
+      'is_live': isLive,
       'attendees': attendees,
       'is_active': isActive,
       'is_delete': isDelete,

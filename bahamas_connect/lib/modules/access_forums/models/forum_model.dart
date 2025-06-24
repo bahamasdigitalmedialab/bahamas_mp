@@ -96,6 +96,7 @@ class ForumData {
 class Forum {
   final String id;
   final String name;
+  final String image;
   final ForumConstituency constituencyId;
   final ForumCategory categoryId;
   final String createdBy;
@@ -114,6 +115,7 @@ class Forum {
   Forum({
     required this.id,
     required this.name,
+    required this.image,
     required this.constituencyId,
     required this.categoryId,
     required this.createdBy,
@@ -134,6 +136,7 @@ class Forum {
     return Forum(
       id: json['_id'],
       name: json['name'],
+      image: json['image'],
       constituencyId: json['constituency_id'] != null
           ? ForumConstituency.fromJson(json['constituency_id'])
           : ForumConstituency.empty(),
@@ -159,6 +162,7 @@ class Forum {
     return {
       '_id': id,
       'name': name,
+      'image': image,
       'constituency_id': constituencyId.toJson(),
       'category_id': categoryId.toJson(),
       'created_by': createdBy,
@@ -179,6 +183,7 @@ class Forum {
 class ForumConstituency {
   final String id;
   final String name;
+  final dynamic image;
   final bool isActive;
   final bool isDelete;
   final String createdAt;
@@ -188,6 +193,7 @@ class ForumConstituency {
   ForumConstituency({
     required this.id,
     required this.name,
+    required this.image,
     required this.isActive,
     required this.isDelete,
     required this.createdAt,
@@ -199,6 +205,7 @@ class ForumConstituency {
     return ForumConstituency(
       id: json['_id'],
       name: json['name'],
+      image: json['image'],
       isActive: json['is_active'],
       isDelete: json['is_delete'],
       createdAt: json['created_at'],
@@ -211,6 +218,7 @@ class ForumConstituency {
     return {
       '_id': id,
       'name': name,
+      'image': image,
       'is_active': isActive,
       'is_delete': isDelete,
       'created_at': createdAt,
@@ -223,6 +231,7 @@ class ForumConstituency {
     return ForumConstituency(
       id: "",
       name: "",
+      image: "",
       isActive: false,
       isDelete: false,
       createdAt: "",

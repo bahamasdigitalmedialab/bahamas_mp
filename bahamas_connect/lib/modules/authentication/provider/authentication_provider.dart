@@ -44,6 +44,11 @@ clearController(){
   constituencyController.clear();
   notifyListeners();
 }
+clearPasswordController(){
+  passwordController.clear();
+  confirmPasswordController.clear();
+  notifyListeners();
+}
   // String? get uploadedImageUrl => uploadedImageUrl;
 
   Future<void> setUploadedImageUrl(String url) async {
@@ -136,14 +141,18 @@ clearController(){
 
   int get sendOTPCount => _sendOTPCount;
   bool isTimerVisible = true;
-  void initTimer() {
+  void initTimer()async {
+   stopTimer();
     isTimerVisible = true; // Make the timer visible when starting the timer
-    _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
+    _timer =   Timer.periodic(const Duration(seconds: 1), (timer) async{
+      print(timer.tick);
       if (_sendOTPCount > 0) {
-        _sendOTPCount- 1;
+        _sendOTPCount = _sendOTPCount -  1;
+        log("this is remaining time $_sendOTPCount");
         notifyListeners(); // Notify listeners after a second has passed
       } else {
         stopTimer();
+        // _timer?.cancel();
         isTimerVisible = false; // Hide the timer once it reaches 0
         notifyListeners();
       }
@@ -199,9 +208,44 @@ clearController(){
   Future<void> resendOTP() async {
     if (_sendOTPCount <= 0) {
       resetTimer();
-      sendOtp();
+      reSendOtp();
 
     }
+  }
+  Future<void> reSendOtp() async {
+    final AuthRepository authRepo = AuthRepository();
+    // final url = BhamasaApiConstant.sendOtpApi;
+    setLoading(true);
+// final email = emailController.text;
+final useFor = userForValue;
+    final email = emailController.text;
+
+    // final email = "devesh.prajapat@inventcolab.com";
+// final useFor = 'SignUp';
+    log("use for value in send otp $userForValue $email");
+
+
+
+    final response = await authRepo.sendOtp(email, useFor);
+    log("response code is ${response.status.toString()}");
+    if (response.status) {
+      log("sentotp code ${response.message}");
+      setLoading(false);
+Utils.greentoastMessage("OTP has been Send Again Successfully");
+      // return Navigator.popAndPushNamed(
+      //   navKey.currentContext!,
+      //   AppRoutes.otpVerification,
+      // );
+      // return OtpResponse.fromJson(jsonDecode(response.message));
+    } else {
+      CustomSnackbar.redShowSnackBar("Error", response.message);
+      // return null ;
+      setLoading(false);
+      notifyListeners();
+      throw Exception("Failed to login");
+
+    }
+
   }
   Future<Future<Object?>> sendOtp() async {
     final AuthRepository authRepo = AuthRepository();
@@ -267,6 +311,7 @@ Utils.greentoastMessage("OTP has been sent successfully");
       }
       else if (userForValue == "SignUp") {
         final authProvider = Provider.of<AuthenticationProvider>(navKey.currentContext!, listen: false);
+       // await signUp();
         Navigator.popAndPushNamed(
           navKey.currentContext!,
           AppRoutes.setPassword,

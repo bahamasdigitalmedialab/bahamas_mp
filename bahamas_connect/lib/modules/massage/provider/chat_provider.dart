@@ -1,3 +1,4 @@
+import 'dart:developer';
 import 'dart:io';
 
 import 'package:bahamas_connect/modules/file_upload/file_upload_response.dart';
@@ -125,6 +126,14 @@ class ChatProvider with ChangeNotifier {
     String messageId,
   ) async {
     await _service.deleteMessage(chatId, messageId);
+    clearImage();
+  }
+  Future<void> deleteChat(
+    String chatId,
+
+  ) async {
+
+    await _service.deleteChat(chatId);
     clearImage();
   }
 

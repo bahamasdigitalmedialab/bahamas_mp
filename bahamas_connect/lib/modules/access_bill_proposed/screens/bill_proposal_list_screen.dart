@@ -31,18 +31,19 @@ class _BillProposalListScreenState extends State<BillProposalListScreen> {
       body: Consumer<BillProposalsProvider>(builder: (context, billProposalsProvider, child) {
         final proposalsList = billProposalsProvider.proposalList?.data.docs;
         log(proposalsList?.length.toString() ?? "No Value Found");
-        return billProposalsProvider.isLoading ? Center(child: CircularProgressIndicator(),) : 
-        
+        return billProposalsProvider.isLoading ? Center(child: CircularProgressIndicator(),) :
         proposalsList?.isEmpty ?? true? Center(child: BahamasTextWidget(text: "No Bill Proposed Yet"),):
-        ListView.builder(itemCount: proposalsList?.length ?? 1,
-
-          itemBuilder: (context, index) {
-          final proposal = proposalsList?[index];
-          return  BillProposalWidget(status: proposal?.status ?? "N/a",
-            title: proposal?.title ?? "N/a",
-            id: proposal?.titleId ?? "N/a",
-            proposalId: proposal?.id ?? "N/a",dateTime: changeDateYMD(proposal!.dateProposed.toString()),);
-        },);
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 10.0, vertical: 10),
+          child: ListView.builder(itemCount: proposalsList?.length ?? 0,
+            itemBuilder: (context, index) {
+            final proposal = proposalsList?[index];
+            return  BillProposalWidget(status: proposal?.status ?? "N/a",
+              title: proposal?.title ?? "N/a",
+              id: proposal?.titleId ?? "N/a",
+              proposalId: proposal?.id ?? "N/a",dateTime: changeDateYMD(proposal!.dateProposed.toString()),);
+          },),
+        );
 
 
 

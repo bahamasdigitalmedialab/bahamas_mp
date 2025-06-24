@@ -20,7 +20,7 @@ class PerformanceMetricsModel {
         .toList() ??
         [];
 
-    var monthlyList = json['data']['monthlyRaisedVsResolved'] as List?;
+    var monthlyList = json['data']['dailyRaisedVsResolved'] as List?;
     List<MonthlyMetric> monthlyMetrics = monthlyList
         ?.map((item) => MonthlyMetric.fromJson(item))
         .toList() ??
@@ -113,19 +113,19 @@ class CategoryDistribution {
   }
 }
 class MonthlyMetric {
-  final String month;
+  final String day;
   final int raised;
   final int resolved;
 
   MonthlyMetric({
-    required this.month,
+    required this.day,
     required this.raised,
     required this.resolved,
   });
 
   factory MonthlyMetric.fromJson(Map<String, dynamic> json) {
     return MonthlyMetric(
-      month: json['month'] ?? "",
+      day: json['day'] ?? "",
       raised: json['raised'] ?? 0,
       resolved: json['resolved'] ?? 0,
     );
@@ -133,7 +133,7 @@ class MonthlyMetric {
 
   Map<String, dynamic> toJson() {
     return {
-      'month': month,
+      'month': day,
       'raised': raised,
       'resolved': resolved,
     };

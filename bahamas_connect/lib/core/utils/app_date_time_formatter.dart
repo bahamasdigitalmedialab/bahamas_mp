@@ -38,7 +38,7 @@ String changeDateFormatDHA(String? strDate) {
 
   try {
     DateTime parsed = DateTime.parse(strDate);
-    String formattedDate = DateFormat('d MMM, yyyy hh:mm a').format(parsed.toLocal());
+    String formattedDate = DateFormat('d MMM, yyyy hh:mm a').format(parsed);
     return formattedDate;
   } catch (e) {
     return "Invalid Date";

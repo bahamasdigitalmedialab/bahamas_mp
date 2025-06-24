@@ -41,6 +41,7 @@ class IssueDetail {
   List<String>? attachments;
   String? sId;
   String? assignedTo;
+  String? location;
   String? constituency;
   String? dateReported;
   String? updatedAt;
@@ -57,6 +58,7 @@ class IssueDetail {
         this.attachments,
         this.sId,
         this.assignedTo,
+        this.location,
         this.constituency,
         this.dateReported,
         this.updatedAt});
@@ -75,6 +77,7 @@ class IssueDetail {
     attachments = json['attachments'].cast<String>();
     sId = json['_id'];
     assignedTo = json['assigned_to'];
+    location = json['location'];
     constituency = json['constituency'];
     dateReported = json['date_reported'];
     updatedAt = json['updated_at'];
@@ -97,6 +100,7 @@ class IssueDetail {
     data['attachments'] = this.attachments;
     data['_id'] = this.sId;
     data['assigned_to'] = this.assignedTo;
+    data['location'] = this.location;
     data['constituency'] = this.constituency;
     data['date_reported'] = this.dateReported;
     data['updated_at'] = this.updatedAt;

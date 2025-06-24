@@ -61,7 +61,7 @@ class _AddNewPolicyScreenState extends State<AddNewPolicyScreen> {
                           return "Please Enter Policy Title";
                         }
                         return null;},
-                      inputFormatters: [LengthLimitingTextInputFormatter(15)],
+                      inputFormatters: [LengthLimitingTextInputFormatter(30)],
                     ),
                     BahamasTextFormField(
                       label: "Policy Description",

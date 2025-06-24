@@ -14,28 +14,26 @@ class SurveysScreen extends StatefulWidget {
 
 class _SurveysScreenState extends State<SurveysScreen> {
   List status = ["Active", "Inactive", "Active", "Active", "Active", "Inactive"];
-  @override
-  void initState() {
-    // TODO: implement initState
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      final provider = Provider.of<PollsAndSurveysProvider>(context, listen: false);
-      provider.fetchSurveys();
-    },);
-    super.initState();
-  }
+  // @override
+  // void initState() {
+  //   // TODO: implement initState
+  //   WidgetsBinding.instance.addPostFrameCallback((_) {
+  //     final provider = Provider.of<PollsAndSurveysProvider>(context, listen: false);
+  //     provider.fetchSurveys();
+  //   },);
+  //   super.initState();
+  // }
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       body: Consumer<PollsAndSurveysProvider>(
         builder: (context, pollsAndSurveysProvider, _) {
-          final survey = pollsAndSurveysProvider.surveysModel?.data?.docs ?? [];
-          return RefreshIndicator(
+          final survey = pollsAndSurveysProvider.filteredSurveys?.docs ?? [];
+          return pollsAndSurveysProvider.isLoading ? Center(child: CircularProgressIndicator(),):RefreshIndicator(
             onRefresh: () => pollsAndSurveysProvider.fetchSurveys(),
             child: Padding(
               padding: EdgeInsets.only(left: 16.w, right: 16.w,top: 20.h,bottom: 80.h),
-              child:pollsAndSurveysProvider.isLoading ? Center(child: CircularProgressIndicator(),):
-              SingleChildScrollView(
-
+              child: SingleChildScrollView(
                 child: Column(
                   // shrinkWrap: true,
                   children: [
@@ -45,7 +43,7 @@ class _SurveysScreenState extends State<SurveysScreen> {
                     if(survey.isNotEmpty)
                     ListView.builder(
                       shrinkWrap: true,
-                      physics: NeverScrollableScrollPhysics(),
+                      physics: AlwaysScrollableScrollPhysics(),
                       itemCount: survey.length,
                       itemBuilder: (context, index) {
                         var data = survey[index];

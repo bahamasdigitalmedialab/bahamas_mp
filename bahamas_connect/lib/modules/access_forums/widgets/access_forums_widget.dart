@@ -1,6 +1,7 @@
 import 'package:bahamas_connect/components/sizes_box.dart';
 import 'package:bahamas_connect/core/routes/routes.dart';
 import 'package:bahamas_connect/modules/access_forums/provider/thread_provider.dart';
+import 'package:cached_network_image/cached_network_image.dart';
 
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -12,6 +13,7 @@ import '../provider/access_forums_provider.dart';
 class AccessForumsWidget extends StatelessWidget {
 
   final String title;
+  final dynamic image;
   final String id;
   final String? category;
   final String? commentsNumber;
@@ -22,6 +24,7 @@ class AccessForumsWidget extends StatelessWidget {
   const AccessForumsWidget(
       {super.key,
       required this.title,
+      this.image,
       this.category,
       required this.id,
       this.commentsNumber,
@@ -32,6 +35,11 @@ class AccessForumsWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final screenWidth = MediaQuery.of(context).size.width;
+    double responsiveSize(double size) {
+      return size * (screenWidth / 375);
+    }
+
     final threadProvider = Provider.of<ThreadProvider>(context, listen: false);
     return InkWell(
       onTap: (){
@@ -53,13 +61,21 @@ threadProvider.selectedThread = id;
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                CircleAvatar(
+                  backgroundImage: CachedNetworkImageProvider(
+                    image,
+                    errorListener: (p0) {},
+                  ),
+                  radius: responsiveSize(20),
+                ),
+                SizedBox(width: 5,),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       BahamasTextWidget(
                         text: title,
-                        fontSize: 16,
+                        fontSize: 12,
                 textAlign: TextAlign.start,
                         fontWeight: FontWeight.w700,
                       ),
