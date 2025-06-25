@@ -83,11 +83,7 @@ void clearController(){
 setLoading(true);
 
     final result = await ForumRepository().fetchThreadList(forumId);
-
-
-
     if (result != null && result.status == 200) {
-
       _threadListModel = result;
       setLoading(false);
     } else {
@@ -99,7 +95,6 @@ notifyListeners();
   }
   Future<void> fetchThreadDetail(String threadId) async {
 setLoading(true);
-
     final result = await ForumRepository().fetchThreadDetail(threadId);
 
 

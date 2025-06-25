@@ -131,7 +131,7 @@ class _CommentListScreenState extends State<CommentListScreen> {
                                                                 child: CachedNetworkImage(
                                                                   errorWidget: (context, url, error) => Image.asset("assets/images/man.png"),
                                                                     imageUrl: threadData
-                                                                            ?.createdBy.image ??
+                                                                            .createdBy.image ??
                                                                         '',
                                                                     fit: BoxFit.cover,
                                                                     width: 35.w,
@@ -140,7 +140,7 @@ class _CommentListScreenState extends State<CommentListScreen> {
                                                               SizedBox(width: 7.w),
                                                               BahamasTextWidget(
                                                                   text: threadData
-                                                                      ?.createdBy.name,
+                                                                      .createdBy.name,
                                                                   color: AppColors.blackBlue,
                                                                   fontSize: 15.sp,
                                                                   fontWeight: FontWeight.w700),
