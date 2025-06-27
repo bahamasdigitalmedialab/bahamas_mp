@@ -9,7 +9,7 @@
 
         android:label="bahamas_connect"
         android:name="${applicationName}"
-        android:icon="@mipmap/launcher_icon">
+        android:icon="@mipmap/ic_launcher">
         <provider
             android:name="vn.hunghd.flutterdownloader.DownloadedFileProvider"
             android:authorities="${applicationId}.flutter_downloader.downloadedFileProvider"
@@ -49,7 +49,7 @@
             android:value="2" />
         <meta-data
             android:name="com.google.android.geo.API_KEY"
-            android:value="AIzaSyD4goaCKhf2T1kmA_7O_aL-M7TPnvT5IJ4"/>
+            android:value="AIzaSyDQ2DCe8qS4qVCkMtRZRnZZ_TF2qq1HSvs"/>
         android:enableOnBackInvokedCallback="true"
     </application>
     <!-- Required to query activities that can process text, see:

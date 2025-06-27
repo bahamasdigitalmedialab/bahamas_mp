@@ -12,7 +12,6 @@ import '../app_exception.dart';
 import '../local/local_config.dart';
 
 class NetworkApiService {
-
   // static  Map<String, String> headers = {
   //    "Content-Type": "application/json",
   //    "Authorization": 'Bearer ${sp?.getString(LocalConfig.token)?.trim()}',
@@ -24,7 +23,8 @@ class NetworkApiService {
     final url = Uri.parse(BhamasaApiConstant.getProfile);
 
     final sp = await SharedPreferences.getInstance();
-    final token = sp.getString(LocalConfig.token); // Make sure token is saved correctly
+    final token =
+        sp.getString(LocalConfig.token); // Make sure token is saved correctly
 
     if (token == null || token.isEmpty) {
       Utils.toastMessage("Authentication token not found");
@@ -42,6 +42,7 @@ class NetworkApiService {
 
       if (response.statusCode == 200 && jsonResponse['status'] == true) {
         log("fetchProfileData response Body response 200 ${jsonResponse["data"]}");
+
         return ProfileModel.fromJson(jsonResponse);
       } else {
         Utils.toastMessage(jsonResponse['message'] ?? "Failed to load profile");
@@ -53,11 +54,9 @@ class NetworkApiService {
       return null;
     }
   }
-  Future<ResponseHelper?> getGetApiResponse(
-      String url,
-      dynamic headers,
-      {bool showMessage = false, Map<String, String>? params}
-      ) async {
+
+  Future<ResponseHelper?> getGetApiResponse(String url, dynamic headers,
+      {bool showMessage = false, Map<String, String>? params}) async {
     dynamic responseJson;
     try {
       final uri = Uri.parse(url);
@@ -67,8 +66,10 @@ class NetworkApiService {
           ? uri.replace(queryParameters: params)
           : uri;
 
-      final response = await http.get(finalUri, headers: headers).timeout(Duration(seconds: 15));
-log("${response.statusCode} in api services");
+      final response = await http
+          .get(finalUri, headers: headers)
+          .timeout(Duration(seconds: 15));
+      log("${response.statusCode} in api services");
       responseJson = await validateResponse(response, showMessage, false);
     } on SocketException {
       Utils.toastMessage("No Internet connection");
@@ -80,18 +81,18 @@ log("${response.statusCode} in api services");
   }
 
   Future<ResponseHelper?> deleteApiResponse(
-      String url,
-      dynamic headers, {
-        bool showMessage = true,
-        dynamic params,
-      }) async {
+    String url,
+    dynamic headers, {
+    bool showMessage = true,
+    dynamic params,
+  }) async {
     dynamic responseJson;
     try {
       final response = await http
           .delete(
-        Uri.parse(url).replace(queryParameters: params),
-        headers: headers,
-      )
+            Uri.parse(url).replace(queryParameters: params),
+            headers: headers,
+          )
           .timeout(const Duration(seconds: 15));
       responseJson = await validateResponse(response, showMessage, true);
     } on SocketException {
@@ -101,34 +102,41 @@ log("${response.statusCode} in api services");
     return responseJson;
   }
 
-  Future<ResponseHelper?> getPostApiResponse(String url, dynamic data, dynamic headers, {bool showMessage = false}) async {
+  Future<ResponseHelper?> getPostApiResponse(
+      String url, dynamic data, dynamic headers,
+      {bool showMessage = false}) async {
     ResponseHelper? responseJson;
 
     try {
-      http.Response response = await http.post(Uri.parse(url), body: jsonEncode(data), headers: headers).timeout(const Duration(seconds: 15));
+      http.Response response = await http
+          .post(Uri.parse(url), body: jsonEncode(data), headers: headers)
+          .timeout(const Duration(seconds: 15));
 
       responseJson = await validateResponse(response, showMessage, true);
     } on SocketException {
       Utils.toastMessage("No Internet connection");
       throw FetchDataException('No Internet connection');
-    } catch (e,stacktrace) {
-      print("Error getPostApiResponse >>>>>>>> ${e.toString()} ${stacktrace.toString()}");
+    } catch (e, stacktrace) {
+      print(
+          "Error getPostApiResponse >>>>>>>> ${e.toString()} ${stacktrace.toString()}");
     }
 
     return responseJson;
   }
 
   // put api
-  Future<ResponseHelper?> putApiResponse(String url, dynamic data, dynamic headers, {bool showMessage = false}) async {
+  Future<ResponseHelper?> putApiResponse(
+      String url, dynamic data, dynamic headers,
+      {bool showMessage = false}) async {
     ResponseHelper? responseJson;
 
     try {
       http.Response response = await http
           .put(
-        Uri.parse(url),
-        body: jsonEncode(data),
-        headers: headers,
-      )
+            Uri.parse(url),
+            body: jsonEncode(data),
+            headers: headers,
+          )
           .timeout(const Duration(seconds: 15));
 
       responseJson = await validateResponse(response, showMessage, true);
@@ -143,7 +151,8 @@ log("${response.statusCode} in api services");
   }
 
   ///[check for valid response]
-  Future<ResponseHelper> validateResponse(http.Response? response, bool showMessage, bool redMessage) async {
+  Future<ResponseHelper> validateResponse(
+      http.Response? response, bool showMessage, bool redMessage) async {
     if (response != null) {
       final jsonBody = jsonResponse(response.body);
 
@@ -155,26 +164,31 @@ log("${response.statusCode} in api services");
           if (jsonBody.containsKey("token")) {}
           if (checkStatus(jsonBody['status'])) {
             if (showMessage) {
-              CustomSnackbar.greenShowSnackBar("", checkMessage(jsonBody) ?? "");
+              CustomSnackbar.greenShowSnackBar(
+                  "", checkMessage(jsonBody) ?? "");
             }
           } else {
             log("redMessage3 =====> $redMessage");
 
             if (redMessage) {
               log("redMessage4 =====> $redMessage");
-              CustomSnackbar.redShowSnackBar("", checkMessage(jsonBody) ?? "", redMessage: redMessage);
+              CustomSnackbar.redShowSnackBar("", checkMessage(jsonBody) ?? "",
+                  redMessage: redMessage);
             }
           }
 
-          return ResponseHelper(jsonBody, checkMessage(jsonBody), jsonBody['token'], checkStatus(jsonBody['status']));
+          return ResponseHelper(jsonBody, checkMessage(jsonBody),
+              jsonBody['token'], checkStatus(jsonBody['status']));
 
         default:
           log("redMessage2 =====> $redMessage");
           if (redMessage) {
-            CustomSnackbar.redShowSnackBar("", checkMessage(jsonBody) ?? "", redMessage: redMessage);
+            CustomSnackbar.redShowSnackBar("", checkMessage(jsonBody) ?? "",
+                redMessage: redMessage);
           }
 
-          return ResponseHelper(jsonBody, checkMessage(jsonBody), "", checkStatus(jsonBody['status']));
+          return ResponseHelper(jsonBody, checkMessage(jsonBody), "",
+              checkStatus(jsonBody['status']));
       }
     } else {
       return ResponseHelper(null, "response is empty", "", false);
@@ -185,7 +199,7 @@ log("${response.statusCode} in api services");
     if (status == true || status == 200 || status == 201) {
       return true;
     }
-    if(status == 500){
+    if (status == 500) {
       Utils.toastMessage("Token Expired ! signin Again");
       return false;
     }
@@ -201,7 +215,9 @@ log("${response.statusCode} in api services");
   }
 
   String? checkMessage(dynamic body) {
-    if (body.containsKey('errors') && body['errors'] is List && body['errors'].isNotEmpty) {
+    if (body.containsKey('errors') &&
+        body['errors'] is List &&
+        body['errors'].isNotEmpty) {
       return body['errors'][0]['message'];
     }
 
@@ -228,7 +244,7 @@ log("${response.statusCode} in api services");
 
 class ResponseHelper {
   dynamic body;
-  dynamic status ;
+  dynamic status;
   String? message;
   String? token;
 

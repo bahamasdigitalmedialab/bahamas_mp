@@ -66,7 +66,7 @@ class BahamasTextFormField extends StatelessWidget {
     this.keyboardType,
     this.focusNode,
     this.ontap,
-    this.isValidator =true,
+    this.isValidator = true,
     this.readOnly,
     this.obscureText = false,
     this.showBorder = true,
@@ -158,16 +158,18 @@ class BahamasTextFormField extends StatelessWidget {
                 cursorColor: cursorColor,
                 keyboardType: keyboardType,
                 obscureText: obscureText,
-                validator:isValidator ? (value) {
-                  if (value == null || value.trim().isEmpty) {
-                    return 'This field cannot be empty';
-                  }
-                  if (validator != null) {
-                    return validator!(value);
-                  }
+                validator: isValidator
+                    ? (value) {
+                        if (validator != null) {
+                          return validator!(value);
+                        }
+                        if (value == null || value.trim().isEmpty) {
+                          return 'This field cannot be empty';
+                        }
 
-                  return null;
-                }: null,
+                        return null;
+                      }
+                    : null,
 
                 enabled: enabled,
                 maxLines: maxLines,
@@ -188,11 +190,9 @@ class BahamasTextFormField extends StatelessWidget {
                   fillColor: fillColor,
                   errorMaxLines: 3,
                   hintText: hintText,
-
                   hintStyle: GoogleFonts.montserrat(
                       fontSize: 14,
                       fontWeight: FontWeight.w500,
-
                       color: AppColors.placeholder),
                   suffixIcon: isPassword
                       ? InkWell(

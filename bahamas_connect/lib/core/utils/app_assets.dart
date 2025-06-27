@@ -17,11 +17,13 @@ class AppAssets {
   static const String messagesIcon = 'assets/icons/messages.png';
   static const String userProfileIcon = 'assets/icons/user-profile.png';
   static const String logoutIcon = 'assets/icons/logout.png';
-  static const String accessFourmsProfileIcon = 'assets/icons/access-forums-profile.png';
+  static const String accessFourmsProfileIcon =
+      'assets/icons/access-forums-profile.png';
   static const String analyticsIcon = 'assets/icons/analytics-profile.png';
   static const String calendarProfileIcon = 'assets/icons/calendar-profile.png';
   static const String issuesProfileIcon = 'assets/icons/issues-profile.png';
-  static const String notificationIcon = 'assets/icons/notification-profile.png';
+  static const String notificationIcon =
+      'assets/icons/notification-profile.png';
   static const String policyProfileIcon = 'assets/icons/policy-profile.png';
   static const String pollProfileIcon = 'assets/icons/poll-profile.png';
   static const String filterIcon = 'assets/icons/filter.png';
@@ -30,7 +32,6 @@ class AppAssets {
   static const String liveDotIcon = 'assets/icons/live.png';
   static const String search2 = 'assets/icons/search2.png';
   static const String archive = 'assets/icons/archived.png';
-
 
   // IMAGES
   static const String onBoarding1 = 'assets/images/onBoarding1.png';
@@ -66,7 +67,8 @@ class AppAssets {
   static const String iconDelect = 'assets/icons/icon_delecte.png';
   static const String iconReadAll = 'assets/icons/icon_read_all.png';
   static const String iconUnreadAll = 'assets/icons/icon_unread_all.png';
-  static const String iconAddPrimaryColor = 'assets/icons/icon_add_primary_circle.png';
+  static const String iconAddPrimaryColor =
+      'assets/icons/icon_add_primary_circle.png';
   static const String iconClock = 'assets/icons/icon_clock.png';
   static const String iconDelectRed2 = 'assets/icons/icon_delect_only_red.png';
 
@@ -92,7 +94,4 @@ class AppAssets {
   static const String iconUtilities = 'assets/icons/icon_utilities.png';
   static const String iconAvg = 'assets/icons/icon_avg.png';
   static const String iconClockAvg = 'assets/icons/icon_clock_avg.png';
-
-
-
 }

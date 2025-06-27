@@ -2,6 +2,7 @@ import 'dart:developer';
 import 'dart:io';
 
 import 'package:bahamas_connect/modules/file_upload/file_upload_response.dart';
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:image_picker/image_picker.dart';
@@ -19,11 +20,13 @@ class ChatProvider with ChangeNotifier {
   bool _isLoading = false;
   bool get isLoading => _isLoading;
   String _searchQuery = "";
+  String _filterQuery = "";
   bool _showArchived = false;
   List<ChatUser> allUsers = [];
   List<ChatUser> get getAllUsers => allUsers;
   bool get showArchived => _showArchived;
   String get searchQuery => _searchQuery;
+  String get filterQuery => _filterQuery;
   // Future<void> fetchAllUsers(String currentUserId) async {
   //   final snapshot = await _service.getAllUsers(currentUserId).first;
   //   allUsers = snapshot.docs.map((doc) => ChatUser.fromMap(doc.data(), doc.id)).toList();
@@ -37,6 +40,30 @@ class ChatProvider with ChangeNotifier {
   void setSearchQuery(String value) {
     _searchQuery = value;
     notifyListeners();
+  }
+
+  void setFilterQuery(String value) {
+    _filterQuery = value;
+    notifyListeners();
+  }
+
+  Stream<QuerySnapshot<Map<String, dynamic>>> getFilteredChats(
+      String userId, String filterQuery) {
+    Query<Map<String, dynamic>> query = FirebaseFirestore.instance
+        .collection('chats')
+        .where('participants', arrayContains: userId);
+
+    switch (filterQuery) {
+      case 'read':
+        query = query.where('perUserUnreadCount.$userId', isEqualTo: 0);
+        break;
+      case 'unread':
+        query = query.where('perUserUnreadCount.$userId', isGreaterThan: 0);
+        break;
+      // no filter applied
+    }
+
+    return query.snapshots();
   }
 
   void clearSearchQuery() {
@@ -109,7 +136,6 @@ class ChatProvider with ChangeNotifier {
       final result = await service.uploadFile(file, type);
       // _uploadedFile = file;
       return result;
-      notifyListeners();
     } catch (e) {
       rethrow;
     }
@@ -128,11 +154,10 @@ class ChatProvider with ChangeNotifier {
     await _service.deleteMessage(chatId, messageId);
     clearImage();
   }
+
   Future<void> deleteChat(
     String chatId,
-
   ) async {
-
     await _service.deleteChat(chatId);
     clearImage();
   }
@@ -141,51 +166,7 @@ class ChatProvider with ChangeNotifier {
     await _service.markMessagesAsRead(chatId, currentUserId);
   }
 
-  // Stream<List<ChatListItem>> getRealTimeChatList(String currentUserId) {
-  //   return FirebaseFirestore.instance
-  //       .collection('users')
-  //       .where('uid', isNotEqualTo: currentUserId)
-  //       .snapshots()
-  //       .asyncMap((snapshot) async {
-  //     List<ChatListItem> items = [];
-  //
-  //     for (var doc in snapshot.docs) {
-  //       final userData = ChatUser.fromMap(doc.data(), doc.id);
-  //       final String chatId = generateChatId(currentUserId, userData.id);
-  //       final DocumentSnapshot chatSnapshot = await FirebaseFirestore.instance
-  //           .collection('chats')
-  //           .doc(chatId)
-  //           .get();
-  //
-  //       late Chat chatData;
-  //       if (chatSnapshot.exists) {
-  //         chatData = Chat.fromMap(chatSnapshot.data() as Map<String, dynamic>, chatSnapshot.id);
-  //       } else {
-  //         chatData = Chat(
-  //           id: chatId,
-  //           participants: [currentUserId, userData.id],
-  //           lastMessage: "",
-  //           perUserUnreadCount: {},
-  //           lastMessageTime: DateTime.now(),
-  //         );
-  //       }
-  //
-  //       final int currentUserUnreadCount = chatData.perUserUnreadCount[currentUserId] ?? 0;
-  //
-  //       items.add(ChatListItem(
-  //         userId: userData.id,
-  //         name: userData.name,
-  //         image: userData.image,
-  //         lastMessage: chatData.lastMessage,
-  //         currentUserUnreadCount: currentUserUnreadCount,
-  //         lastMessageTime: chatData.lastMessageTime,
-  //       ));
-  //     }
-  //
-  //     items.sort((a, b) => b.lastMessageTime.compareTo(a.lastMessageTime));
-  //     return items;
-  //   });
-  // }
+  List<ChatListItem> userChats = [];
   Stream<List<ChatListItem>> getRealTimeChatList(String currentUserId) {
     return FirebaseFirestore.instance
         .collection('users')
@@ -206,7 +187,7 @@ class ChatProvider with ChangeNotifier {
         late Chat chatData;
         if (chatSnapshot.exists) {
           chatData = Chat.fromMap(
-              chatSnapshot.data() as Map<String, dynamic>, chatSnapshot.id);
+              (chatSnapshot.data() as Map<String, dynamic>), chatSnapshot.id);
         } else {
           chatData = Chat(
             id: chatId,
@@ -225,7 +206,6 @@ class ChatProvider with ChangeNotifier {
         final int currentUserUnreadCount =
             chatData.perUserUnreadCount[currentUserId] ?? 0;
         totalUnread += currentUserUnreadCount;
-
         items.add(ChatListItem(
           userId: userData.id,
           name: userData.name,
@@ -238,6 +218,7 @@ class ChatProvider with ChangeNotifier {
           lastSeen: userData.lastActive,
         ));
       }
+      notifyListeners();
 
       // 🔍 Apply search filter
       if (_searchQuery.isNotEmpty) {
@@ -252,7 +233,8 @@ class ChatProvider with ChangeNotifier {
       setTotalUnreadMessages(totalUnread);
       // 📅 Sort by latest message
       items.sort((a, b) => b.lastMessageTime.compareTo(a.lastMessageTime));
-
+      userChats = items;
+      notifyListeners();
       return items;
     });
   }

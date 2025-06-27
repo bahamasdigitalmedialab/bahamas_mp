@@ -4,13 +4,15 @@ import 'package:flutter/material.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:geocoding/geocoding.dart';
 import 'package:permission_handler/permission_handler.dart';
+
 class Utils {
-  static void fieldFocusChange(BuildContext context, FocusNode current, FocusNode nextFocus) {
+  static void fieldFocusChange(
+      BuildContext context, FocusNode current, FocusNode nextFocus) {
     current.unfocus();
     FocusScope.of(context).requestFocus(nextFocus);
   }
-  static unAuthtoastMessage( ) {
 
+  static unAuthtoastMessage() {
     Fluttertoast.showToast(
       msg: 'You Are Not Authorised',
       backgroundColor: Colors.red,
@@ -18,7 +20,6 @@ class Utils {
       // toastLength: Toast.LENGTH_LONG,
     );
   }
-
 
   // Future<List<Placemark>> placemarkFromCoordinates(double lat, double lng) async {
   //   try {
@@ -31,23 +32,23 @@ class Utils {
   //   }
   // }
   static Future<PermissionStatus> requestStoragePermission() async {
-    final status = await Permission.storage.status;
+    final status = await Permission.manageExternalStorage.status;
     if (!status.isGranted) {
-      return await Permission.storage.request();
+      return await Permission.manageExternalStorage.request();
     }
     return status;
   }
 
   static toastMessage(String message) {
-
     Fluttertoast.showToast(
       msg: message,
       backgroundColor: Colors.red,
       textColor: Colors.white,
       // toastLength: Toast.LENGTH_LONG,
     );
-  }  static greentoastMessage(String message) {
+  }
 
+  static greentoastMessage(String message) {
     Fluttertoast.showToast(
       msg: message,
       backgroundColor: Colors.green,
@@ -80,7 +81,7 @@ class Utils {
         )..show(context));
   }
 
-  static void flushbarSuccessMessage(String message,BuildContext context) {
+  static void flushbarSuccessMessage(String message, BuildContext context) {
     showFlushbar(
         context: context,
         flushbar: Flushbar(
@@ -104,16 +105,14 @@ class Utils {
         )..show(context));
   }
 
-  static snackBar(String message,   BuildContext context) {
-    return ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-        backgroundColor: Colors.red,
-
-        content: Text(message)));
+  static snackBar(String message, BuildContext context) {
+    return ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(backgroundColor: Colors.red, content: Text(message)));
   }
-  static actionSnackBar(String message, SnackBarAction? action,  BuildContext context) {
+
+  static actionSnackBar(
+      String message, SnackBarAction? action, BuildContext context) {
     return ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-        backgroundColor: Colors.green,
-action: action,
-        content: Text(message)));
+        backgroundColor: Colors.green, action: action, content: Text(message)));
   }
 }

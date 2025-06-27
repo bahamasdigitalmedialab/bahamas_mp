@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'bill_proposal_list_model.dart';
 
 class BillProposalDetailModel {
@@ -16,11 +18,12 @@ class BillProposalDetailModel {
   });
 
   factory BillProposalDetailModel.fromJson(Map<String, dynamic> json) {
+    print(json['data'].runtimeType);
     return BillProposalDetailModel(
       status: json['status'],
       statusText: json['statusText'],
       message: json['message'],
-      data: BillProposalItem.fromJson(json['data']),
+      data: BillProposalItem.fromJson(json['data'] as Map<String, dynamic>),
       exeTime: json['exeTime'],
     );
   }

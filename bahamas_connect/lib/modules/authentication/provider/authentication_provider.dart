@@ -4,6 +4,7 @@ import 'package:animated_custom_dropdown/custom_dropdown.dart';
 import 'package:bahamas_connect/core/utils/app_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:path/path.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../../components/Bahamas_modal.dart';
@@ -35,37 +36,45 @@ class AuthenticationProvider extends ChangeNotifier {
   // };
   // final authRepo = AuthRepository();
   String uploadedImageUrl = "";
-clearController(){
-  emailController.clear();
-  otpController.clear();
-  passwordController.clear();
-  passwordController.clear();
-  uploadImageController.clear();
-  constituencyController.clear();
-  notifyListeners();
-}
-clearPasswordController(){
-  passwordController.clear();
-  confirmPasswordController.clear();
-  notifyListeners();
-}
+  clearController() {
+    setLoading(false);
+    nameController.clear();
+    emailController.clear();
+    otpController.clear();
+    passwordController.clear();
+    passwordController.clear();
+    uploadImageController.clear();
+    constituencyController.clear();
+    tcPP = false;
+    notifyListeners();
+  }
+
+  clearPasswordController() {
+    passwordController.clear();
+    confirmPasswordController.clear();
+    notifyListeners();
+  }
   // String? get uploadedImageUrl => uploadedImageUrl;
 
   Future<void> setUploadedImageUrl(String url) async {
-
     // sp?.setString(LocalConfig.uploadGovernmentID, LocalConfig.uploadGovernmentID,);
-    sp?.putString(LocalConfig.uploadGovernmentID, LocalConfig.uploadGovernmentID,);
+    sp?.putString(
+      LocalConfig.uploadGovernmentID,
+      LocalConfig.uploadGovernmentID,
+    );
     uploadedImageUrl = url;
     notifyListeners();
     log("this is setUploadedImageUrl $uploadedImageUrl");
   }
+
   String userForValue = "SignUp";
   void setUseForValue(String UseForValue) {
     userForValue = UseForValue;
     notifyListeners();
   }
+
   //
-  String hideEmail( String email ,{int visibleChars = 2}) {
+  String hideEmail(String email, {int visibleChars = 2}) {
     // Split email into local-part and domain
     // final email = "devesh31@yopmail.com";
     final parts = email.split('@');
@@ -93,13 +102,13 @@ clearPasswordController(){
     isLoading = status;
     notifyListeners();
   }
+
   bool isButtonLoading = false;
 
   void setButtonLoading(bool status) {
     isButtonLoading = status;
     notifyListeners();
   }
-
 
   void setLoggedIn(bool status) {
     isLoggedIn = status;
@@ -130,10 +139,8 @@ clearPasswordController(){
     notifyListeners();
   }
 
-
   Timer? _timer;
   final GlobalKey<FormState> formKey = GlobalKey<FormState>();
-
 
   String getSendOTPCount() {
     return '${_sendOTPCount.toString().padLeft(2, '0')}s';
@@ -141,13 +148,15 @@ clearPasswordController(){
 
   int get sendOTPCount => _sendOTPCount;
   bool isTimerVisible = true;
-  void initTimer()async {
-   stopTimer();
-    isTimerVisible = true; // Make the timer visible when starting the timer
-    _timer =   Timer.periodic(const Duration(seconds: 1), (timer) async{
+  void initTimer() async {
+    stopTimer();
+    _sendOTPCount = 60;
+    isTimerVisible = true; // Make the timer visible again when reset
+    notifyListeners(); // Make the timer visible when starting the timer
+    _timer = Timer.periodic(const Duration(seconds: 1), (timer) async {
       print(timer.tick);
-      if (_sendOTPCount > 0) {
-        _sendOTPCount = _sendOTPCount -  1;
+      if (_sendOTPCount > 0 || timer.tick < 60) {
+        _sendOTPCount = _sendOTPCount - 1;
         log("this is remaining time $_sendOTPCount");
         notifyListeners(); // Notify listeners after a second has passed
       } else {
@@ -164,6 +173,7 @@ clearPasswordController(){
     _timer?.cancel();
     notifyListeners();
   }
+
   int _sendOTPCount = 60;
   void resetTimer() {
     // Reset the OTP countdown and reinitialize the timer
@@ -209,29 +219,27 @@ clearPasswordController(){
     if (_sendOTPCount <= 0) {
       resetTimer();
       reSendOtp();
-
     }
   }
+
   Future<void> reSendOtp() async {
     final AuthRepository authRepo = AuthRepository();
     // final url = BhamasaApiConstant.sendOtpApi;
     setLoading(true);
 // final email = emailController.text;
-final useFor = userForValue;
+    final useFor = userForValue;
     final email = emailController.text;
 
     // final email = "devesh.prajapat@inventcolab.com";
 // final useFor = 'SignUp';
     log("use for value in send otp $userForValue $email");
 
-
-
     final response = await authRepo.sendOtp(email, useFor);
     log("response code is ${response.status.toString()}");
     if (response.status) {
       log("sentotp code ${response.message}");
       setLoading(false);
-Utils.greentoastMessage("OTP has been Send Again Successfully");
+      Utils.greentoastMessage("OTP has been Send Again Successfully");
       // return Navigator.popAndPushNamed(
       //   navKey.currentContext!,
       //   AppRoutes.otpVerification,
@@ -243,45 +251,49 @@ Utils.greentoastMessage("OTP has been Send Again Successfully");
       setLoading(false);
       notifyListeners();
       throw Exception("Failed to login");
-
     }
-
   }
+
   Future<Future<Object?>> sendOtp() async {
     final AuthRepository authRepo = AuthRepository();
     // final url = BhamasaApiConstant.sendOtpApi;
     setLoading(true);
 // final email = emailController.text;
-final useFor = userForValue;
+    final useFor = userForValue;
     final email = emailController.text;
 
     // final email = "devesh.prajapat@inventcolab.com";
 // final useFor = 'SignUp';
     log("use for value in send otp $userForValue $email");
 
-
-
-    final response = await authRepo.sendOtp(email, useFor);
-    log("response code is ${response.status.toString()}");
-    if (response.status) {
-      log("sentotp code ${response.message}");
-      setLoading(false);
-Utils.greentoastMessage("OTP has been sent successfully");
-      return Navigator.popAndPushNamed(
-        navKey.currentContext!,
-        AppRoutes.otpVerification,
-      );
-      // return OtpResponse.fromJson(jsonDecode(response.message));
-    } else {
-      CustomSnackbar.redShowSnackBar("Error", response.message);
+    try {
+      final response = await authRepo.sendOtp(email, useFor);
+      log("response code is ${response.status.toString()}");
+      if (response.status) {
+        log("sentotp code ${response.message}");
+        setLoading(false);
+        Utils.greentoastMessage("OTP has been sent successfully");
+        return Navigator.popAndPushNamed(
+          navKey.currentContext!,
+          AppRoutes.otpVerification,
+        );
+        // return OtpResponse.fromJson(jsonDecode(response.message));
+      } else {
+        CustomSnackbar.redShowSnackBar("Error", response.message);
+        // return null ;
+        setLoading(false);
+        notifyListeners();
+        throw Exception("Failed to login");
+      }
+    } on Exception catch (e) {
+      CustomSnackbar.redShowSnackBar("Error", e.toString());
       // return null ;
       setLoading(false);
       notifyListeners();
       throw Exception("Failed to login");
-
     }
-
   }
+
   Future<void> verifyOtp() async {
     final url = BhamasaApiConstant.verifyOtpApi;
     final otp = int.parse(otpController.text);
@@ -306,51 +318,51 @@ Utils.greentoastMessage("OTP has been sent successfully");
         Navigator.popAndPushNamed(
           navKey.currentContext!,
           AppRoutes.setPassword,
-
         );
-      }
-      else if (userForValue == "SignUp") {
-        final authProvider = Provider.of<AuthenticationProvider>(navKey.currentContext!, listen: false);
-       // await signUp();
+      } else if (userForValue == "SignUp") {
+        final authProvider = Provider.of<AuthenticationProvider>(
+            navKey.currentContext!,
+            listen: false);
+        // await signUp();
         Navigator.popAndPushNamed(
           navKey.currentContext!,
           AppRoutes.setPassword,
-
         );
-
-      }
-      else {
+      } else {
         setLoading(false);
 
         // Default case, e.g., login
         Navigator.pushNamedAndRemoveUntil(
           navKey.currentContext!,
           AppRoutes.dashboard,
-              (route) => false,
+          (route) => false,
         );
       }
     } else {
       setLoading(false);
-Utils.toastMessage(response.message ?? "Invalid OTP");
+      Utils.toastMessage(response.message ?? "Invalid OTP");
       throw Exception("Failed to verify OTP");
     }
   }
+
   //Login Provider
   //Set remember me Credentials
   Future<void> rememberCred() async {
     final prefs = await SharedPreferences.getInstance();
     final email = emailController.text;
     final password = passwordController.text;
-    await prefs.setString(LocalConfig.rememberEmail,email);
-    await prefs.setString(LocalConfig.rememberPassword,password);
+    await prefs.setString(LocalConfig.rememberEmail, email);
+    await prefs.setString(LocalConfig.rememberPassword, password);
   }
+
   //Clear Remember me Credentials
   Future<void> clearRememberCred() async {
     final prefs = await SharedPreferences.getInstance();
 
-    await prefs.setString(LocalConfig.rememberEmail,"");
-    await prefs.setString(LocalConfig.rememberPassword,"");
+    await prefs.setString(LocalConfig.rememberEmail, "");
+    await prefs.setString(LocalConfig.rememberPassword, "");
   }
+
   //get stored Remember me Credentials
   Future<void> getRememberCred() async {
     final prefs = await SharedPreferences.getInstance();
@@ -358,8 +370,8 @@ Utils.toastMessage(response.message ?? "Invalid OTP");
     // final password = passwordController.text;
     log("this is remember email ${prefs.getString(LocalConfig.rememberEmail)}");
     log("this is remember password ${prefs.getString(LocalConfig.rememberPassword)}");
-
   }
+
   // Set/Change Password
   Future<void> setPassword() async {
     final prefs = await SharedPreferences.getInstance();
@@ -373,34 +385,34 @@ Utils.toastMessage(response.message ?? "Invalid OTP");
 
     try {
       log("$email $password");
-      final response = await authRepo.setPassword(email,password);
+      final response = await authRepo.setPassword(email, password);
 
       if (response.status) {
         if (isRegister) {
           Navigator.popAndPushNamed(
             navKey.currentContext!,
             AppRoutes.accountSuccessfully,
-
           );
-        } else
-        {
+        } else {
           showDialog(
             context: navKey.currentContext!,
             barrierDismissible: false,
-
-            builder: (context) => BahamasModal(
-isCloseBtn: false,
-              topColor: AppColors.green,
-              title: 'Successfully Changed',
-              message:
-              'Your password has been successfully changed!',
-              buttonText: 'Back to Login',
-              onButtonPressed: () {
-               Navigator.pushNamed(context, AppRoutes.signin);
-              },
+            builder: (context) => PopScope(
+              canPop: false,
+              child: BahamasModal(
+                isCloseBtn: false,
+                topColor: AppColors.green,
+                title: 'Successfully Changed',
+                message: 'Your password has been successfully changed!',
+                buttonText: 'Back to Login',
+                onButtonPressed: () {
+                  clearController();
+                  Navigator.popAndPushNamed(
+                      navKey.currentContext!, AppRoutes.signin);
+                },
+              ),
             ),
           );
-
         }
         // await Navigator.pushNamedAndRemoveUntil(
         //   navKey.currentContext!,
@@ -427,6 +439,7 @@ isCloseBtn: false,
       notifyListeners();
     }
   }
+
 //login
   Future<void> login() async {
     final prefs = await SharedPreferences.getInstance();
@@ -440,7 +453,7 @@ isCloseBtn: false,
 
     try {
       log("$email $password");
-      final response = await authRepo.login(email,password);
+      final response = await authRepo.login(email, password);
 
       if (response.status) {
         log("${response.token} in login provider");
@@ -450,25 +463,25 @@ isCloseBtn: false,
         setLoading(false);
         notifyListeners();
         log("account approve status is ${response.user?.approveStatus == "pending"}");
-        if(response.user?.approveStatus == "pending"){
-          Utils.snackBar("Your Account Approval status is Pending", navKey.currentContext!);
+        if (response.user?.approveStatus == "pending") {
+          Utils.snackBar("Your Account Approval status is Pending",
+              navKey.currentContext!);
 
           // CustomSnackbar.redShowSnackBar("Account Approval", "Your Account Approval status is Pending");
-        }else if(response.user?.approveStatus == "deny"){
+        } else if (response.user?.approveStatus == "deny") {
           // CustomSnackbar.redShowSnackBar("Account Approval", "Your Account Approval is Denied");
-          Utils.snackBar("Your Account Approval is Denied", navKey.currentContext!);
-
-
-        }else if(response.user?.approveStatus == "approve"){
+          Utils.snackBar(
+              "Your Account Approval is Denied", navKey.currentContext!);
+        } else if (response.user?.approveStatus == "approve") {
           Utils.snackBar("Your Account is Approved", navKey.currentContext!);
 
           // CustomSnackbar.redShowSnackBar("Account Approval", "Your Account is Approved");
 
-        // await Navigator.pushNamedAndRemoveUntil(
-        //   navKey.currentContext!,
-        //   AppRoutes.dashboard,
-        //       (route) => false,
-        // );
+          // await Navigator.pushNamedAndRemoveUntil(
+          //   navKey.currentContext!,
+          //   AppRoutes.dashboard,
+          //       (route) => false,
+          // );
         }
         return;
       } else {
@@ -487,7 +500,6 @@ isCloseBtn: false,
   }
 //SignUp
 
-
   Future<void> signUp() async {
     final constituencyid = sp?.getString(LocalConfig.selectConstituency);
     final prefs = await SharedPreferences.getInstance();
@@ -502,7 +514,13 @@ isCloseBtn: false,
 
     try {
       log("$email $password");
-      final response = await authRepo.signUp(name , email,constituencyid,image, password,);
+      final response = await authRepo.signUp(
+        name,
+        email,
+        constituencyid,
+        image,
+        password,
+      );
 
       if (response.status) {
         log("sign up else status ${response.status}");
@@ -517,7 +535,6 @@ isCloseBtn: false,
         await Navigator.pushNamed(
           navKey.currentContext!,
           AppRoutes.accountSuccessfully,
-
         );
         return;
       } else {
@@ -534,9 +551,6 @@ isCloseBtn: false,
       setLoading(false);
       notifyListeners();
       clearController();
-
     }
   }
-
-  }
-
+}

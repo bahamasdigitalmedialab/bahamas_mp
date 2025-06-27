@@ -12,7 +12,6 @@ import 'package:provider/provider.dart';
 import 'package:location/location.dart' as location_plugin;
 import '../../../core/utils/utils.dart';
 
-
 class MapPickerScreen extends StatefulWidget {
   @override
   State<MapPickerScreen> createState() => _MapPickerScreenState();
@@ -38,7 +37,8 @@ class _MapPickerScreenState extends State<MapPickerScreen> {
     );
     _searchController.addListener(_onSearchChanged);
   }
-final googleMapKey = "AIzaSyD4goaCKhf2T1kmA_7O_aL-M7TPnvT5IJ4";
+
+  final googleMapKey = "AIzaSyDQ2DCe8qS4qVCkMtRZRnZZ_TF2qq1HSvs";
   Future<LatLng?> getCurrentLocation() async {
     final location = location_plugin.Location();
 
@@ -51,7 +51,8 @@ final googleMapKey = "AIzaSyD4goaCKhf2T1kmA_7O_aL-M7TPnvT5IJ4";
       }
     }
 
-    location_plugin.PermissionStatus permission = await location.hasPermission();
+    location_plugin.PermissionStatus permission =
+        await location.hasPermission();
     if (permission == location_plugin.PermissionStatus.denied) {
       permission = await location.requestPermission();
       if (permission != location_plugin.PermissionStatus.granted) {
@@ -61,7 +62,8 @@ final googleMapKey = "AIzaSyD4goaCKhf2T1kmA_7O_aL-M7TPnvT5IJ4";
     }
 
     try {
-      final location_plugin.LocationData currentLocation = await location.getLocation();
+      final location_plugin.LocationData currentLocation =
+          await location.getLocation();
       return LatLng(currentLocation.latitude!, currentLocation.longitude!);
     } catch (e) {
       print("Error fetching location: $e");
@@ -95,16 +97,17 @@ final googleMapKey = "AIzaSyD4goaCKhf2T1kmA_7O_aL-M7TPnvT5IJ4";
     setState(() {
       selectedLocation = latLng;
       log("these are lat long : ${selectedLocation?.latitude}");
-
     });
     final eventProvider = Provider.of<EventProvider>(context, listen: false);
-    List<Placemark> placemarks = await placemarkFromCoordinates(latLng.latitude, latLng.longitude);
+    List<Placemark> placemarks =
+        await placemarkFromCoordinates(latLng.latitude, latLng.longitude);
 
     if (placemarks.isNotEmpty) {
       final place = placemarks[0];
       String fullAddress = "${place.name}, ${place.subLocality}, "
           "${place.locality}, ${place.administrativeArea}, ${place.postalCode}, ${place.country}";
-      eventProvider.setLocation(latLng.latitude.toString(), latLng.longitude.toString(), fullAddress);
+      eventProvider.setLocation(
+          latLng.latitude.toString(), latLng.longitude.toString(), fullAddress);
       eventProvider.setVenueController(fullAddress);
     }
   }
@@ -123,7 +126,7 @@ final googleMapKey = "AIzaSyD4goaCKhf2T1kmA_7O_aL-M7TPnvT5IJ4";
     });
 
     final url =
-        "https://maps.googleapis.com/maps/api/place/autocomplete/json?input=$query&key=$googleMapKey&components=country:us";
+        "https://maps.googleapis.com/maps/api/place/autocomplete/json?input=$query&key=$googleMapKey";
 
     try {
       final response = await http.get(Uri.parse(url));
@@ -178,8 +181,10 @@ final googleMapKey = "AIzaSyD4goaCKhf2T1kmA_7O_aL-M7TPnvT5IJ4";
 
         mapController.animateCamera(CameraUpdate.newLatLngZoom(latLng, 15));
 
-        final eventProvider = Provider.of<EventProvider>(context, listen: false);
-        eventProvider.setLocation(lat.toString(), lng.toString(), prediction.description);
+        final eventProvider =
+            Provider.of<EventProvider>(context, listen: false);
+        eventProvider.setLocation(
+            lat.toString(), lng.toString(), prediction.description);
         eventProvider.setVenueController(prediction.description);
       }
     } catch (e) {
@@ -201,13 +206,12 @@ final googleMapKey = "AIzaSyD4goaCKhf2T1kmA_7O_aL-M7TPnvT5IJ4";
                 onTap: _onTap,
                 markers: selectedLocation != null
                     ? {
-                  Marker(
-                    markerId: MarkerId("selected"),
-                    position: selectedLocation!,
-
-                    infoWindow: InfoWindow(title: "Selected Location"),
-                  )
-                }
+                        Marker(
+                          markerId: MarkerId("selected"),
+                          position: selectedLocation!,
+                          infoWindow: InfoWindow(title: "Selected Location"),
+                        )
+                      }
                     : {},
               ),
 
@@ -221,12 +225,17 @@ final googleMapKey = "AIzaSyD4goaCKhf2T1kmA_7O_aL-M7TPnvT5IJ4";
                 child: Column(
                   children: [
                     Container(
-                      padding: EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                      padding:
+                          EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                       margin: EdgeInsets.only(bottom: 15),
                       decoration: BoxDecoration(
                         color: Colors.white,
                         borderRadius: BorderRadius.circular(8),
-                        boxShadow: [BoxShadow(color: Colors.grey.withOpacity(0.5), blurRadius: 5)],
+                        boxShadow: [
+                          BoxShadow(
+                              color: Colors.grey.withOpacity(0.5),
+                              blurRadius: 5)
+                        ],
                       ),
                       child: Row(
                         mainAxisSize: MainAxisSize.max,
@@ -235,7 +244,9 @@ final googleMapKey = "AIzaSyD4goaCKhf2T1kmA_7O_aL-M7TPnvT5IJ4";
                           SizedBox(width: 10),
                           Flexible(
                             child: Text(
-                              eventProvider.venue.isEmpty ? "Selected venue" : eventProvider.venue,
+                              eventProvider.venue.isEmpty
+                                  ? "Selected venue"
+                                  : eventProvider.venue,
                               maxLines: 2,
                               softWrap: true,
                               overflow: TextOverflow.ellipsis,
@@ -244,7 +255,6 @@ final googleMapKey = "AIzaSyD4goaCKhf2T1kmA_7O_aL-M7TPnvT5IJ4";
                         ],
                       ),
                     ),
-
                     Material(
                       elevation: 4,
                       borderRadius: BorderRadius.circular(8),
@@ -292,8 +302,6 @@ final googleMapKey = "AIzaSyD4goaCKhf2T1kmA_7O_aL-M7TPnvT5IJ4";
                   ],
                 ),
               ),
-
-
 
               // Submit Button
               Positioned(

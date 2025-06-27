@@ -4,6 +4,7 @@ import 'package:bahamas_connect/components/sizes_box.dart';
 import 'package:bahamas_connect/core/utils/app_assets.dart';
 import 'package:bahamas_connect/modules/authentication/provider/authentication_provider.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:pinput/pinput.dart';
 import 'package:provider/provider.dart';
@@ -16,18 +17,26 @@ class VerifyOtpScreen extends StatefulWidget {
   @override
   State<VerifyOtpScreen> createState() => _VerifyOtpScreenState();
 }
-late final FocusNode focusNode;
+
+final FocusNode focusNode = FocusNode();
+
 class _VerifyOtpScreenState extends State<VerifyOtpScreen> {
   @override
   void initState() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      focusNode = FocusNode();
-      final authProvider = Provider.of<AuthenticationProvider>(context, listen: false);
+      final authProvider =
+          Provider.of<AuthenticationProvider>(context, listen: false);
       authProvider.otpController.clear();
       Provider.of<AuthenticationProvider>(context, listen: false).initTimer();
     });
     super.initState();
-    
+  }
+
+  @override
+  void dispose() {
+    Provider.of<AuthenticationProvider>(context, listen: false).stopTimer();
+    // TODO: implement dispose
+    super.dispose();
   }
 
   @override
@@ -64,7 +73,6 @@ class _VerifyOtpScreenState extends State<VerifyOtpScreen> {
       ),
     );
     return Scaffold(
-
       body: Consumer<AuthenticationProvider>(
           builder: (context, authProvider, child) {
         return Form(
@@ -108,14 +116,14 @@ class _VerifyOtpScreenState extends State<VerifyOtpScreen> {
                     ),
                     hSizedBox2,
                     BahamasTextWidget(
-                      text:
-                          "A 4 digit code has been sent to ",
+                      text: "A 4 digit code has been sent to ",
                       fontSize: 14.sp,
                       fontWeight: FontWeight.w400,
                       color: AppColors.grey,
-                    ), BahamasTextWidget(
-                      text:
-                          authProvider.hideEmail(authProvider.emailController.text),
+                    ),
+                    BahamasTextWidget(
+                      text: authProvider
+                          .hideEmail(authProvider.emailController.text),
                       fontSize: 14.sp,
                       fontWeight: FontWeight.w700,
                       color: AppColors.black,
@@ -123,23 +131,22 @@ class _VerifyOtpScreenState extends State<VerifyOtpScreen> {
                     hSizedBox2,
                     Pinput(
                       length: 4,
-                      focusNode: focusNode,
+                      inputFormatters: [
+                        FilteringTextInputFormatter.digitsOnly,
+                      ],
+                      autofillHints: null,
                       defaultPinTheme: defaultPinTheme,
                       focusedPinTheme: focusedPinTheme,
                       submittedPinTheme: submittedPinTheme,
                       showCursor: true,
-
-              cursor: Text("|"),
-                  mouseCursor:WidgetStateMouseCursor.textable,
+                      cursor: Text("|"),
+                      mouseCursor: WidgetStateMouseCursor.textable,
                       autofocus: true,
-                      enabled: true,
-                      readOnly: false,
-
                       onTap: () {
                         // authProvider.otpController.selection = TextSelection.collapsed(offset: index);
                       },
                       preFilledWidget: Text("-"),
-                      keyboardType: TextInputType.phone,
+                      keyboardType: TextInputType.number,
                       controller: authProvider.otpController,
                     ),
                     hSizedBox3,
@@ -160,29 +167,36 @@ class _VerifyOtpScreenState extends State<VerifyOtpScreen> {
                           buttonText: "Resend OTP",
                           textColor: AppColors.black,
                         ),
-                        SizedBox(width: 5,),
+                        SizedBox(
+                          width: 5,
+                        ),
                         BahamasTextWidget(
                             fontSize: 13.sp,
                             fontWeight: FontWeight.w700,
                             color: AppColors.secondary,
-                            text:
-                                authProvider.isTimerVisible ? authProvider.getSendOTPCount() : '')
+                            text: authProvider.isTimerVisible
+                                ? authProvider.getSendOTPCount()
+                                : '')
                       ],
                     ),
                     hSizedBox2,
-                    authProvider.isButtonLoading ? Center(child: CircularProgressIndicator(),):BahamasButton(
-                      height: 60.h,
-                      radius: BorderRadius.circular(98),
-                      width: MediaQuery.of(context).size.width,
-                      onTap: () {
-                        authProvider.verifyOtp();
-                        // Navigator.pushNamed(
-                        //   context,
-                        //   AppRoutes.setPassword,
-                        // );
-                      },
-                      buttonText: "Verify",
-                    ),
+                    authProvider.isButtonLoading
+                        ? Center(
+                            child: CircularProgressIndicator(),
+                          )
+                        : BahamasButton(
+                            height: 60.h,
+                            radius: BorderRadius.circular(98),
+                            width: MediaQuery.of(context).size.width,
+                            onTap: () {
+                              authProvider.verifyOtp();
+                              // Navigator.pushNamed(
+                              //   context,
+                              //   AppRoutes.setPassword,
+                              // );
+                            },
+                            buttonText: "Verify",
+                          ),
                   ],
                 ),
               )

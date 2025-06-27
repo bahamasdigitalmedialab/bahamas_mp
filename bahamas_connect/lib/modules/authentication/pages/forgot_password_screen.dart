@@ -22,15 +22,29 @@ class ForgotPasswordScreen extends StatefulWidget {
 
 class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
   @override
+  void initState() {
+    super.initState();
+
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      final authProvider =
+          Provider.of<AuthenticationProvider>(context, listen: false);
+      authProvider
+        ..clearController()
+        ..stopTimer();
+      //
+    });
+  }
+
+  @override
   void dispose() {
     // TODO: implement dispose
 
     super.dispose();
   }
+
   @override
   Widget build(BuildContext context) {
     final _formKey = GlobalKey<FormState>();
-
 
     return Scaffold(
       body: Consumer<AuthenticationProvider>(
@@ -76,7 +90,8 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                     ),
                     hSizedBox2,
                     Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 25,vertical: 18),
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 25, vertical: 18),
                       child: BahamasTextWidget(
                         text:
                             "Please Enter your email address to receive a verification code",
@@ -96,7 +111,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                           return "Please enter your email";
                         }
                         if (!RegExp(
-                            r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$')
+                                r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$')
                             .hasMatch(val!)) {
                           return "Please enter a valid email";
                         }
@@ -115,19 +130,23 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                     ),
 
                     hSizedBox3,
-                   authProvider.isLoading ? Center(child: CircularProgressIndicator(),): BahamasButton(
-                      height: 60,
-                      radius: BorderRadius.circular(98),
-                      width: MediaQuery.of(context).size.width,
-                      onTap: () async {
-                        authProvider.updateIsRegister(false);
-                        authProvider.setUseForValue('ForgetPassword');
-                  if(formKey.currentState?.validate() ?? true){
-                        await authProvider.sendOtp();}
-
-                      },
-                      buttonText: "Continue",
-                    ),
+                    authProvider.isLoading
+                        ? Center(
+                            child: CircularProgressIndicator(),
+                          )
+                        : BahamasButton(
+                            height: 60,
+                            radius: BorderRadius.circular(98),
+                            width: MediaQuery.of(context).size.width,
+                            onTap: () async {
+                              authProvider.updateIsRegister(false);
+                              authProvider.setUseForValue('ForgetPassword');
+                              if (formKey.currentState?.validate() ?? true) {
+                                await authProvider.sendOtp();
+                              }
+                            },
+                            buttonText: "Continue",
+                          ),
                   ],
                 ),
               )

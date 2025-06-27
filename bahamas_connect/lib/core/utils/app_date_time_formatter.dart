@@ -5,6 +5,7 @@ changeDateFormat(String strDate) {
   String formattedDate = DateFormat("HH:mm dd/MM/yyyy").format(dateValue);
   return formattedDate;
 }
+
 changeDateYMD(String strDate) {
   var dateValue = DateFormat("yyyy-MM-dd").parse(strDate);
   String formattedDate = DateFormat("yyyy-MM-dd").format(dateValue);
@@ -33,7 +34,9 @@ changeDateFormatRs(String strDate) {
   String formattedDate = DateFormat("MMM dd, yyyy HH:mm").format(dateValue);
   return formattedDate;
 }
+
 String changeDateFormatDHA(String? strDate) {
+  print(strDate);
   if (strDate == null || strDate.isEmpty) return "N/A";
 
   try {
@@ -44,36 +47,35 @@ String changeDateFormatDHA(String? strDate) {
     return "Invalid Date";
   }
 }
-String formatDate(String? isoString) {
-if (isoString == null || isoString.isEmpty) return "";
 
-try {
-DateTime dt = DateTime.parse(isoString).toLocal();
-return "${dt.day} ${_getMonth(dt.month)} ${dt.year}";
-} catch (e) {
-return "";
-}
+String formatDate(String? isoString) {
+  if (isoString == null || isoString.isEmpty) return "";
+
+  try {
+    DateTime dt = DateTime.parse(isoString).toLocal();
+    return "${dt.day} ${_getMonth(dt.month)} ${dt.year}";
+  } catch (e) {
+    return "";
+  }
 }
 
 String _getMonth(int month) {
-final months = [
-"Jan",
-"Feb",
-"Mar",
-"Apr",
-"May",
-"Jun",
-"Jul",
-"Aug",
-"Sep",
-"Oct",
-"Nov",
-"Dec"
-];
-return months[month - 1];
+  final months = [
+    "Jan",
+    "Feb",
+    "Mar",
+    "Apr",
+    "May",
+    "Jun",
+    "Jul",
+    "Aug",
+    "Sep",
+    "Oct",
+    "Nov",
+    "Dec"
+  ];
+  return months[month - 1];
 }
-
-
 
 // changeDateFormatDHA(String? strDate) {
 //

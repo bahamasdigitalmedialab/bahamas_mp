@@ -18,7 +18,8 @@ class MpteamRepo {
     // final url1 = BhamasaApiConstant.mpTeamList;
     // final apiServices = NetworkApiService();
     final sp = await SharedPreferences.getInstance();
-    final token = sp.getString(LocalConfig.token); // Make sure token is saved correctly
+    final token =
+        sp.getString(LocalConfig.token); // Make sure token is saved correctly
 
     if (token == null || token.isEmpty) {
       Utils.toastMessage("Authentication token not found");
@@ -41,7 +42,8 @@ class MpteamRepo {
         log("$res fetchMpTeamList called ==> Token $token");
         return MpTeamListModel.fromJson(jsonResponse);
       } else {
-        Utils.toastMessage(jsonResponse['message'] ?? "Failed to load MP team list");
+        Utils.toastMessage(
+            jsonResponse['message'] ?? "Failed to load MP team list");
         return null;
       }
     } catch (e) {
@@ -50,13 +52,14 @@ class MpteamRepo {
       return null;
     }
   }
-  Future<DeleteTeamMemberResponse?> addMpTeamMember( MpTeamAddEditModel model) async {
+
+  Future<DeleteTeamMemberResponse?> addMpTeamMember(
+      MpTeamAddEditModel model) async {
     final sp = await SharedPreferences.getInstance();
     final token = sp.getString(LocalConfig.token);
     final mpid = sp.getString(LocalConfig.mpId);
     final url = Uri.parse(BhamasaApiConstant.addEditMpTeam);
-log("this is add api Endpoint $url");
-
+    log("this is add api Endpoint $url");
 
     if (token == null || token.isEmpty) {
       Utils.toastMessage("Authentication token not found");
@@ -77,7 +80,8 @@ log("this is add api Endpoint $url");
 
       final jsonResponse = jsonDecode(response.body);
 
-      if (response.statusCode == 201 || response.statusCode == 200 && jsonResponse["status"] == true) {
+      if (response.statusCode == 201 ||
+          response.statusCode == 200 && jsonResponse["status"] == true) {
         Utils.greentoastMessage(jsonResponse["message"] ?? "Success");
         return DeleteTeamMemberResponse.fromJson(jsonResponse);
       } else {
@@ -87,17 +91,17 @@ log("this is add api Endpoint $url");
     } catch (e) {
       print("Error adding MP team member: $e");
       Utils.toastMessage("An error occurred");
-
     }
     return null;
   }
-  Future<DeleteTeamMemberResponse?> editMpTeamMember( MpTeamAddEditModel model,  dynamic memberId) async {
+
+  Future<DeleteTeamMemberResponse?> editMpTeamMember(
+      MpTeamAddEditModel model, dynamic memberId) async {
     final sp = await SharedPreferences.getInstance();
     final token = sp.getString(LocalConfig.token);
     // final mpid = sp.getString(LocalConfig.mpId);
     final url = Uri.parse(BhamasaApiConstant.addEditMpTeam + memberId);
-log("this is edit api Endpoint $url");
-
+    log("this is edit api Endpoint $url");
 
     if (token == null || token.isEmpty) {
       Utils.toastMessage("Authentication token not found");
@@ -114,12 +118,10 @@ log("this is edit api Endpoint $url");
     };
 
     try {
-      final response = await http.post(
-        url,
-        headers: headers,
-        body:jsonEncode(model.toJson())
-        // body: jsonEncode(model.toJson()),
-      );
+      final response = await http.post(url,
+          headers: headers, body: jsonEncode(model.toJson())
+          // body: jsonEncode(model.toJson()),
+          );
 
       final jsonResponse = jsonDecode(response.body);
 
@@ -133,15 +135,16 @@ log("this is edit api Endpoint $url");
     } catch (e) {
       print("Error editing MP team member: $e");
       Utils.toastMessage("An error occurred");
-
     }
     return null;
   }
+
   Future<DeleteTeamMemberResponse?> deleteMpTeamMember(dynamic memberId) async {
     final url = Uri.parse(BhamasaApiConstant.deleteMpTeamMember + memberId);
     log("this is deleteMpmember url ==> $url");
     final sp = await SharedPreferences.getInstance();
-    final token = sp.getString(LocalConfig.token); // Make sure token is saved correctly
+    final token =
+        sp.getString(LocalConfig.token); // Make sure token is saved correctly
 
     if (token == null || token.isEmpty) {
       Utils.toastMessage("Authentication token not found");
@@ -158,24 +161,24 @@ log("this is edit api Endpoint $url");
       final jsonResponse = jsonDecode(response.body);
 
       if (response.statusCode == 200 || response.statusCode == 201) {
-
         return DeleteTeamMemberResponse.fromJson(jsonResponse);
-
       } else {
-        Utils.toastMessage(jsonResponse['message'] ?? "Failed to delete mp team Member");
+        Utils.toastMessage(
+            jsonResponse['message'] ?? "Failed to delete mp team Member");
       }
     } catch (e) {
       print("Error fetching MP team list: $e");
       Utils.toastMessage("An error occurred while deleting mp team Member");
-
     }
     return null;
   }
+
   Future<DeleteTeamMemberResponse?> memberStatusChange(dynamic memberId) async {
     final url = Uri.parse(BhamasaApiConstant.memberStatusChange + memberId);
     log("this is memberStatusChange url ==> $url");
     final sp = await SharedPreferences.getInstance();
-    final token = sp.getString(LocalConfig.token); // Make sure token is saved correctly
+    final token =
+        sp.getString(LocalConfig.token); // Make sure token is saved correctly
 
     if (token == null || token.isEmpty) {
       Utils.toastMessage("Authentication token not found");
@@ -192,24 +195,24 @@ log("this is edit api Endpoint $url");
       final jsonResponse = jsonDecode(response.body);
 
       if (response.statusCode == 200) {
-
         return DeleteTeamMemberResponse.fromJson(jsonResponse);
-
       } else {
-        Utils.toastMessage(jsonResponse['message'] ?? "Failed to change member status");
+        Utils.toastMessage(
+            jsonResponse['message'] ?? "Failed to change member status");
       }
     } catch (e) {
       print("Error changing member status: $e");
       Utils.toastMessage("An error occurred while changing member status");
-
     }
     return null;
   }
+
   Future<DeleteTeamMemberResponse?> addEditMember(dynamic mpId) async {
     final url = Uri.parse(BhamasaApiConstant.memberStatusChange + mpId);
     log("this is memberStatusChange url ==> $url");
     final sp = await SharedPreferences.getInstance();
-    final token = sp.getString(LocalConfig.token); // Make sure token is saved correctly
+    final token =
+        sp.getString(LocalConfig.token); // Make sure token is saved correctly
 
     if (token == null || token.isEmpty) {
       Utils.toastMessage("Authentication token not found");
@@ -226,16 +229,14 @@ log("this is edit api Endpoint $url");
       final jsonResponse = jsonDecode(response.body);
 
       if (response.statusCode == 200) {
-
         return DeleteTeamMemberResponse.fromJson(jsonResponse);
-
       } else {
-        Utils.toastMessage(jsonResponse['message'] ?? "Failed to change member status");
+        Utils.toastMessage(
+            jsonResponse['message'] ?? "Failed to change member status");
       }
     } catch (e) {
       print("Error changing member status: $e");
       Utils.toastMessage("An error occurred while changing member status");
-
     }
     return null;
   }

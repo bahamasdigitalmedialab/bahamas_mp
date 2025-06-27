@@ -14,7 +14,7 @@ import '../../../core/services/repository/auth_repository.dart';
 import '../../../core/utils/utils.dart';
 import '../../../main.dart';
 
-class LoginProvider extends ChangeNotifier{
+class LoginProvider extends ChangeNotifier {
   final emailController = TextEditingController();
   final passwordController = TextEditingController();
   bool isLoading = false;
@@ -23,6 +23,7 @@ class LoginProvider extends ChangeNotifier{
     isLoading = status;
     notifyListeners();
   }
+
   void setLoggedIn(bool status) {
     isLoggedIn = status;
     notifyListeners();
@@ -32,17 +33,18 @@ class LoginProvider extends ChangeNotifier{
   bool isPasswordVisible = false;
   bool isPasswordObscured = true;
 
-
   void togglePasswordVisibility() {
     isPasswordObscured = !isPasswordObscured;
     notifyListeners();
   }
+
   bool tcPP = false;
   void agreeTermsCPP() {
     tcPP = !tcPP;
     log("tcPP:$tcPP");
     notifyListeners();
   }
+
   bool? isremembered = false;
 
   bool? isRememberMeChecked = sp?.getBool(LocalConfig.isRememberMeChecked);
@@ -50,37 +52,41 @@ class LoginProvider extends ChangeNotifier{
     sp?.putBool(LocalConfig.isRememberMeChecked, value);
     notifyListeners();
   }
+
   late List<String> _userRoles = [];
 
   List<String> get userRoles => _userRoles;
-  setUserRoles(List<String> value){
+  setUserRoles(List<String> value) {
     _userRoles = value;
     notifyListeners();
   }
+
 //Set remember me Credentials
   Future<void> rememberCred() async {
     final prefs = await SharedPreferences.getInstance();
     final email = emailController.text;
     final password = passwordController.text;
-    await prefs.setString(LocalConfig.rememberEmail,email);
-    await prefs.setString(LocalConfig.rememberPassword,password);
+    await prefs.setString(LocalConfig.rememberEmail, email);
+    await prefs.setString(LocalConfig.rememberPassword, password);
   }
+
   //Clear Remember me Credentials
   Future<void> clearRememberCred() async {
     final prefs = await SharedPreferences.getInstance();
 
-    await prefs.setString(LocalConfig.rememberEmail,"");
-    await prefs.setString(LocalConfig.rememberPassword,"");
+    await prefs.setString(LocalConfig.rememberEmail, "");
+    await prefs.setString(LocalConfig.rememberPassword, "");
   }
+
   //get stored Remember me Credentials
   Future<void> getRememberCred() async {
     final prefs = await SharedPreferences.getInstance();
     // final email = emailController.text;
     // final password = passwordController.text;
-     log("this is remember email ${prefs.getString(LocalConfig.rememberEmail)}");
-     log("this is remember password ${prefs.getString(LocalConfig.rememberPassword)}");
-
+    log("this is remember email ${prefs.getString(LocalConfig.rememberEmail)}");
+    log("this is remember password ${prefs.getString(LocalConfig.rememberPassword)}");
   }
+
   Future<void> saveUserToFirestore(User user, String fcmToken) async {
     log("save to firestore called");
     FirebaseFirestore.instance.collection('users').doc(user.id).set({
@@ -93,10 +99,11 @@ class LoginProvider extends ChangeNotifier{
       'lastActive': FieldValue.serverTimestamp(),
     });
   }
+
   Future<void> login(BuildContext context) async {
     final prefs = await SharedPreferences.getInstance();
     final bool? isBiomatric = prefs.getBool(BiometricConfig.isBiometricEnabled);
-final fcmtoken = sp?.getString(LocalConfig.fcmToken)??"";
+    final fcmtoken = sp?.getString(LocalConfig.fcmToken) ?? "";
     setLoading(true);
     notifyListeners();
     final AuthRepository authRepo = AuthRepository();
@@ -105,59 +112,60 @@ final fcmtoken = sp?.getString(LocalConfig.fcmToken)??"";
 // log(fcmtoken);
     try {
       log("$email $password");
-      final response = await authRepo.login(email,password);
+      final response = await authRepo.login(email, password);
 
       if (response.status) {
         log("${response.token} in login provider");
         sp?.putString(LocalConfig.token, response.token ?? "");
         sp?.putString(LocalConfig.rememberEmail, email);
         sp?.putString(LocalConfig.rememberPassword, password);
-        sp?.putString(LocalConfig.constituencyId, response.user?.constituencyId ?? "");
+        sp?.putString(
+            LocalConfig.constituencyId, response.user?.constituencyId ?? "");
         sp?.putString(LocalConfig.userId, response.user?.id ?? "");
         setLoading(false);
         notifyListeners();
         log("account approve status is ${response.user?.approveStatus == "pending"}");
-        if(response.user?.approveStatus == "pending"){
-      Utils.greentoastMessage("Your Account Approval status is Pending",);
+        if (response.user?.approveStatus == "pending") {
+          Utils.greentoastMessage(
+            "Your Account Approval status is Pending",
+          );
           // CustomSnackbar.redShowSnackBar("Account Approval", "Your Account Approval status is Pending");
-
-        }else if(response.user?.approveStatus == "deny"){
-          Utils.greentoastMessage("Your Account Approval is Denied",);
+        } else if (response.user?.approveStatus == "deny") {
+          Utils.greentoastMessage(
+            "Your Account Approval is Denied",
+          );
 
           // CustomSnackbar.redShowSnackBar("Account Approval", "Your Account Approval is Denied");
-
-        }else if(response.user?.approveStatus == "approve"){
+        } else if (response.user?.approveStatus == "approve") {
           // CustomSnackbar.redShowSnackBar("Account Approval", "Your Account is Approved");
 
-log("account Approval ==> Account is Approved");
+          log("account Approval ==> Account is Approved");
 
-        setUserRoles( response.user!.roles);
-        Future<void> saveStringList(List<String> list) async {
-          SharedPreferences prefs = await SharedPreferences.getInstance();
-        await prefs.setStringList(LocalConfig.roles, list);
+          setUserRoles(response.user!.roles);
+          Future<void> saveStringList(List<String> list) async {
+            SharedPreferences prefs = await SharedPreferences.getInstance();
+            await prefs.setStringList(LocalConfig.roles, list);
           }
-              saveStringList(response.user!.roles);
-            final User = response.user;
 
+          saveStringList(response.user!.roles);
+          final User = response.user;
 
 // await sp?.putStringList(LocalConfig.roles, response.user!.roles);
 // final dynamic roles = sp?.getStringList(LocalConfig.roles);
 // log(roles[1]);
-            // userRoles = response.user!.roles;
+          // userRoles = response.user!.roles;
 
-
-sp?.putString(LocalConfig.loginType, response.user!.type);
+          sp?.putString(LocalConfig.loginType, response.user!.type);
           await saveUserToFirestore(User!, fcmtoken);
-    
-           Navigator.pushNamedAndRemoveUntil(
+
+          emailController.clear();
+          passwordController.clear();
+
+          Navigator.pushReplacementNamed(
             navKey.currentContext!,
             AppRoutes.dashboard,
-                (route) => false,
-          ).then((value) {
-             emailController.clear();
-             passwordController.clear();
-          },);
-
+            // (route) => false,
+          );
         }
         return;
       } else {
@@ -167,7 +175,7 @@ sp?.putString(LocalConfig.loginType, response.user!.type);
 
         // _showErrorDialog(context, "Else Login Failed", response.message);
       }
-    } catch (e,stacked) {
+    } catch (e, stacked) {
       log("this stacked error ==> $stacked");
       Utils.toastMessage(e.toString());
 
@@ -175,7 +183,7 @@ sp?.putString(LocalConfig.loginType, response.user!.type);
 
       // _showErrorDialog(context, "Catch Error", e.toString());
     } finally {
-     setLoading(false);
+      setLoading(false);
       notifyListeners();
     }
   }

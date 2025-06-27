@@ -95,18 +95,34 @@ class FirebaseService {
         .doc(messageID)
         .delete();
   }
+
   Future<void> deleteChat(String chatId) async {
     log("chat id ==> $chatId");
-    await deleteCollection(chatId);
-    await FirebaseFirestore.instance
-        .collection('chats')
-        .doc(chatId).delete();
+    await deleteCollection(chatId).then(
+      (value) async {
+        final collection = FirebaseFirestore.instance.collection('chats');
+        var chats = await collection.get();
+        print(chats);
+        final batch = FirebaseFirestore.instance.batch();
+        var filterChat = chats.docs.where((element) {
+          print(element.id);
+          return element.id == chatId;
+        }).toList();
+        for (var chat in filterChat) {
+          batch.delete(chat.reference);
+        }
+        await batch.commit();
+      },
+    );
 
     // delete();
-
   }
-  Future<void> deleteCollection( String chatID) async {
-    final collection = FirebaseFirestore.instance.collection('chats').doc(chatID).collection('messages');
+
+  Future<void> deleteCollection(String chatID) async {
+    final collection = FirebaseFirestore.instance
+        .collection('chats')
+        .doc(chatID)
+        .collection('messages');
     final snapshots = await collection.get();
 
     final batch = FirebaseFirestore.instance.batch();
@@ -116,9 +132,10 @@ class FirebaseService {
     }
 
     await batch.commit();
-
-      // Recursive call to delete next batch
-      await deleteCollection(chatID);
+    if (snapshots.docChanges.isEmpty) {
+      return; // Recursive call to delete next batch
+    }
+    await deleteCollection(chatID);
   }
 
   Future<void> markMessagesAsRead(String chatId, String currentUserId) async {

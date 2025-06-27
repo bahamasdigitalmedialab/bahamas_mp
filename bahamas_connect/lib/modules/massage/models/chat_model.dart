@@ -5,7 +5,8 @@ class Chat {
   final List<String> participants;
   final String lastMessage;
   final Map<String, int> perUserUnreadCount;
-  final DateTime lastMessageTime;  final Map<String, bool> archived;
+  final DateTime lastMessageTime;
+  final Map<String, bool> archived;
 
   Chat({
     required this.id,
@@ -18,7 +19,8 @@ class Chat {
 
   factory Chat.fromMap(Map<String, dynamic> map, String id) {
     var countMap = map['perUserUnreadCount'] as Map<String, dynamic>? ?? {};
-    Map<String, int> parsedCount = countMap.map((key, value) => MapEntry(key, value is int ? value : 0));
+    Map<String, int> parsedCount =
+        countMap.map((key, value) => MapEntry(key, value is int ? value : 0));
     var archivedMap = map['archived'] as Map<String, dynamic>? ?? {};
 
     Timestamp timestamp;

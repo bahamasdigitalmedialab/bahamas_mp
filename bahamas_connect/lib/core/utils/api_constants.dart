@@ -1,12 +1,9 @@
-
 class BhamasaApiConstant {
   static String BASE_URL = "http://103.189.173.7:7200/api/";
   static String BASE_URL_DOMAIN = "";
 
   final imageBaseUrl =
       "https://api-ap-south-mum-1.openstack.acecloudhosting.com:8080/invent-colab-obj-bucket/";
-
-
 
   static final login = "${BASE_URL}mp/auth/login";
   static final register = "${BASE_URL}mp/auth/sign-up";
@@ -19,13 +16,11 @@ class BhamasaApiConstant {
   static final getProfile = "${BASE_URL}mp/auth/get-profile";
   static final updateProfile = "${BASE_URL}mp/auth/update-profile";
 
-
   //Manage Policy
   static final fetchPolicyList = "${BASE_URL}mp/policy/list";
   static final fetchPolicyDetail = "${BASE_URL}mp/policy/view/";
   static final changePolicyStatus = "${BASE_URL}mp/policy/status-change/";
   static final createNewPolicy = "${BASE_URL}mp/policy/add-edit/";
-
 
   //calender - Event endpoints
   static final eventList = "${BASE_URL}mp/event/list?";
@@ -36,22 +31,24 @@ class BhamasaApiConstant {
   static final createFeedBackQuestion = "${BASE_URL}mp/event/create-feedback";
   static final eventCategoryList = "${BASE_URL}common/category-list";
   static final getFeedBackQuestion = "${BASE_URL}mp/event/get-feedback/";
-  static final submitEventFeedBack   = "${BASE_URL}mp/event/submit-feedback/";
+  static final submitEventFeedBack = "${BASE_URL}mp/event/submit-feedback/";
   static final getCategoryList = "${BASE_URL}common/category-list";
   static final getAttendeeList = "${BASE_URL}mp/join-event/attendees-list/";
   static final getRsvpList = "${BASE_URL}mp/event/RSVP-list/";
-
 
   //Polls & Survey endpoints
   static final pollsSurveyListApi = "${BASE_URL}mp/polls-surveys/list?type=";
   static final deletePollSurveyApi = "${BASE_URL}mp/polls-surveys/delete/";
   static final createPollApi = "${BASE_URL}mp/polls-surveys/add-edit/";
   static final editPollSurveyApi = "${BASE_URL}mp/polls-surveys/add-edit/";
-  static final changeStatusPollSurveyApi = "${BASE_URL}mp/polls-surveys/status-change/";
-  static final pollSurveyQuestionListApi = "${BASE_URL}mp/polls-surveys/questions-list/";
-  static final pollResultApi = "${BASE_URL}mp/polls-surveys/question-options-average/";
-  static final submitQnaResponseApi = "${BASE_URL}mp/polls-surveys/submit-response/";
-
+  static final changeStatusPollSurveyApi =
+      "${BASE_URL}mp/polls-surveys/status-change/";
+  static final pollSurveyQuestionListApi =
+      "${BASE_URL}mp/polls-surveys/questions-list/";
+  static final pollResultApi =
+      "${BASE_URL}mp/polls-surveys/question-options-average/";
+  static final submitQnaResponseApi =
+      "${BASE_URL}mp/polls-surveys/submit-response/";
 
   //forum endpoints
   static final accessFormList = "${BASE_URL}mp/forum/list";
@@ -71,8 +68,10 @@ class BhamasaApiConstant {
   //term Content
   static final billProposalList = "${BASE_URL}mp/bill-propose/list";
   static final billProposalDetail = "${BASE_URL}mp/bill-propose/view/";
-  static final changeProposalStatus = "${BASE_URL}mp/bill-propse/change-stage/";
-  static final assignProposal = "${BASE_URL}mp/bill-propose/assign-bill-propose/";
+  static final changeProposalStatus =
+      "${BASE_URL}mp/bill-propose/change-stage/";
+  static final assignProposal =
+      "${BASE_URL}mp/bill-propose/assign-bill-propose/";
   //analytics
   static final analytics = "${BASE_URL}mp/dashboard/analytics";
   static final metrics = "${BASE_URL}mp/dashboard/performance-metrics";
@@ -107,7 +106,8 @@ class BhamasaApiConstant {
   //Notifcation
   static final notificationGetApi = "${BASE_URL}mp/notification/all-list";
   static final readAllNotificationGetApi = "${BASE_URL}mp/notification/read/";
-  static final unReadAllNotificationGetApi = "${BASE_URL}mp/notification/unread/";
+  static final unReadAllNotificationGetApi =
+      "${BASE_URL}mp/notification/unread/";
   static final deleteNotificationGetApi = "${BASE_URL}mp/notification/delete/";
   static final turnOnOffApiPostApi = "${BASE_URL}mp/notification/turn-on-off";
   static final readNotificationPutApi =
@@ -177,7 +177,8 @@ class BhamasaApiConstant {
   static final meetingQuery = "app/meeting/createMeetingQuery";
   static final schoolInvitation = "app/invitation/createSchoolInvitation";
   static final inviteFriend = "common/app-links";
-  static final confirmAssignMeetingDate = "app/meeting/getStudentMeetingAssignDate";
+  static final confirmAssignMeetingDate =
+      "app/meeting/getStudentMeetingAssignDate";
   static final newsLikeDislike = "app/news/likeDislike";
   static final dashboard = "app/students/dashboard";
   static final subjectDescription = "app/subject/description";

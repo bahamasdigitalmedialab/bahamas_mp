@@ -74,11 +74,11 @@ Future<void> initStartUpServices() async {
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   initStartUpServices();
-  try{
+  try {
     await Firebase.initializeApp(
       options: DefaultFirebaseOptions.currentPlatform,
     );
-  }catch(e){
+  } catch (e) {
     print("error=>$e");
   }
 
@@ -113,7 +113,6 @@ Future<void> main() async {
   runApp(BahamasConnect());
 }
 
-
 class BahamasConnect extends StatefulWidget {
   const BahamasConnect({super.key});
 
@@ -134,8 +133,6 @@ class _BahamasConnectState extends State<BahamasConnect> {
         child: MaterialApp(
           localizationsDelegates: [
             CountryLocalizations.delegate,
-
-
           ],
           title: 'Bahamas Connect',
           debugShowCheckedModeBanner: false,
@@ -143,9 +140,9 @@ class _BahamasConnectState extends State<BahamasConnect> {
           initialRoute: AppRoutes.splash,
           // routes: RouteManager.getroutes(RouteSettings("/")),
           onGenerateRoute: (settings) {
-            final routes = RouteManager.getRoutes(settings) ;
-            final WidgetBuilder? builder = routes[settings.name] ;
-            return MaterialPageRoute(builder: builder!, settings: settings );
+            final routes = RouteManager.getRoutes(settings);
+            final WidgetBuilder? builder = routes[settings.name];
+            return MaterialPageRoute(builder: builder!, settings: settings);
           },
           theme: ThemeData(
             scaffoldBackgroundColor: AppColors.white,

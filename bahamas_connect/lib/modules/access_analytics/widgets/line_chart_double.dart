@@ -24,38 +24,33 @@ import '../../../core/utils/app_colors.dart';
 //   FlSpot(6, 100),
 // ];
 
-LineChart resolutionRateChart(List<FlSpot> resolvedData,List<FlSpot> raisedData,double interval ) {
-
+LineChart resolutionRateChart(
+    List<FlSpot> resolvedData, List<FlSpot> raisedData, double interval) {
   return LineChart(
-
     LineChartData(
       minY: 0,
       maxY: interval,
-
       borderData: FlBorderData(
         show: false,
       ),
       titlesData: FlTitlesData(
-
         leftTitles: AxisTitles(
-
           sideTitles: SideTitles(
             showTitles: true,
-            interval: interval/2,
+            interval: interval / 2,
             getTitlesWidget: (value, _) => Text(
               value.toInt().toString(),
-              style:  TextStyle(fontSize: 8.sp),
+              style: TextStyle(fontSize: 8.sp),
             ),
           ),
         ),
         bottomTitles: AxisTitles(
-
           sideTitles: SideTitles(
-
             showTitles: true,
             getTitlesWidget: (value, _) {
-              const days = ["MON", "TUE", 'WED', "THU" , 'FRI', "SAT", "SUN"];
-              return Text(days[value.toInt()], style: const TextStyle(fontSize: 12));
+              const days = ["MON", "TUE", 'WED', "THU", 'FRI', "SAT", "SUN"];
+              return Text(days[value.toInt()],
+                  style: const TextStyle(fontSize: 12));
             },
           ),
         ),
@@ -63,12 +58,10 @@ LineChart resolutionRateChart(List<FlSpot> resolvedData,List<FlSpot> raisedData,
         topTitles: AxisTitles(sideTitles: SideTitles(showTitles: false)),
       ),
       gridData: FlGridData(
-
         show: true,
         horizontalInterval: 100,
         drawVerticalLine: false,
       ),
-
       lineBarsData: [
         LineChartBarData(
           spots: resolvedData,
@@ -106,39 +99,39 @@ LineChart resolutionRateChart(List<FlSpot> resolvedData,List<FlSpot> raisedData,
         ),
       ],
       lineTouchData: LineTouchData(
-
         getTouchedSpotIndicator: (barData, spotIndexes) {
           return spotIndexes.map((index) {
             return TouchedSpotIndicatorData(
               FlLine(color: Colors.transparent),
-              FlDotData(show: false),
+              FlDotData(show: true),
             );
           }).toList();
         },
-
-        touchTooltipData: LineTouchTooltipData(
-          // tooltipBgColor: Colors.black,
-          tooltipRoundedRadius: 8,
-          getTooltipItems: (touchedSpots) {
-            return [
-              LineTooltipItem(
-                'April 2025\n',
-                const TextStyle(
-                  color: Colors.white,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-              LineTooltipItem(
-                'Resolved  : 267\n',
-                const TextStyle(color: Color(0xFF5BADC8)),
-              ),
-              LineTooltipItem(
-                'Raised    : 282',
-                const TextStyle(color: Color(0xFFE0862D)),
-              ),
-            ];
-          },
-        ),
+        // touchTooltipData: LineTouchTooltipData(
+        //   getTooltipColor: (touchedSpot) {
+        //     return AppColors.secondary;
+        //   },
+        //   tooltipRoundedRadius: 8,
+        //   getTooltipItems: (touchedSpots) {
+        //     return [
+        //       LineTooltipItem(
+        //         'April 2025\n',
+        //         const TextStyle(
+        //           color: Colors.white,
+        //           fontWeight: FontWeight.bold,
+        //         ),
+        //       ),
+        //       LineTooltipItem(
+        //         'Resolved  : 267\n',
+        //         const TextStyle(color: Color(0xFF5BADC8)),
+        //       ),
+        //       LineTooltipItem(
+        //         'Raised    : 282',
+        //         const TextStyle(color: Color(0xFFE0862D)),
+        //       ),
+        //     ];
+        //   },
+        // ),
       ),
     ),
   );

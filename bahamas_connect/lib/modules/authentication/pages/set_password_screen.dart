@@ -24,20 +24,26 @@ class _SetPasswordScreenState extends State<SetPasswordScreen> {
   @override
   void initState() {
     // TODO: implement initState
-    WidgetsBinding.instance.addPostFrameCallback((timeStamp) {
-      final provider = Provider.of<AuthenticationProvider>(context, listen: false);
-      provider.passwordController.clear();
-      provider.confirmPasswordController.clear();
-    },);
+    WidgetsBinding.instance.addPostFrameCallback(
+      (timeStamp) {
+        final provider =
+            Provider.of<AuthenticationProvider>(context, listen: false);
+        provider.passwordController.clear();
+        provider.confirmPasswordController.clear();
+      },
+    );
     super.initState();
   }
+
   @override
   void dispose() {
     // TODO: implement dispose
-    final provider = Provider.of<AuthenticationProvider>(context, listen: false);
+    final provider =
+        Provider.of<AuthenticationProvider>(context, listen: false);
     provider.clearPasswordController();
     super.dispose();
   }
+
   @override
   Widget build(BuildContext context) {
     final setPasswordFormKey = GlobalKey<FormState>();
@@ -88,7 +94,7 @@ class _SetPasswordScreenState extends State<SetPasswordScreen> {
                     hSizedBox2,
                     BahamasTextWidget(
                       text:
-                          "Your password must be unique and include at least 3 special characters",
+                          "Your password must be unique and a combination of at least 1 upper case, 1 lower case, 1 special character, 1 number and of minimum 8 length.",
                       fontSize: 14,
                       fontWeight: FontWeight.w400,
                       color: AppColors.grey,
@@ -103,13 +109,13 @@ class _SetPasswordScreenState extends State<SetPasswordScreen> {
                       isPassword: true,
                       obscureText: authProvider.isPasswordObscured,
                       validator: (value) {
-                        RegExp regex =
-                        RegExp(r'^(?=.*?[A-Z])(?=.*?[a-z]).{8,}$');
+                        RegExp regex = RegExp(
+                            r'^(?=.*?[A-Z])(?=.*?[a-z])(?=.*?[0-9]).{8,}$');
                         if (value!.isEmpty) {
                           return 'Please enter password';
                         } else {
                           if (!regex.hasMatch(value)) {
-                            return 'Enter valid password [password Must Contain AtLeast 1 UpperCase 1 Lower Case And Minimum 8 Character]';
+                            return 'Password must contain at least 1 upper case, 1 lower case, 1 special character, 1 number and of minimum 8 Character';
                           } else {
                             return null;
                           }
@@ -135,13 +141,19 @@ class _SetPasswordScreenState extends State<SetPasswordScreen> {
                       hintText: "Re-enter your password",
                       inputFormatters: [LengthLimitingTextInputFormatter(15)],
                       isPassword: true,
-validator: (value) {
-  if (value == null || value.isEmpty) {
-    return 'Please enter your password';
-  }
-
-  return null;
-},
+                      validator: (value) {
+                        RegExp regex = RegExp(
+                            r'^(?=.*?[A-Z])(?=.*?[a-z])(?=.*?[0-9]).{8,}$');
+                        if (value!.isEmpty) {
+                          return 'Please enter password';
+                        } else {
+                          if (!regex.hasMatch(value)) {
+                            return 'Password must contain at least 1 upper case, 1 lower case, 1 special character, 1 number and of minimum 8 Character';
+                          } else {
+                            return null;
+                          }
+                        }
+                      },
                       obscureText: authProvider.isConfirmPasswordObscured,
                       onVisibilityIconTap: () {
                         authProvider.toggleConfirmPasswordVisibility();
@@ -158,34 +170,45 @@ validator: (value) {
                       controller: authProvider.confirmPasswordController,
                     ),
                     hSizedBox2,
-                    authProvider.isLoading ? Center(child: CircularProgressIndicator(),):BahamasButton(
-                      height: 60,
-                      radius: BorderRadius.circular(98),
-                      width: MediaQuery.of(context).size.width,
-                      onTap: () {
-                        log(authProvider.passwordController.text);
-                        log(authProvider.confirmPasswordController.text);
-                        if(setPasswordFormKey.currentState?.validate() ?? false){
-                          log("use for ${authProvider.userForValue}");
-if(authProvider.passwordController.text.trim() == authProvider.confirmPasswordController.text.trim()){
-  if(authProvider.userForValue == "SignUp"){
-    log("use for ${authProvider.userForValue} and classed signUp Api");
+                    authProvider.isLoading
+                        ? Center(
+                            child: CircularProgressIndicator(),
+                          )
+                        : BahamasButton(
+                            height: 60,
+                            radius: BorderRadius.circular(98),
+                            width: MediaQuery.of(context).size.width,
+                            onTap: () {
+                              log(authProvider.passwordController.text);
+                              log(authProvider.confirmPasswordController.text);
+                              if (setPasswordFormKey.currentState?.validate() ??
+                                  false) {
+                                log("use for ${authProvider.userForValue}");
+                                if (authProvider.passwordController.text
+                                        .trim() ==
+                                    authProvider.confirmPasswordController.text
+                                        .trim()) {
+                                  if (authProvider.userForValue == "SignUp") {
+                                    log("use for ${authProvider.userForValue} and classed signUp Api");
 
-    authProvider.signUp();
-  }else if(authProvider.userForValue == "ForgetPassword"){
-    log("use for ${authProvider.userForValue} and classed set password");
-    authProvider.setPassword();
-  }
-  // else {
-  //   authProvider.signUp();
-  //   CustomSnackbar.redShowSnackBar("Error", "Use For Value not Defined");
-  // }
-}
-else {
-  CustomSnackbar.redShowSnackBar("Error", "Password Does Not Match");
-}}},
-                      buttonText: "Continue",
-                    ),
+                                    authProvider.signUp();
+                                  } else if (authProvider.userForValue ==
+                                      "ForgetPassword") {
+                                    log("use for ${authProvider.userForValue} and classed set password");
+                                    authProvider.setPassword();
+                                  }
+                                  // else {
+                                  //   authProvider.signUp();
+                                  //   CustomSnackbar.redShowSnackBar("Error", "Use For Value not Defined");
+                                  // }
+                                } else {
+                                  CustomSnackbar.redShowSnackBar(
+                                      "Error", "Password Does Not Match");
+                                }
+                              }
+                            },
+                            buttonText: "Continue",
+                          ),
                   ],
                 ),
               )

@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:developer';
 import 'dart:io';
 
@@ -13,18 +14,21 @@ import '../models/bill_proposal_list_model.dart';
 import '../models/proposal_detail_model.dart';
 
 class BillProposalsProvider extends ChangeNotifier {
+  TextEditingController controller = TextEditingController();
   bool _isLoading = false;
   bool get isLoading => _isLoading;
-  setLoading(bool value){
+  setLoading(bool value) {
     _isLoading = value;
   }
-  String assignToId= "";
+
+  String assignToId = "";
   bool _buttonLoading = false;
   bool get buttonLoading => _buttonLoading;
-  setButtonLoading(bool value){
+  setButtonLoading(bool value) {
     _buttonLoading = value;
     notifyListeners();
   }
+
   BillProposalModel? _proposalList;
   BillProposalModel? get proposalList => _proposalList;
   BillProposalDetailModel? _proposalDetail;
@@ -38,28 +42,28 @@ class BillProposalsProvider extends ChangeNotifier {
 
     final file = File(localPath);
     await file.writeAsBytes(response.bodyBytes);
-    if(response.statusCode == 200){
+    if (response.statusCode == 200) {
       setButtonLoading(false);
-      if(localPath.isNotEmpty ){
-        Utils.actionSnackBar("file Downloaded", SnackBarAction(
-          label: "Open",
-
-          onPressed: () {
-            OpenFile.open(localPath); // Opens file using open_file package
-          },
-        )  ,navKey.currentContext!);
-      }else {
+      if (localPath.isNotEmpty) {
+        Utils.actionSnackBar(
+            "file Downloaded",
+            SnackBarAction(
+              label: "Open",
+              onPressed: () {
+                OpenFile.open(localPath); // Opens file using open_file package
+              },
+            ),
+            navKey.currentContext!);
+      } else {
         Utils.snackBar("File Not Downloaded", navKey.currentContext!);
       }
       notifyListeners();
-    }else {
+    } else {
       Utils.toastMessage("Error Download File");
     }
 
-notifyListeners();
+    notifyListeners();
   }
-
-
 
   Future<void> billProposalList() async {
     setLoading(true);
@@ -68,13 +72,13 @@ notifyListeners();
       _proposalList = result;
       setLoading(false);
       notifyListeners();
-    }
-    else {
+    } else {
       Utils.toastMessage("Failed to fetch Bill proposal List");
     }
     setLoading(false);
     notifyListeners();
   }
+
   Future<void> fetchProposalDetail(String id) async {
     setLoading(true);
     final result = await ProposalRepo().proposalDetail(id);
@@ -82,31 +86,34 @@ notifyListeners();
       _proposalDetail = result;
       setLoading(false);
       notifyListeners();
-    }
-    else {
+    } else {
       Utils.toastMessage("Failed to fetch Bill proposal Detail");
       setLoading(false);
-
     }
     // setLoading(false);
     notifyListeners();
   }
-  Future<void> changeProposalStatus(String id, String stageName) async {
-    setButtonLoading(true);
-    final result = await ProposalRepo().changeProposalStatus(id, stageName);
-    if (result?.status == 200 && result?.statusText == "SUCCESS") {
 
+  Future<void> changeProposalStatus(
+      BuildContext context, String id, String stageName,
+      [String? comment]) async {
+    setButtonLoading(true);
+    final result =
+        await ProposalRepo().changeProposalStatus(id, stageName, comment);
+    if (result?.statusCode == 200 &&
+        jsonDecode(result!.body)['statusText'] == "SUCCESS") {
       setButtonLoading(false);
+      Utils.greentoastMessage(jsonDecode(result.body)['statusText']);
+      Navigator.pop(context);
       notifyListeners();
-    }
-    else {
+    } else {
       Utils.toastMessage("Failed to Change Proposal Status");
       setButtonLoading(false);
-
     }
     // setLoading(false);
     notifyListeners();
   }
+
   Future<void> assignProposal(String proposalId, String memberId) async {
     setButtonLoading(true);
     final result = await ProposalRepo().assignProposal(proposalId, memberId);
@@ -114,26 +121,14 @@ notifyListeners();
     if (result?.status == 200 && result?.statusText == "SUCCESS") {
       setButtonLoading(false);
 
-Utils.greentoastMessage("Successfully Assign the Proposal");
+      Utils.greentoastMessage("Successfully Assign the Proposal");
 
       // notifyListeners();
-    }
-    else {
+    } else {
       Utils.toastMessage("Failed to Assign Proposal");
       setButtonLoading(false);
-
     }
     // setLoading(false);
     notifyListeners();
   }
-
-
-
-
-
-
-
-
-
-
 }

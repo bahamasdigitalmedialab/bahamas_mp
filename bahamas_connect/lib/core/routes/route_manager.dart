@@ -1,4 +1,5 @@
 import 'package:bahamas_connect/core/routes/routes.dart';
+import 'package:bahamas_connect/modules/access_bill_proposed/screens/bill_updates_screen.dart';
 import 'package:bahamas_connect/modules/access_bill_proposed/screens/proposal_detail_screen.dart';
 import 'package:bahamas_connect/modules/access_forums/pages/access_forums_screen.dart';
 import 'package:bahamas_connect/modules/authentication/pages/account_created_successfully_screen.dart';
@@ -59,7 +60,6 @@ class RouteManager {
     final Object? args = settings.arguments;
 
     return {
-
       AppRoutes.splash: (context) => const SplashScreen(),
       AppRoutes.onBoarding: (context) => const OnBoarding(),
       AppRoutes.signup: (context) => const SignupScreen(),
@@ -68,43 +68,48 @@ class RouteManager {
       AppRoutes.setPassword: (context) => const SetPasswordScreen(),
       AppRoutes.forgotPassword: (context) => const ForgotPasswordScreen(),
       AppRoutes.accountSuccessfully: (context) =>
-      const AccountSuccessfullyScreen(),
+          const AccountSuccessfullyScreen(),
       AppRoutes.dashboard: (context) => const DashboardTabScreen(),
       AppRoutes.addMember: (context) => const AddMemberScreen(),
       AppRoutes.editMember: (context) {
         Map argument = args as Map;
-        return EditMemberScreen(model: argument["model"],);
+        return EditMemberScreen(
+          model: argument["model"],
+        );
       },
       AppRoutes.accessForums: (context) => const AccessForumsScreen(),
       AppRoutes.issuesReported: (context) => const IssuesReportedScreen(),
       AppRoutes.issueDetailed: (context) => const IssueDetailedScreen(),
       AppRoutes.issueUpdates: (context) => const IssueUpdatesScreen(),
+      AppRoutes.billUpdates: (context) => const BillUpdatesScreen(),
 
       AppRoutes.eventCalender: (context) => const EventCalenderScreen(),
       AppRoutes.liveEventDetails: (context) {
         Map argument = args as Map;
-        return LiveEventDetailsScreen(eventId: argument["eventId"],);
-      }
-      ,
+        return LiveEventDetailsScreen(
+          eventId: argument["eventId"],
+        );
+      },
       AppRoutes.eventReview: (context) => const EventReviewScreen(),
-      AppRoutes.completedEventDetails: (context){
+      AppRoutes.completedEventDetails: (context) {
         Map argument = args as Map;
-        return CompletedEventDetailsScreen(eventId: argument["eventId"],);
+        return CompletedEventDetailsScreen(
+          eventId: argument["eventId"],
+        );
       },
 
-      AppRoutes.termsAndPoliciesScreen: (
-          context) => const TermsAndPoliciesScreen(),
+      AppRoutes.termsAndPoliciesScreen: (context) =>
+          const TermsAndPoliciesScreen(),
       AppRoutes.privacyPolicyScreen: (context) => const PrivacyPolicyScreen(),
       AppRoutes.aboutUsScreen: (context) => const AboutUsScreen(),
-      AppRoutes.termsAndConditionScreen: (
-          context) => const TermsAndConditionScreen(),
-      AppRoutes.billProposalListScreen: (
-          context) => const BillProposalListScreen(),
-      AppRoutes.proposalDetailScreen: (
-          context) {
+      AppRoutes.termsAndConditionScreen: (context) =>
+          const TermsAndConditionScreen(),
+      AppRoutes.billProposalListScreen: (context) =>
+          const BillProposalListScreen(),
+      AppRoutes.proposalDetailScreen: (context) {
         Map argument = args as Map;
         return ProposalDetailScreen(
-          proposalId : argument["proposalId"],
+          proposalId: argument["proposalId"],
         );
       },
       // AppRoutes.pdfViewerScreen: (context){
@@ -117,24 +122,23 @@ class RouteManager {
       AppRoutes.myProfileScreen: (context) => const MyProfileScreen(),
       AppRoutes.notificationScreen: (context) => const NotificationScreen(),
       AppRoutes.managePolicyScreen: (context) => const ManagePolicyScreen(),
-      AppRoutes.policyDetailsScreen: (context){
+      AppRoutes.policyDetailsScreen: (context) {
         Map argument = args as Map;
         return PolicyDetailsScreen(policyId: argument["policyId"]);
       },
       AppRoutes.addNewPolicyScreen: (context) => AddNewPolicyScreen(),
 
-      AppRoutes.editPolicyScreen: (context){
-Map arguments = args as Map;
-        return EditPolicyScreen(policyId: arguments["policyId"],
-
+      AppRoutes.editPolicyScreen: (context) {
+        Map arguments = args as Map;
+        return EditPolicyScreen(
+          policyId: arguments["policyId"],
         );
-
       },
       AppRoutes.addNewPollScreen: (context) => AddNewPollScreen(),
       AppRoutes.addNewSurveyScreen: (context) => const AddNewSurveyScreen(),
-      AppRoutes.editSurveysScreen: (context) =>  const EditSurveysScreen(),
-      AppRoutes.pollsAndSurveysScreen: (
-          context) => const PollsAndSurveysScreen(),
+      AppRoutes.editSurveysScreen: (context) => const EditSurveysScreen(),
+      AppRoutes.pollsAndSurveysScreen: (context) =>
+          const PollsAndSurveysScreen(),
       // AppRoutes.createSurveyScreen: (context) => const CreateSurveyScreen(),
       AppRoutes.createFeedbackScreen: (context) => CreateFeedbackScreen(),
 
@@ -152,12 +156,12 @@ Map arguments = args as Map;
       },
       AppRoutes.pollsDownloadScreen: (context) {
         Map argument = args as Map;
-        return  PollsDownloadScreen(
+        return PollsDownloadScreen(
           pollSurveyId: argument["pollSurveyId"],
         );
       },
       AppRoutes.surveyDownloadScreen: (context) => const SurveyDownloadScreen(),
-      AppRoutes.commentReplyScreen: (context){
+      AppRoutes.commentReplyScreen: (context) {
         Map argument = args as Map;
         return CommentReplyScreen(
           pageTitle: argument["pageTitle"],
@@ -166,17 +170,19 @@ Map arguments = args as Map;
       },
       AppRoutes.commentListScreen: (context) {
         Map argument = args as Map;
-        return CommentListScreen(pageTitle: argument["pageTitle"],);
+        return CommentListScreen(
+          pageTitle: argument["pageTitle"],
+        );
       },
       AppRoutes.editThreadScreen: (context) => EditThreadScreen(),
-      AppRoutes.accessAnalyticsScreen: (
-          context) => const AccessAnalyticsScreen(),
+      AppRoutes.accessAnalyticsScreen: (context) =>
+          const AccessAnalyticsScreen(),
       AppRoutes.createNewEventScreen: (context) => const CreateNewEventScreen(),
       AppRoutes.locationPickerScreen: (context) => MapPickerScreen(),
       AppRoutes.testChart: (context) => MoveTrackerWidget(),
       AppRoutes.reviewPage: (context) {
         Map argument = args as Map;
-        return  ReviewPage(
+        return ReviewPage(
           eventId: argument["eventId"],
         );
       },

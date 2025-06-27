@@ -15,10 +15,9 @@ class OnBoardingProvider extends ChangeNotifier {
   }
 
   signupRedirection() {
-    Navigator.pushNamed(
-        navKey.currentState!.context, AppRoutes.signup);
+    Navigator.pushNamedAndRemoveUntil(
+        navKey.currentState!.context, AppRoutes.signup, (route) => false);
   }
-
 
   onNextClicked() {
     if (currentPage != 2) {
@@ -31,7 +30,8 @@ class OnBoardingProvider extends ChangeNotifier {
   }
 
   void onSkip(BuildContext context) {
-    Navigator.pushNamedAndRemoveUntil(context,AppRoutes.signin,(route) => false);
+    Navigator.pushNamedAndRemoveUntil(
+        context, AppRoutes.signin, (route) => false);
   }
 
   onBackClicked() {

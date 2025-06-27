@@ -26,8 +26,7 @@ class MyProfileScreen extends StatefulWidget {
 class _MyProfileScreenState extends State<MyProfileScreen> {
   late MyProfileProvider myProfileProvider;
 
-
-selectTime(BuildContext context,bool isWorkIn ) async {
+  selectTime(BuildContext context, bool isWorkIn) async {
     final provider = Provider.of<ProfileProvider>(context, listen: false);
     final TimeOfDay? newTime = await showTimePicker(
       context: context,
@@ -45,31 +44,27 @@ selectTime(BuildContext context,bool isWorkIn ) async {
 
       return formated;
     }
-
   }
 
   @override
   void initState() {
-   final  profileProvider = context.read<ProfileProvider>();
-   // profileProvider;
+    final profileProvider = context.read<ProfileProvider>();
+    // profileProvider;
     // TODO: implement initState
-   WidgetsBinding.instance.addPostFrameCallback((_) async {
-
-     // final authProvider = context.read<AuthenticationProvider>();
-     final profileProvider = Provider.of<ProfileProvider>(context, listen: false);
-     profileProvider.fetchProfile();
-profileProvider.setProfileFields();
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      // final authProvider = context.read<AuthenticationProvider>();
+      final profileProvider =
+          Provider.of<ProfileProvider>(context, listen: false);
+      profileProvider.fetchProfile();
+      profileProvider.setProfileFields();
 // final profile = profileProvider.profile?.data;
 // profileProvider.emailController.text = profile!.email!;
 // profileProvider.fullNameCController.text = profile.name!;
 // profileProvider.bio = profile.bio!;
 
-
-
-     //
-   });
-   super.initState();
-
+      //
+    });
+    super.initState();
   }
 
   @override
@@ -99,27 +94,34 @@ profileProvider.setProfileFields();
                             Container(
                               decoration: BoxDecoration(
                                 shape: BoxShape.circle,
-                                border: Border.all(color: AppColors.primary.withOpacity(0.3), width: 2),
+                                border: Border.all(
+                                    color: AppColors.primary.withOpacity(0.3),
+                                    width: 2),
                               ),
                               child: ClipRRect(
                                 borderRadius: BorderRadius.circular(100),
                                 child: CachedNetworkImage(
-                                  imageUrl:  profile?.image ?? "",
+                                  imageUrl: profile?.image ?? "",
                                   height: 100,
                                   width: 100,
                                   fit: BoxFit.cover,
-                                  placeholder:(context, url) =>  Center(child: Padding(
-                                    padding: const EdgeInsets.all(20.0),
-                                    child: CircularProgressIndicator(),
-                                  ),),
-                                  errorWidget:(context, url, error) =>  Image.asset(
-                                    AppAssets.user1,
+                                  placeholder: (context, url) => Center(
+                                    child: Padding(
+                                      padding: const EdgeInsets.all(20.0),
+                                      child: CircularProgressIndicator(),
+                                    ),
+                                  ),
+                                  errorWidget: (context, url, error) =>
+                                      Container(
                                     height: 100,
                                     width: 100,
-                                    fit: BoxFit.cover,
+                                    color: Color(0xffEAF7FB),
+                                    child: Icon(
+                                      Icons.person,
+                                      size: 50,
+                                      color: AppColors.primary,
+                                    ),
                                   ),
-
-
                                 ),
                               ),
                             ),
@@ -129,54 +131,94 @@ profileProvider.setProfileFields();
                               child: Container(
                                 height: 30,
                                 width: 30,
-                                decoration: BoxDecoration(color: AppColors.primary, shape: BoxShape.circle),
+                                decoration: BoxDecoration(
+                                    color: AppColors.primary,
+                                    shape: BoxShape.circle),
                                 child: GestureDetector(
                                   onTap: () {
                                     showDialog(
                                       context: context,
                                       builder: (context) {
                                         return AlertDialog(
-                                          contentPadding: EdgeInsets.symmetric(horizontal: 15..w,vertical: 30.h),
+                                          contentPadding: EdgeInsets.symmetric(
+                                              horizontal: 15..w,
+                                              vertical: 30.h),
                                           backgroundColor: AppColors.white,
                                           content: SizedBox(
                                             height: 130.h,
                                             child: Consumer<ProfileProvider>(
-                                              builder: (BuildContext context, controller, Widget? child) {
+                                              builder: (BuildContext context,
+                                                  controller, Widget? child) {
                                                 return Column(
                                                   children: [
                                                     InkWell(
-                                                      onTap: (){
-controller.getImageCamera(context);
-Navigator.pop(context);
+                                                      onTap: () {
+                                                        controller
+                                                            .getImageCamera(
+                                                                context);
+                                                        Navigator.pop(context);
                                                       },
                                                       child: Container(
                                                         height: 55.h,
                                                         width: double.infinity,
                                                         decoration: BoxDecoration(
-                                                            borderRadius: BorderRadius.circular(10.r),
-                                                            color:   AppColors.primary ,
-                                                            border: Border.all(color: AppColors.greyD0D0)),
+                                                            borderRadius:
+                                                                BorderRadius
+                                                                    .circular(
+                                                                        10.r),
+                                                            color: AppColors
+                                                                .primary,
+                                                            border: Border.all(
+                                                                color: AppColors
+                                                                    .greyD0D0)),
                                                         child: Center(
-                                                          child: BahamasTextWidget(text: "Camera", fontSize: 15.sp,
-                                                              fontWeight: FontWeight.w700, color:   AppColors.white),
+                                                          child:
+                                                              BahamasTextWidget(
+                                                                  text:
+                                                                      "Camera",
+                                                                  fontSize:
+                                                                      15.sp,
+                                                                  fontWeight:
+                                                                      FontWeight
+                                                                          .w700,
+                                                                  color: AppColors
+                                                                      .white),
                                                         ),
                                                       ),
                                                     ),
                                                     SizedBox(height: 20.h),
                                                     InkWell(
-                                                      onTap: (){
-                                                        controller.getImageGallery(context);
+                                                      onTap: () {
+                                                        controller
+                                                            .getImageGallery(
+                                                                context);
                                                         Navigator.pop(context);
-
                                                       },
                                                       child: Container(
                                                         height: 55.h,
                                                         width: double.infinity,
                                                         decoration: BoxDecoration(
-                                                            borderRadius: BorderRadius.circular(10.r),
-                                                            color:   AppColors.primary , border: Border.all(color: AppColors.greyD0D0)),
+                                                            borderRadius:
+                                                                BorderRadius
+                                                                    .circular(
+                                                                        10.r),
+                                                            color: AppColors
+                                                                .primary,
+                                                            border: Border.all(
+                                                                color: AppColors
+                                                                    .greyD0D0)),
                                                         child: Center(
-                                                          child: BahamasTextWidget(text: "Gallery", fontSize: 15.sp, fontWeight: FontWeight.w700, color:  AppColors.white ),
+                                                          child:
+                                                              BahamasTextWidget(
+                                                                  text:
+                                                                      "Gallery",
+                                                                  fontSize:
+                                                                      15.sp,
+                                                                  fontWeight:
+                                                                      FontWeight
+                                                                          .w700,
+                                                                  color: AppColors
+                                                                      .white),
                                                         ),
                                                       ),
                                                     )
@@ -200,10 +242,9 @@ Navigator.pop(context);
                           ],
                         ),
                       ),
-
                     ),
                     BahamasTextFormField(
-                controller: profileProvider.fullNameCController,
+                      controller: profileProvider.fullNameCController,
                       label: "Full Name",
                       hintText: "Enter Your Name",
                       inputFormatters: [LengthLimitingTextInputFormatter(15)],
@@ -220,11 +261,15 @@ Navigator.pop(context);
                       label: "Bio",
                       hintText: "Enter Your Bio .....",
                       maxLines: 5,
-                      contentPadding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 7.h),
+                      contentPadding:
+                          EdgeInsets.symmetric(horizontal: 10.w, vertical: 7.h),
                     ),
                     SizedBox(height: 20.h),
                     BahamasTextWidget(
-                        text: "Mobile Number", color: AppColors.blackBlue, fontSize: 14.sp, fontWeight: FontWeight.w600),
+                        text: "Mobile Number",
+                        color: AppColors.blackBlue,
+                        fontSize: 14.sp,
+                        fontWeight: FontWeight.w600),
                     SizedBox(height: 10.h),
                     Row(
                       children: [
@@ -252,12 +297,11 @@ Navigator.pop(context);
                               backgroundColor: AppColors.white,
                               dialogBackgroundColor: AppColors.white,
                               flagWidth: 21.w,
-
                               searchPadding: EdgeInsets.zero,
                               onChanged: (value) {
-                                profileProvider.setCountryCode(value.dialCode.toString());
+                                profileProvider
+                                    .setCountryCode(value.dialCode.toString());
                                 // context.read<MyProfileProvider>().countryCodeController.text = (value.dialCode ?? "").toString();
-
                               },
                             ),
                           ),
@@ -269,79 +313,97 @@ Navigator.pop(context);
                             controller: profileProvider.phoneNumberController,
                             keyboardType: TextInputType.phone,
                             hintText: "Enter Your Phone Number",
-                            inputFormatters: [LengthLimitingTextInputFormatter(10)],
+                            inputFormatters: [
+                              LengthLimitingTextInputFormatter(10)
+                            ],
                           ),
                         ),
                       ],
                     ),
                     SizedBox(height: 20.h),
-                    BahamasTextWidget(text: "Working Hours", color: AppColors.blackBlue, fontSize: 14.sp, fontWeight: FontWeight.w600),
+                    BahamasTextWidget(
+                        text: "Working Hours",
+                        color: AppColors.blackBlue,
+                        fontSize: 14.sp,
+                        fontWeight: FontWeight.w600),
                     SizedBox(height: 10.h),
-                    Consumer(builder: (context, value, child) {
-                      return  Row(
-                        children: [
-                          Expanded(
-                            flex: 1,
-                            child: BahamasTextFormField(
-                              controller: profileProvider.workInController,
-                              readOnly: true,
-                              isValidator: false,
-                              label: "In",
-                              suffixIcon: InkWell(
-                                  onTap: () async {
-                                    final String time = await selectTime(context, true);
-                                    profileProvider.setInTime(time);
-                                  },
-                                  child: Icon(Icons.access_time)),
-                              // hintText: profileProvider.workIn,
+                    Consumer(
+                      builder: (context, value, child) {
+                        return Row(
+                          children: [
+                            Expanded(
+                              flex: 1,
+                              child: BahamasTextFormField(
+                                controller: profileProvider.workInController,
+                                readOnly: true,
+                                isValidator: false,
+                                label: "In",
+                                suffixIcon: InkWell(
+                                    onTap: () async {
+                                      final String time =
+                                          await selectTime(context, true);
+                                      profileProvider.setInTime(time);
+                                    },
+                                    child: Icon(Icons.access_time)),
+                                // hintText: profileProvider.workIn,
+                              ),
                             ),
-                          ),
-                          SizedBox(width: 10.w),
-                          Expanded(
-                            flex: 1,
-                            child: BahamasTextFormField(
-                              readOnly: true,
-                              controller: profileProvider.workOutController,
-                              isValidator: false,
-                              label: "Out",
-                              // hintText: profileProvider.workOutTime,
+                            SizedBox(width: 10.w),
+                            Expanded(
+                              flex: 1,
+                              child: BahamasTextFormField(
+                                readOnly: true,
+                                controller: profileProvider.workOutController,
+                                isValidator: false,
+                                label: "Out",
+                                // hintText: profileProvider.workOutTime,
 
-                              suffixIcon: InkWell(
-                                  onTap: () async {
-
-                                    final String time = await selectTime(context, false);
-                                    if(time != null)
-                                    profileProvider.setOutTime(time);
-                                  },
-                                  child: Icon(Icons.access_time)),
+                                suffixIcon: InkWell(
+                                    onTap: () async {
+                                      final String time =
+                                          await selectTime(context, false);
+                                      if (time != null)
+                                        profileProvider.setOutTime(time);
+                                    },
+                                    child: Icon(Icons.access_time)),
+                              ),
                             ),
-                          ),
-                        ],
-                      );
-                    },
-
+                          ],
+                        );
+                      },
                     ),
                     SizedBox(height: 20.h),
                     Row(
                       children: [
-                        BahamasTextWidget(text: "Break Time :  ", color: AppColors.blackBlue, fontSize: 14.sp, fontWeight: FontWeight.w600),
-                        BahamasTextWidget(text: "1 Hour", color: AppColors.grey, fontSize: 14.sp, fontWeight: FontWeight.w500),
+                        BahamasTextWidget(
+                            text: "Break Time :  ",
+                            color: AppColors.blackBlue,
+                            fontSize: 14.sp,
+                            fontWeight: FontWeight.w600),
+                        BahamasTextWidget(
+                            text: "1 Hour",
+                            color: AppColors.grey,
+                            fontSize: 14.sp,
+                            fontWeight: FontWeight.w500),
                       ],
                     ),
                     SizedBox(height: 10.h),
-
                     SizedBox(height: 30.h),
-                   profileProvider.isLoading ? Center(child: CircularProgressIndicator(),): BahamasButton(
-                        textStyle: GoogleFonts.montserrat(
-                          color: AppColors.white,
-                          fontWeight: FontWeight.w700,
-                          fontSize: 16.sp,
-                        ),
-                        radius: BorderRadius.circular(100.r),
-                        onTap: () {
-                profileProvider.updateProfile(context);
-                        },
-                        buttonText: 'Save Change'),
+                    profileProvider.isLoading
+                        ? Center(
+                            child: CircularProgressIndicator(),
+                          )
+                        : BahamasButton(
+                            textStyle: GoogleFonts.montserrat(
+                              color: AppColors.white,
+                              fontWeight: FontWeight.w700,
+                              fontSize: 16.sp,
+                            ),
+                            radius: BorderRadius.circular(100.r),
+                            onTap: () {
+                              profileProvider.updateProfile(context);
+                            },
+                            buttonText: 'Save Change'),
                     SizedBox(height: 40.h)
                   ],
                 ),

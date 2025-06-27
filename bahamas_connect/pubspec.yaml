@@ -65,6 +65,7 @@ dependencies:
   fluttertoast: ^8.2.12
   just_audio: ^0.10.4
   html: ^0.15.6
+  emoji_picker_flutter: ^4.3.0
 
 
 #firebase

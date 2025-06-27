@@ -1,4 +1,3 @@
-
 import 'dart:developer';
 
 import 'package:animated_custom_dropdown/custom_dropdown.dart';
@@ -9,14 +8,17 @@ import '../../../models/constituency_model.dart';
 import 'package:flutter/material.dart';
 
 import '../getConstituency.dart';
+
 class ConstituencyProvider with ChangeNotifier {
   List<Constituency> _constituencies = [];
   bool isLoading = false;
   bool isConSelected = false;
-  setConSelected(bool value){
+  setConSelected(bool value) {
     isConSelected = value;
   }
-  final SingleSelectController<String> constitencyController = SingleSelectController("");
+
+  final SingleSelectController<String> constitencyController =
+      SingleSelectController("");
 // TextEditingController constitencyController = TextEditingController();
   void setLoading(bool status) {
     isLoading = status;
@@ -40,6 +42,11 @@ class ConstituencyProvider with ChangeNotifier {
     notifyListeners();
   }
 
+  clearConstituency() {
+    constitencyController.value = '';
+    notifyListeners();
+  }
+
   List<Constituency> get constituencies => _constituencies;
   List<String> get constituencyNames {
     return _constituencies.map((constituency) => constituency.name).toList();
@@ -48,7 +55,6 @@ class ConstituencyProvider with ChangeNotifier {
   Future<void> fetchConstituencies(BuildContext context) async {
     setLoading(true);
     notifyListeners();
-
 
     final result = await fetchConstituencyList();
 

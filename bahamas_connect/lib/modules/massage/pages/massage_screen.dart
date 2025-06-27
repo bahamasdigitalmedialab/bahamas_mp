@@ -1,7 +1,7 @@
 import 'dart:developer';
 
-import 'package:bahamas_connect/modules/massage/models/chat_model.dart';
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_slidable/flutter_slidable.dart';
@@ -16,10 +16,8 @@ import '../../../core/utils/app_colors.dart';
 import '../../../main.dart';
 import '../../home/provider/dashboard_provider.dart';
 import '../../my_profile/provider/profile_provider.dart';
-import '../models/ChatListItem_model.dart';
 import '../provider/chat_provider.dart';
 import 'chat_screen.dart';
-import '../../../core/services/local/local_config.dart';
 
 class MessageScreen extends StatelessWidget {
   MessageScreen({Key? key}) : super(key: key);
@@ -89,7 +87,7 @@ class MessageScreen extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
                 Text(
-                  'Massages',
+                  'Messages',
                   style: TextStyle(
                     fontSize: 18,
                     fontWeight: FontWeight.bold,
@@ -99,42 +97,56 @@ class MessageScreen extends StatelessWidget {
                 // Your Actions (user avatar)
                 Consumer<ProfileProvider>(
                   builder: (context, value, child) {
-                    final profile =  value.profile?.data;
+                    final profile = value.profile?.data;
                     return CircleAvatar(
-                      radius: responsiveSize(20),
+                      radius: responsiveSize(25),
                       // backgroundImage: CachedNetworkImageProvider(profile.profileImage
                       //
                       // ),
                       child: Stack(
                         children: [
-                          Align(
-                            alignment: Alignment.bottomRight,
+                          Center(
+                            child: ClipRRect(
+                              borderRadius: BorderRadius.circular(100),
+                              child: CachedNetworkImage(
+                                imageUrl: profile?.image ?? '',
+                                placeholder: (context, url) => Center(
+                                  child: Padding(
+                                    padding: const EdgeInsets.all(8.0),
+                                    child: CircularProgressIndicator(),
+                                  ),
+                                ),
+                                errorWidget: (context, url, error) => Container(
+                                  height: 100,
+                                  width: 100,
+                                  color: Color(0xffEAF7FB),
+                                  child: Icon(
+                                    Icons.person,
+                                    size: 25,
+                                    color: AppColors.primary,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                          Positioned(
+                            bottom: 2,
+                            right: 2,
                             child: Container(
                               width: responsiveSize(10),
                               height: responsiveSize(10),
                               decoration: BoxDecoration(
                                 color: Colors.green,
                                 shape: BoxShape.circle,
-                                border: Border.all(color: Colors.white, width: 1),
+                                border:
+                                    Border.all(color: Colors.white, width: 1),
                               ),
                             ),
                           ),
-                          Center(child: ClipRRect(
-                              borderRadius: BorderRadius.circular(100),
-                            child: CachedNetworkImage(imageUrl:profile?.image ?? '' ,
-                              placeholder: (context, url) =>  Center(child: Padding(
-                                padding: const EdgeInsets.all(8.0),
-                                child: CircularProgressIndicator(),
-                              ),),
-                              errorWidget: (context, url, error) => Image.asset(AppAssets.userIcon),
-
-                            ),
-                          ),)
                         ],
                       ),
                     );
                   },
-
                 ),
               ],
             ),
@@ -163,12 +175,11 @@ class MessageScreen extends StatelessWidget {
                                     value.setSearchQuery(query);
                                   },
                                   isValidator: false,
-                                  suffixIcon: value
-                                          .searchController.text.isEmpty
+                                  suffixIcon: value.searchQuery.trim().isEmpty
                                       ? SizedBox()
                                       : InkWell(
                                           onTap: () {
-                                            value.clearSearchQuery;
+                                            value.clearSearchQuery();
                                           },
                                           child: Padding(
                                             padding: const EdgeInsets.symmetric(
@@ -204,15 +215,52 @@ class MessageScreen extends StatelessWidget {
                           )),
                       Expanded(
                         flex: 1,
-                        child: Padding(
-                          padding: EdgeInsets.only(right: responsiveSize(8.0)),
-                          child: CircleAvatar(
-                            radius: 25,
-                            backgroundColor: const Color(0XFF00778B),
-                            child: Image.asset(
-                              AppAssets.filterIcon,
-                              width: 18,
-                              height: 18,
+                        child: InkWell(
+                          onTap: () {
+                            showDialog(
+                                context: context,
+                                builder: (context) => AlertDialog(
+                                      content: Column(
+                                        spacing: 10,
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                          Text("Apply Chat Filters"),
+                                          BahamasButton(
+                                              onTap: () {
+                                                value.setFilterQuery('read');
+                                                Navigator.of(context).pop();
+                                              },
+                                              height: 30,
+                                              buttonText: "Show OnlyRead"),
+                                          BahamasButton(
+                                              onTap: () {
+                                                value.setFilterQuery('unread');
+                                                Navigator.of(context).pop();
+                                              },
+                                              height: 30,
+                                              buttonText: "Show Only Unread"),
+                                          BahamasButton(
+                                              onTap: () {
+                                                value.setFilterQuery('');
+                                                Navigator.of(context).pop();
+                                              },
+                                              height: 30,
+                                              buttonText: "Clear Filter"),
+                                        ],
+                                      ),
+                                    ));
+                          },
+                          child: Padding(
+                            padding:
+                                EdgeInsets.only(right: responsiveSize(8.0)),
+                            child: CircleAvatar(
+                              radius: 25,
+                              backgroundColor: const Color(0XFF00778B),
+                              child: Image.asset(
+                                AppAssets.filterIcon,
+                                width: 18,
+                                height: 18,
+                              ),
                             ),
                           ),
                         ),
@@ -245,112 +293,407 @@ class MessageScreen extends StatelessWidget {
                     ),
                   ),
                   SizedBox(height: responsiveSize(1.0)),
-                  StreamBuilder<List<ChatListItem>>(
-                    stream: chatProvider.getRealTimeChatList(userId!),
-                    builder: (context, snapshot) {
-                      if (snapshot.hasData) {
-                        final items = snapshot.data!;
+                  (value.searchQuery.trim().trim().isNotEmpty)
+                      ? StreamBuilder(
+                          stream: FirebaseFirestore.instance
+                              .collection('users')
+                              .where('uid', isNotEqualTo: userId)
+                              .snapshots(),
+                          builder: (context, snapshot) => (!snapshot.hasData)
+                              ? Column(
+                                  children: [
+                                    Center(
+                                      child: CircularProgressIndicator(),
+                                    )
+                                  ],
+                                )
+                              : ListView.builder(
+                                  shrinkWrap: true,
+                                  itemCount: snapshot.data!.docs.isEmpty
+                                      ? 0
+                                      : snapshot.data!.docs
+                                          .where(
+                                            (element) => element
+                                                .data()['name']
+                                                .toString()
+                                                .toLowerCase()
+                                                .contains(value.searchQuery
+                                                    .trim()
+                                                    .trim()
+                                                    .toLowerCase()),
+                                          )
+                                          .toList()
+                                          .length,
+                                  itemBuilder: (context, index) {
+                                    return (!snapshot.hasData)
+                                        ? Column(
+                                            children: [
+                                              Center(
+                                                child:
+                                                    CircularProgressIndicator(),
+                                              )
+                                            ],
+                                          )
+                                        : GestureDetector(
+                                            onTap: () {
+                                              var chatId = value.generateChatId(
+                                                  userId,
+                                                  snapshot.data!.docs
+                                                      .where(
+                                                        (element) => element
+                                                            .data()['name']
+                                                            .toString()
+                                                            .toLowerCase()
+                                                            .contains(value
+                                                                .searchQuery
+                                                                .trim()
+                                                                .trim()
+                                                                .toLowerCase()),
+                                                      )
+                                                      .toList()[index]
+                                                      .id);
+                                              value.markMessagesAsRead(
+                                                  chatId, userId);
+                                              Navigator.push(
+                                                  context,
+                                                  MaterialPageRoute(
+                                                    builder: (_) => ChatScreen(
+                                                      chatId: chatId,
+                                                      senderId: userId,
+                                                      receiverId: snapshot
+                                                          .data!.docs
+                                                          .where(
+                                                            (element) => element
+                                                                .data()['name']
+                                                                .toString()
+                                                                .toLowerCase()
+                                                                .contains(value
+                                                                    .searchQuery
+                                                                    .trim()
+                                                                    .toLowerCase()),
+                                                          )
+                                                          .toList()[index]
+                                                          .id,
+                                                      receiverName: snapshot
+                                                          .data!.docs
+                                                          .where(
+                                                            (element) => element
+                                                                .data()['name']
+                                                                .toString()
+                                                                .toLowerCase()
+                                                                .contains(value
+                                                                    .searchQuery
+                                                                    .trim()
+                                                                    .toLowerCase()),
+                                                          )
+                                                          .toList()[index]
+                                                          .data()['name'],
+                                                      receiverAvatar: snapshot
+                                                          .data!.docs
+                                                          .where(
+                                                            (element) => element
+                                                                .data()['name']
+                                                                .toString()
+                                                                .toLowerCase()
+                                                                .contains(value
+                                                                    .searchQuery
+                                                                    .trim()
+                                                                    .toLowerCase()),
+                                                          )
+                                                          .toList()[index]
+                                                          .data()['image'],
+                                                    ),
+                                                  ));
+                                            },
+                                            child: buildChatUserItem(
+                                                context,
+                                                snapshot.data!.docs
+                                                    .where(
+                                                      (element) => element
+                                                          .data()['name']
+                                                          .toString()
+                                                          .toLowerCase()
+                                                          .contains(value
+                                                              .searchQuery
+                                                              .trim()
+                                                              .toLowerCase()),
+                                                    )
+                                                    .toList()[index]
+                                                    .data()['name'],
+                                                "",
+                                                "",
+                                                snapshot.data!.docs
+                                                    .where(
+                                                      (element) => element
+                                                          .data()['name']
+                                                          .toString()
+                                                          .toLowerCase()
+                                                          .contains(value
+                                                              .searchQuery
+                                                              .trim()
+                                                              .toLowerCase()),
+                                                    )
+                                                    .toList()[index]
+                                                    .data()['image'],
+                                                value),
+                                          );
+                                  }),
+                        )
+                      : StreamBuilder(
+                          stream: FirebaseFirestore.instance
+                              .collection('chats')
+                              .where('participants', arrayContains: userId)
+                              .snapshots(),
+                          builder: (context, snapshot) => (!snapshot.hasData)
+                              ? Column(
+                                  children: [
+                                    Center(
+                                      child: CircularProgressIndicator(),
+                                    )
+                                  ],
+                                )
+                              : (snapshot.data!.docs.isEmpty)
+                                  ? Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.center,
+                                      children: [
+                                        Center(
+                                          child: Text('No Active Chats Found.'),
+                                        )
+                                      ],
+                                    )
+                                  : ListView.builder(
+                                      shrinkWrap: true,
+                                      itemCount: switch (value.filterQuery) {
+                                        ('read') => snapshot.data!.docs
+                                            .where(
+                                              (element) =>
+                                                  element.data()[
+                                                              'perUserUnreadCount']
+                                                          [userId] ==
+                                                      null ||
+                                                  element.data()[
+                                                              'perUserUnreadCount']
+                                                          [userId] ==
+                                                      0,
+                                            )
+                                            .toList()
+                                            .length,
+                                        ('unread') => snapshot.data!.docs
+                                            .where(
+                                              (element) =>
+                                                  element.data()[
+                                                              'perUserUnreadCount']
+                                                          [userId] !=
+                                                      null &&
+                                                  element.data()[
+                                                              'perUserUnreadCount']
+                                                          [userId] >
+                                                      0,
+                                            )
+                                            .toList()
+                                            .length,
+                                        String() => snapshot.data!.docs.length,
+                                      },
+                                      itemBuilder: (context, index) {
+                                        if (!snapshot.hasData ||
+                                            switch (value.filterQuery) {
+                                                  ('read') => snapshot
+                                                      .data!.docs
+                                                      .where(
+                                                        (element) =>
+                                                            element.data()[
+                                                                        'perUserUnreadCount']
+                                                                    [userId] ==
+                                                                null ||
+                                                            element.data()[
+                                                                        'perUserUnreadCount']
+                                                                    [userId] ==
+                                                                0,
+                                                      )
+                                                      .toList()
+                                                      .length,
+                                                  ('unread') => snapshot
+                                                      .data!.docs
+                                                      .where(
+                                                        (element) =>
+                                                            element.data()[
+                                                                        'perUserUnreadCount']
+                                                                    [userId] !=
+                                                                null &&
+                                                            element.data()[
+                                                                        'perUserUnreadCount']
+                                                                    [userId] >
+                                                                0,
+                                                      )
+                                                      .toList()
+                                                      .length,
+                                                  String() =>
+                                                    snapshot.data!.docs.length,
+                                                } ==
+                                                0) {
+                                          return Column(
+                                            children: [
+                                              Center(
+                                                child: Text(
+                                                    'No Active Chats Found.'),
+                                              )
+                                            ],
+                                          );
+                                        }
 
-                        return ListView.builder(
-                          shrinkWrap: true,
-                          physics: NeverScrollableScrollPhysics(),
-                          itemCount: items.length,
-                          itemBuilder: (context, index) {
-                            final item = items[index];
-                            final chatId = chatProvider.generateChatId(
-                                userId, item.userId);
-                            return GestureDetector(
-                                onTap: () {
-                                  chatProvider.markMessagesAsRead(
-                                      chatId, userId);
-                                  Navigator.push(
-                                      context,
-                                      MaterialPageRoute(
-                                        builder: (_) => ChatScreen(
-                                          chatId: chatId,
-                                          senderId: userId,
-                                          receiverId: item.userId,
-                                          receiverName: item.name,
-                                          receiverAvatar: item.image,
-                                        ),
-                                      ));
-                                },
-                                child: buildGroupChatItem(
-                                    chatId ,context, item, index, chatProvider));
-                            // ListTile(
-                            //   leading: CircleAvatar(
-                            //     backgroundImage: NetworkImage(item.image),
-                            //     radius: 30,
-                            //   ),
-                            //   title: Text(item.name),
-                            //   subtitle:
-                            //       Text(item.lastMessage ?? "No messages yet"),
-                            //   trailing: Column(
-                            //     mainAxisAlignment: MainAxisAlignment.center,
-                            //     crossAxisAlignment: CrossAxisAlignment.end,
-                            //     children: [
-                            //       Text(
-                            //         formatChatTimestamp(item.lastMessageTime),
-                            //         style: TextStyle(
-                            //           fontSize: 12.0,
-                            //           color: Colors.grey,
-                            //         ),
-                            //       ),
-                            //       if (item.currentUserUnreadCount > 0)
-                            //         Container(
-                            //           width: 25.w,
-                            //           height: 25.h,
-                            //           padding: EdgeInsets.symmetric(
-                            //             horizontal: responsiveSize(8),
-                            //             vertical: responsiveSize(2),
-                            //           ),
-                            //           decoration: BoxDecoration(
-                            //             color: Colors.orange,
-                            //             borderRadius: BorderRadius.circular(
-                            //                 responsiveSize(55)),
-                            //           ),
-                            //           constraints:
-                            //               const BoxConstraints(minWidth: 20),
-                            //           child: Center(
-                            //             child: Text(
-                            //               "${item.currentUserUnreadCount}",
-                            //               style: const TextStyle(
-                            //                 color: Colors.white,
-                            //                 fontSize: 12.0,
-                            //               ),
-                            //             ),
-                            //           ),
-                            //         ),
-
-                            //       // Chip(label: Text("${item.currentUserUnreadCount}")),
-                            //     ],
-                            //   ),
-                            //   onTap: () {
-                            //     chatProvider.markMessagesAsRead(chatId, userId);
-                            //     Navigator.push(
-                            //         context,
-                            //         MaterialPageRoute(
-                            //           builder: (_) => ChatScreen(
-                            //             chatId: chatId,
-                            //             senderId: userId,
-                            //             receiverId: item.userId,
-                            //             receiverName: item.name,
-                            //             receiverAvatar: item.image,
-                            //           ),
-                            //         ));
-                            //   },
-                            // );
-                          },
-                        );
-                      } else if (snapshot.hasError) {
-                        return Text("Error: ${snapshot.error}");
-                      } else {
-                        return SizedBox(
-                            height: MediaQuery.of(context).size.height * 0.8,
-                            child: Center(child: CircularProgressIndicator()));
-                      }
-                    },
-                  ),
+                                        return StreamBuilder(
+                                            stream: FirebaseFirestore.instance
+                                                .collection('chats')
+                                                .doc(
+                                                    switch (value.filterQuery) {
+                                                  ('read') => snapshot
+                                                      .data!.docs
+                                                      .where(
+                                                        (element) =>
+                                                            element.data()[
+                                                                        'perUserUnreadCount']
+                                                                    [userId] ==
+                                                                null ||
+                                                            element.data()[
+                                                                        'perUserUnreadCount']
+                                                                    [userId] ==
+                                                                0,
+                                                      )
+                                                      .toList(),
+                                                  ('unread') => snapshot
+                                                      .data!.docs
+                                                      .where(
+                                                        (element) =>
+                                                            element.data()[
+                                                                        'perUserUnreadCount']
+                                                                    [userId] !=
+                                                                null &&
+                                                            element.data()[
+                                                                        'perUserUnreadCount']
+                                                                    [userId] >
+                                                                0,
+                                                      )
+                                                      .toList(),
+                                                  String() =>
+                                                    snapshot.data!.docs,
+                                                }[index]
+                                                        .id)
+                                                .snapshots(),
+                                            builder: (context, chat) {
+                                              if (!chat.hasData ||
+                                                  !chat.data!.exists) {
+                                                return const SizedBox();
+                                              }
+                                              final chatRoom = chat.data!.data()
+                                                  as Map<String, dynamic>;
+                                              final participants =
+                                                  List<String>.from(
+                                                      chatRoom['participants']);
+                                              final receiverId =
+                                                  participants.firstWhere(
+                                                      (id) => id != userId);
+                                              return (!snapshot.hasData)
+                                                  ? Column(
+                                                      children: [
+                                                        Center(
+                                                          child:
+                                                              CircularProgressIndicator(),
+                                                        )
+                                                      ],
+                                                    )
+                                                  : FutureBuilder(
+                                                      future: FirebaseFirestore
+                                                          .instance
+                                                          .collection('users')
+                                                          .doc(receiverId)
+                                                          .get(),
+                                                      builder: (context,
+                                                          userSnapshot) {
+                                                        if (!userSnapshot
+                                                            .hasData) {
+                                                          return Column(
+                                                            children: [
+                                                              Center(
+                                                                child:
+                                                                    CircularProgressIndicator(),
+                                                              )
+                                                            ],
+                                                          );
+                                                        } else {
+                                                          final chatId = value
+                                                              .generateChatId(
+                                                                  userId,
+                                                                  userSnapshot
+                                                                      .data!
+                                                                      .id);
+                                                          var countMap = chatRoom[
+                                                                      'perUserUnreadCount']
+                                                                  as Map<String,
+                                                                      dynamic>? ??
+                                                              {};
+                                                          Map<String, int>
+                                                              parsedCount =
+                                                              countMap.map((key,
+                                                                      value) =>
+                                                                  MapEntry(
+                                                                      key,
+                                                                      value is int
+                                                                          ? value
+                                                                          : 0));
+                                                          return (!snapshot
+                                                                  .hasData)
+                                                              ? Column(
+                                                                  children: [
+                                                                    Center(
+                                                                      child:
+                                                                          CircularProgressIndicator(),
+                                                                    )
+                                                                  ],
+                                                                )
+                                                              : GestureDetector(
+                                                                  onTap: () {
+                                                                    value.markMessagesAsRead(
+                                                                        chatId,
+                                                                        userId);
+                                                                    Navigator.push(
+                                                                        context,
+                                                                        MaterialPageRoute(
+                                                                          builder: (_) =>
+                                                                              ChatScreen(
+                                                                            chatId:
+                                                                                chatId,
+                                                                            senderId:
+                                                                                userId,
+                                                                            receiverId:
+                                                                                userSnapshot.data!.id,
+                                                                            receiverName:
+                                                                                userSnapshot.data!.data()!['name'],
+                                                                            receiverAvatar:
+                                                                                userSnapshot.data!.data()!['image'],
+                                                                          ),
+                                                                        ));
+                                                                  },
+                                                                  child: buildChatItem(
+                                                                      chatId,
+                                                                      context,
+                                                                      userSnapshot.data!.data()!['name'],
+                                                                      parsedCount[userId] ?? 0,
+                                                                      chatRoom['lastMessage'],
+                                                                      formatChatTimestamp(((chatRoom['lastMessageTime'] is Timestamp)
+                                                                              ? chatRoom['lastMessageTime']
+                                                                              : (chatRoom['lastMessageTime'] is int)
+                                                                                  ? Timestamp.fromMillisecondsSinceEpoch(chatRoom['lastMessageTime'])
+                                                                                  : Timestamp.now())
+                                                                          .toDate()),
+                                                                      userSnapshot.data!.data()!['image'],
+                                                                      value),
+                                                                );
+                                                        }
+                                                      });
+                                            });
+                                      }),
+                        ),
                   SizedBox(height: responsiveSize(50.0)),
                 ],
               ),
@@ -361,31 +704,125 @@ class MessageScreen extends StatelessWidget {
     );
   }
 
-  Widget buildGroupChatItem(
-      String chatID,
+  Widget buildChatUserItem(
     BuildContext context,
-    ChatListItem item, // Make sure you're passing ChatListItem
-    int index,
+    String name,
+    String lastMessage,
+    String lastMessageTime,
+    String image,
     ChatProvider chatProvider,
   ) {
     // Format time
-    String formattedTime = formatChatTimestamp(item.lastMessageTime);
+    final screenWidth = MediaQuery.of(context).size.width;
+    double responsiveSize(double size) {
+      return size * (screenWidth / 375);
+    }
+
+    return Container(
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(responsiveSize(8.0)),
+      ),
+      padding: EdgeInsets.all(responsiveSize(8.0)),
+      margin: const EdgeInsets.symmetric(vertical: 4),
+      child: Row(
+        children: [
+          ClipRRect(
+            borderRadius: BorderRadius.circular(100),
+            child: CachedNetworkImage(
+              imageUrl: image,
+              height: 60,
+              width: 60,
+              fit: BoxFit.cover,
+              errorWidget: (context, url, error) => Container(
+                height: 60,
+                width: 60,
+                color: Color(0xffEAF7FB),
+                child: Icon(
+                  Icons.person,
+                  size: 30,
+                  color: AppColors.primary,
+                ),
+              ),
+              placeholder: (context, url) => Center(
+                child: Padding(
+                    padding: EdgeInsets.all(8),
+                    child: CircularProgressIndicator()),
+              ),
+            ),
+          ),
+          SizedBox(width: responsiveSize(16.0)),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Text(
+                      name,
+                      style: TextStyle(
+                        fontSize: responsiveSize(19.0),
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                    const Spacer(),
+                    Text(
+                      lastMessageTime,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: responsiveSize(14.0),
+                        fontWeight: FontWeight.w600,
+                        color: Colors.grey.shade600,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 4),
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        lastMessage,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: responsiveSize(15.0),
+                          fontWeight: FontWeight.w600,
+                          color: Colors.grey.shade600,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget buildChatItem(
+    String chatID,
+    BuildContext context,
+    String name,
+    int unreadMessageCount,
+    String lastMessage,
+    String lastMessageTime,
+    String image,
+    ChatProvider chatProvider,
+  ) {
     final screenWidth = MediaQuery.of(context).size.width;
     double responsiveSize(double size) {
       return size * (screenWidth / 375);
     }
 
     return Slidable(
-      // Slide from left to right
       startActionPane: ActionPane(
         motion: const ScrollMotion(),
         extentRatio: 0.25,
         children: [
           CustomSlidableAction(
-            onPressed: (_) {
-              // final chatId = chatProvider.generateChatId(widge, item.userId);
-              // await chatProvider.archiveChat(chatId, userId);
-            },
+            onPressed: (_) {},
             backgroundColor: const Color(0XFF3BB900),
             foregroundColor: Colors.white,
             child: Image.asset(
@@ -393,12 +830,9 @@ class MessageScreen extends StatelessWidget {
               height: 25.h,
               width: 25.w,
             ),
-            // label: 'Archive',
           ),
         ],
       ),
-
-      // Slide from right to left
       endActionPane: ActionPane(
         motion: const ScrollMotion(),
         extentRatio: 0.25,
@@ -406,75 +840,72 @@ class MessageScreen extends StatelessWidget {
           CustomSlidableAction(
             onPressed: (context) async {
               bool? confirmDelete = await showDialog<bool>(
-                context: context,
-                builder: (context) =>  AlertDialog(
-                  contentPadding: EdgeInsets.symmetric(
-                      vertical: 10.h,
-                      horizontal: 10.w),
-                  backgroundColor:
-                  AppColors.white,
-                  content:
-                  SizedBox(
-                    height:
-                    250.h,
-                    child:
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.center,
-                      children: [
-                        Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            SizedBox(height: 30.h, width: 30.w),
-                            Image.asset(AppAssets.iconDeleteCircle, height: 100.w, width: 100.w),
-                            InkWell(
-                                onTap: () {
-                                  Navigator.of(context).pop();
-                                },
-                                child: Image.asset(AppAssets.iconClear, height: 35.w, width: 35.w, fit: BoxFit.fill)),
-                          ],
-                        ),
-                        SizedBox(height: 10.h),
-                        BahamasTextWidget(
-                          text: "Are you sure?",
-                          fontSize: 20.sp,
-                          fontWeight: FontWeight.w600,
-                          color: AppColors.blackBlue,
-                        ),
-                        BahamasTextWidget(
-                          text: "Are you sure you want to Delete this Thread?",
-                          fontSize: 16.sp,
-                          fontWeight: FontWeight.w400,
-                          color: AppColors.grey,
-                        ),
-                        SizedBox(height: 15.h),
-                        Padding(
-                          padding: EdgeInsets.symmetric(horizontal: 45.w),
-                          child: BahamasButton(
-                            height: 40.h,
-                            textStyle: GoogleFonts.montserrat(fontSize: 14.sp, fontWeight: FontWeight.w700, color: AppColors.white),
-                            radius: BorderRadius.circular(50.r),
-                            onTap: () {
-                              // Navigator.of(context).pop();
-                              chatProvider.deleteChat(chatID);
-                              Navigator.of(
-                                  context)
-                                  .pop();
-                              log("confirm Delete thread");
-                            },
-                            buttonText: 'Yes, Confirm',
+                  context: context,
+                  builder: (context) => AlertDialog(
+                        contentPadding: EdgeInsets.symmetric(
+                            vertical: 10.h, horizontal: 10.w),
+                        backgroundColor: AppColors.white,
+                        content: SizedBox(
+                          height: 250.h,
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.center,
+                            children: [
+                              Row(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
+                                children: [
+                                  SizedBox(height: 30.h, width: 30.w),
+                                  Image.asset(AppAssets.iconDeleteCircle,
+                                      height: 100.w, width: 100.w),
+                                  InkWell(
+                                      onTap: () {
+                                        Navigator.of(context).pop();
+                                      },
+                                      child: Image.asset(AppAssets.iconClear,
+                                          height: 35.w,
+                                          width: 35.w,
+                                          fit: BoxFit.fill)),
+                                ],
+                              ),
+                              SizedBox(height: 10.h),
+                              BahamasTextWidget(
+                                text: "Are you sure?",
+                                fontSize: 20.sp,
+                                fontWeight: FontWeight.w600,
+                                color: AppColors.blackBlue,
+                              ),
+                              BahamasTextWidget(
+                                text:
+                                    "Are you sure you want to clear this conversation?",
+                                fontSize: 16.sp,
+                                fontWeight: FontWeight.w400,
+                                color: AppColors.grey,
+                              ),
+                              SizedBox(height: 15.h),
+                              Padding(
+                                padding: EdgeInsets.symmetric(horizontal: 45.w),
+                                child: BahamasButton(
+                                  height: 40.h,
+                                  textStyle: GoogleFonts.montserrat(
+                                      fontSize: 14.sp,
+                                      fontWeight: FontWeight.w700,
+                                      color: AppColors.white),
+                                  radius: BorderRadius.circular(50.r),
+                                  onTap: () {
+                                    chatProvider.deleteChat(chatID);
+                                    Navigator.of(context).pop();
+                                    log("confirm Delete thread");
+                                  },
+                                  buttonText: 'Yes, Confirm',
+                                ),
+                              ),
+                            ],
                           ),
                         ),
-                      ],
-                    ),
-                  ),
-                )
-              );
+                      ));
 
-              if (confirmDelete == true) {
-                // Call your delete function here
-                // chatProvider.deleteChat(item.userId);
-              }
+              if (confirmDelete == true) {}
             },
             backgroundColor: const Color(0xFFFE4A49),
             foregroundColor: Colors.white,
@@ -486,25 +917,38 @@ class MessageScreen extends StatelessWidget {
           ),
         ],
       ),
-
-      // Main chat item UI
       child: Container(
         decoration: BoxDecoration(
-          color: item.currentUserUnreadCount > 0
-              ? AppColors.lightBlue
-              : Colors.white,
+          color: unreadMessageCount > 0 ? AppColors.lightBlue : Colors.white,
           borderRadius: BorderRadius.circular(responsiveSize(8.0)),
         ),
         padding: EdgeInsets.all(responsiveSize(8.0)),
         margin: const EdgeInsets.symmetric(vertical: 4),
         child: Row(
           children: [
-            CircleAvatar(
-              backgroundImage: CachedNetworkImageProvider(
-                item.image,
-                errorListener: (p0) {},
+            ClipRRect(
+              borderRadius: BorderRadius.circular(100),
+              child: CachedNetworkImage(
+                imageUrl: image,
+                height: 60,
+                width: 60,
+                fit: BoxFit.cover,
+                errorWidget: (context, url, error) => Container(
+                  height: 60,
+                  width: 60,
+                  color: Color(0xffEAF7FB),
+                  child: Icon(
+                    Icons.person,
+                    size: 30,
+                    color: AppColors.primary,
+                  ),
+                ),
+                placeholder: (context, url) => Center(
+                  child: Padding(
+                      padding: EdgeInsets.all(8),
+                      child: CircularProgressIndicator()),
+                ),
               ),
-              radius: responsiveSize(30),
             ),
             SizedBox(width: responsiveSize(16.0)),
             Expanded(
@@ -514,7 +958,7 @@ class MessageScreen extends StatelessWidget {
                   Row(
                     children: [
                       Text(
-                        item.name,
+                        name,
                         style: TextStyle(
                           fontSize: responsiveSize(19.0),
                           fontWeight: FontWeight.w500,
@@ -522,7 +966,7 @@ class MessageScreen extends StatelessWidget {
                       ),
                       const Spacer(),
                       Text(
-                        formattedTime,
+                        lastMessageTime,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
                           fontSize: responsiveSize(14.0),
@@ -537,7 +981,7 @@ class MessageScreen extends StatelessWidget {
                     children: [
                       Expanded(
                         child: Text(
-                          item.lastMessage ?? "No messages yet",
+                          lastMessage,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
                             fontSize: responsiveSize(15.0),
@@ -546,7 +990,7 @@ class MessageScreen extends StatelessWidget {
                           ),
                         ),
                       ),
-                      if (item.currentUserUnreadCount > 0)
+                      if (unreadMessageCount > 0)
                         Padding(
                           padding: const EdgeInsets.only(left: 8),
                           child: Container(
@@ -558,7 +1002,7 @@ class MessageScreen extends StatelessWidget {
                             ),
                             child: Center(
                               child: Text(
-                                "${item.currentUserUnreadCount}",
+                                "$unreadMessageCount",
                                 style: const TextStyle(
                                   color: Colors.white,
                                   fontSize: 12,

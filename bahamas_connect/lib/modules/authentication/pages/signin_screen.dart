@@ -30,236 +30,234 @@ class _SigninScreenState extends State<SigninScreen> {
   final GlobalKey<FormState> signInKey = GlobalKey<FormState>();
   final LocalAuthentication auth = LocalAuthentication();
 
-
-@override
+  @override
   void initState() {
     // TODO: implement initState
 
-
-  WidgetsBinding.instance.addPostFrameCallback((_) async {
-    // signInKey;
-    final loginProvider = context.read<LoginProvider>();
-    final bool? isremember = sp?.getBool(LocalConfig.isRememberMeChecked);
-    log(isremember.toString());
-    log("is remember me $isremember");
-    // loginProvider.isRememberMeChecked = sp?.getBool(LocalConfig.isRememberMeChecked);
-    WidgetsBinding.instance.addPostFrameCallback((_) {
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      // signInKey;
       final loginProvider = context.read<LoginProvider>();
       final bool? isremember = sp?.getBool(LocalConfig.isRememberMeChecked);
+      log(isremember.toString());
+      log("is remember me $isremember");
+      // loginProvider.isRememberMeChecked = sp?.getBool(LocalConfig.isRememberMeChecked);
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        final loginProvider = context.read<LoginProvider>();
+        final bool? isremember = sp?.getBool(LocalConfig.isRememberMeChecked);
 
-      if (isremember ?? false) {
-        final email = sp?.getString(LocalConfig.rememberEmail);
-        final password = sp?.getString(LocalConfig.rememberPassword);
+        if (isremember ?? false) {
+          final email = sp?.getString(LocalConfig.rememberEmail);
+          final password = sp?.getString(LocalConfig.rememberPassword);
 
-        if (email != null && email.isNotEmpty) {
-          WidgetsBinding.instance.addPostFrameCallback((_) {
-            loginProvider.emailController.text = email;
-            loginProvider.passwordController.text = password ?? "";
-          });
+          if (email != null && email.isNotEmpty) {
+            WidgetsBinding.instance.addPostFrameCallback((_) {
+              loginProvider.emailController.text = email;
+              loginProvider.passwordController.text = password ?? "";
+            });
+          }
         }
-      } else {
-        loginProvider.emailController.clear();
-        loginProvider.passwordController.clear();
-      }
-    });
+      });
 
-    debugPrint(
-        "Remember email : ${sp?.getString(LocalConfig.rememberEmail)}");
-  });
+      debugPrint(
+          "Remember email : ${sp?.getString(LocalConfig.rememberEmail)}");
+    });
     super.initState();
   }
+
   @override
   void dispose() {
     // TODO: implement dispose
     signInKey.currentState?.reset();
     super.dispose();
-
   }
+
   @override
   Widget build(BuildContext context) {
     final loginProvider = Provider.of<LoginProvider>(context, listen: false);
-    final bool? isRememberMeChecked = sp?.getBool(LocalConfig.isRememberMeChecked);
+    final bool? isRememberMeChecked =
+        sp?.getBool(LocalConfig.isRememberMeChecked);
     // final signinFormKey = GlobalKey<FormState>();
     return Scaffold(
-      body: Consumer<LoginProvider>(
-          builder: (context, loginProvider, child) {
+      body: Consumer<LoginProvider>(builder: (context, loginProvider, child) {
         return Form(
-          key: signInKey,
-          child: Consumer<LoginProvider>(
-              builder: (context, loginProvider, _) {
-         return ListView(
-            children: [
-              Padding(
-                padding: const EdgeInsets.all(15.0),
-                child: Column(
-                  children: [
-                    hSizedBox3,
-                    Container(
-                      height: 100,
-                      width: 100,
-                      padding: EdgeInsets.symmetric(horizontal: 25),
-                      decoration: const BoxDecoration(
-                          shape: BoxShape.circle, color: AppColors.primary),
-                      child: Image.asset(
-                        AppAssets.logoWhite,
-                        height: 70,
-                      ),
-                    ),
-                    hSizedBox1,
-                    BahamasTextWidget(
-                      text: "Sign In",
-                      fontSize: 30,
-                      fontWeight: FontWeight.w600,
-                      color: AppColors.blackBlue,
-                    ),
-                    hSizedBox2,
-                    BahamasTextWidget(
-                      text:
-                          "Get ready to unlock a world of possibilities, Sign in to your account now",
-                      fontSize: 14.sp,
-                      fontWeight: FontWeight.w400,
-                      color: AppColors.grey,
-                    ),
-                    hSizedBox2,
-                    // Email
-                    BahamasTextFormField(
-                      label: "Email Address",
-                      hintText: "Enter Email address",
-keyboardType: TextInputType.emailAddress,
-                      inputFormatters: [LengthLimitingTextInputFormatter(25)],
-                      prefixIcon: Container(
-                        padding: EdgeInsets.symmetric(vertical: 14),
-                        height: 40,
-                        child: Image.asset(
-                          AppAssets.mailIcon,
-                          height: 20,
-                          fit: BoxFit.contain,
-                        ),
-                      ),
-                      controller: loginProvider.emailController,
-                      validator: (val) {
-                        if ((val ?? "").isEmpty) {
-                          return "Please enter your email";
-                        }
-                        if (!RegExp(
-                            r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$')
-                            .hasMatch(val!)) {
-                          return "Please enter a valid email";
-                        }
-                        return null;
-                      },
-                    ),
-                    // Password
-                    BahamasTextFormField(
-                      label: "Enter Password",
-                      hintText: "Enter your password",
-                      // inputFormatters: [LengthLimitingTextInputFormatter(25)],
-                      inputFormatters: [
-                FilteringTextInputFormatter.allow(
-                RegExp(r'[a-zA-Z0-9@._-]')),
-                ],
-                      isPassword: true,
-                      obscureText: loginProvider.isPasswordObscured,
-                      onVisibilityIconTap: () {
-                        loginProvider.togglePasswordVisibility();
-                      },
-                      validator: (val) {
-                        if (val!.isEmpty) {
-                          return "Please enter password";
-                        }
-                        if (val.length <7) {
-                          return "Password must be at least 8 characters";
-                        }
-                        return null;
-                      },
-                      prefixIcon: Container(
-                        padding: EdgeInsets.symmetric(vertical: 14),
-                        height: 40,
-                        child: Image.asset(
-                          AppAssets.lockIcon,
-                          height: 20,
-                          fit: BoxFit.contain,
-                        ),
-                      ),
-                      controller: loginProvider.passwordController,
-                    ),
-                    hSizedBox,
-                    Row(
+            key: signInKey,
+            child:
+                Consumer<LoginProvider>(builder: (context, loginProvider, _) {
+              return ListView(
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.all(15.0),
+                    child: Column(
                       children: [
-                        Expanded(
-                          child: Row(
-                            children: [
-                              Checkbox(
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(4.0),
-                                ),
-                                side: BorderSide(
-                                  color: AppColors.black,
-                                  width: 1.5,
-                                ),
-                                activeColor: AppColors.primary,
-                                value: sp?.getBool(LocalConfig.isRememberMeChecked) ?? false,
-                                onChanged: (bool? value) {
-                                  loginProvider.toggleRememberMe(value!);
-                                  log(sp!.getBool(LocalConfig.isRememberMeChecked).toString());
-                                  // authProvider.agreeTermsCPP();
-                                },
-                                materialTapTargetSize:
-                                    MaterialTapTargetSize.shrinkWrap,
-                              ),
-                              BahamasTextWidget(
-                                text: "Remember me",
-                                fontSize: 12,
-                                fontWeight: FontWeight.w500,
-                              ),
-                            ],
+                        hSizedBox3,
+                        Container(
+                          height: 100,
+                          width: 100,
+                          padding: EdgeInsets.symmetric(horizontal: 25),
+                          decoration: const BoxDecoration(
+                              shape: BoxShape.circle, color: AppColors.primary),
+                          child: Image.asset(
+                            AppAssets.logoWhite,
+                            height: 70,
                           ),
                         ),
-                        InkWell(
-                          onTap: () {
-                            Navigator.pushNamed(
-                              context,
-                              AppRoutes.forgotPassword,
-                            );
+                        hSizedBox1,
+                        BahamasTextWidget(
+                          text: "Sign In",
+                          fontSize: 30,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.blackBlue,
+                        ),
+                        hSizedBox2,
+                        BahamasTextWidget(
+                          text:
+                              "Get ready to unlock a world of possibilities, Sign in to your account now",
+                          fontSize: 14.sp,
+                          fontWeight: FontWeight.w400,
+                          color: AppColors.grey,
+                        ),
+                        hSizedBox2,
+                        // Email
+                        BahamasTextFormField(
+                          label: "Email Address",
+                          hintText: "Enter Email address",
+                          keyboardType: TextInputType.emailAddress,
+                          inputFormatters: [
+                            LengthLimitingTextInputFormatter(25)
+                          ],
+                          prefixIcon: Container(
+                            padding: EdgeInsets.symmetric(vertical: 14),
+                            height: 40,
+                            child: Image.asset(
+                              AppAssets.mailIcon,
+                              height: 20,
+                              fit: BoxFit.contain,
+                            ),
+                          ),
+                          controller: loginProvider.emailController,
+                          validator: (val) {
+                            if ((val ?? "").isEmpty) {
+                              return "Please enter your email";
+                            }
+                            if (!RegExp(
+                                    r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$')
+                                .hasMatch(val!)) {
+                              return "Please enter a valid email";
+                            }
+                            return null;
                           },
-                          child: BahamasTextWidget(
-                            text: "Forgot Password",
-                            decoration: TextDecoration.underline,
-                            fontSize: 13,
-                            fontWeight: FontWeight.w600,
+                        ),
+                        // Password
+                        BahamasTextFormField(
+                          label: "Enter Password",
+                          hintText: "Enter your password",
+                          // inputFormatters: [LengthLimitingTextInputFormatter(25)],
+                          inputFormatters: [
+                            FilteringTextInputFormatter.allow(
+                                RegExp(r'[a-zA-Z0-9@._-]')),
+                          ],
+                          isPassword: true,
+                          obscureText: loginProvider.isPasswordObscured,
+                          onVisibilityIconTap: () {
+                            loginProvider.togglePasswordVisibility();
+                          },
+                          validator: (val) {
+                            if (val!.isEmpty) {
+                              return "Please enter password";
+                            }
+                            if (val.length < 7) {
+                              return "Password must be at least 8 characters";
+                            }
+                            return null;
+                          },
+                          prefixIcon: Container(
+                            padding: EdgeInsets.symmetric(vertical: 14),
+                            height: 40,
+                            child: Image.asset(
+                              AppAssets.lockIcon,
+                              height: 20,
+                              fit: BoxFit.contain,
+                            ),
                           ),
-                        )
-                      ],
-                    ),
-                    hSizedBox2,
-                    Container(
-                      child:loginProvider.isLoading ? CircularProgressIndicator():
-                      BahamasButton(
-                        height: 60,
-                        radius: BorderRadius.circular(98),
-                        width: MediaQuery.of(context).size.width,
-                        onTap: () async {
-                          log("log in pressed");
-                          FocusManager.instance.primaryFocus
-                              ?.unfocus();
+                          controller: loginProvider.passwordController,
+                        ),
+                        hSizedBox,
+                        Row(
+                          children: [
+                            Expanded(
+                              child: Row(
+                                children: [
+                                  Checkbox(
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(4.0),
+                                    ),
+                                    side: BorderSide(
+                                      color: AppColors.black,
+                                      width: 1.5,
+                                    ),
+                                    activeColor: AppColors.primary,
+                                    value: sp?.getBool(
+                                            LocalConfig.isRememberMeChecked) ??
+                                        false,
+                                    onChanged: (bool? value) {
+                                      loginProvider.toggleRememberMe(value!);
+                                      log(sp!
+                                          .getBool(
+                                              LocalConfig.isRememberMeChecked)
+                                          .toString());
+                                      // authProvider.agreeTermsCPP();
+                                    },
+                                    materialTapTargetSize:
+                                        MaterialTapTargetSize.shrinkWrap,
+                                  ),
+                                  BahamasTextWidget(
+                                    text: "Remember me",
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w500,
+                                  ),
+                                ],
+                              ),
+                            ),
+                            InkWell(
+                              onTap: () {
+                                Navigator.pushNamed(
+                                  context,
+                                  AppRoutes.forgotPassword,
+                                );
+                              },
+                              child: BahamasTextWidget(
+                                text: "Forgot Password",
+                                decoration: TextDecoration.underline,
+                                fontSize: 13,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            )
+                          ],
+                        ),
+                        hSizedBox2,
+                        Container(
+                          child: loginProvider.isLoading
+                              ? CircularProgressIndicator()
+                              : BahamasButton(
+                                  height: 60,
+                                  radius: BorderRadius.circular(98),
+                                  width: MediaQuery.of(context).size.width,
+                                  onTap: () async {
+                                    log("log in pressed");
+                                    FocusManager.instance.primaryFocus
+                                        ?.unfocus();
 
-                          if(signInKey.currentState!.validate()){
-                            await loginProvider.login(context);
-                          }
+                                    if (signInKey.currentState!.validate()) {
+                                      await loginProvider.login(context);
+                                    }
+                                  },
+                                  buttonText: "Log In",
+                                ),
+                        ),
 
-
-
-
-                        },
-                        buttonText: "Log In",
-                      ) ,
-                    ),
-
-
-
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
 //                         hSizedBox2,
 //                         Center(
 //                           child: InkWell(
@@ -277,45 +275,49 @@ keyboardType: TextInputType.emailAddress,
 //                             ),
 //                           ),
 //                         ),
-                        hSizedBox2,
-                        Center(
-                          child: RichText(
-                              text: TextSpan(children: [
-                            TextSpan(
-                                text: "Don’t have an account? ",
-                                style: GoogleFonts.montserrat(
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.w400,
-                                    color: AppColors.black,
-                                    height: 1.5)),
-                            TextSpan(
-                                text: "Sign Up",
-                                style: GoogleFonts.montserrat(
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.w700,
-                                    color: AppColors.black,
-                                    height: 1.5),
-                                recognizer: TapGestureRecognizer()
-                                  ..onTap = () {
-                                    Navigator.pushNamed(
-                                      context,
-                                      AppRoutes.signup,
-                                    ).then((value) {
-                                      signInKey.currentState?.reset();
-                                      loginProvider.emailController.clear();
-                                      loginProvider.passwordController.clear();
-                                    },);
-                                  }),
-                          ])),
-                        ),
+                            hSizedBox2,
+                            Center(
+                              child: RichText(
+                                  text: TextSpan(children: [
+                                TextSpan(
+                                    text: "Don’t have an account? ",
+                                    style: GoogleFonts.montserrat(
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.w400,
+                                        color: AppColors.black,
+                                        height: 1.5)),
+                                TextSpan(
+                                    text: "Sign Up",
+                                    style: GoogleFonts.montserrat(
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.w700,
+                                        color: AppColors.black,
+                                        height: 1.5),
+                                    recognizer: TapGestureRecognizer()
+                                      ..onTap = () {
+                                        Navigator.pushNamed(
+                                          context,
+                                          AppRoutes.signup,
+                                        ).then(
+                                          (value) {
+                                            signInKey.currentState?.reset();
+                                            loginProvider.emailController
+                                                .clear();
+                                            loginProvider.passwordController
+                                                .clear();
+                                          },
+                                        );
+                                      }),
+                              ])),
+                            ),
+                          ],
+                        )
                       ],
-                    )
-                  ],
-                ),
-              )
-            ],
-          );}
-        ));
+                    ),
+                  )
+                ],
+              );
+            }));
       }),
     );
   }

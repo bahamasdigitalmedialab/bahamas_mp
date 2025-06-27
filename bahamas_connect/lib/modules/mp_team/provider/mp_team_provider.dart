@@ -13,51 +13,61 @@ import '../mp_team_list_model.dart';
 import 'package:flutter/material.dart';
 
 import 'mp_team_add_edit_model.dart';
+
 class MpTeamProvider with ChangeNotifier {
   final filterKeyController = TextEditingController();
   final List<String> memberRole = [
-    'Forum Manager', 'Issue Manager', 'Message Access',
-    'Manage Events & Projects', 'Manage Polls & Surveys',
-    'Manage Policy Change', 'Manage Notifications', 'Access Analytics'
+    'Forum Manager',
+    'Issue Manager',
+    'Message Access',
+    'Manage Events & Projects',
+    'Manage Polls & Surveys',
+    'Manage Policy Change',
+    'Manage Notifications',
+    'Access Analytics'
   ];
   final TextEditingController nameController = TextEditingController();
   final TextEditingController emailController = TextEditingController();
   final TextEditingController roleController = TextEditingController();
-  MultiSelectController<String> roleMultiSelectController = MultiSelectController([]);
+  MultiSelectController<String> roleMultiSelectController =
+      MultiSelectController([]);
 
-emptyController(){
-      log("Clear Controller Called");
-     nameController.text = "";
-     roleController.text = "";
+  emptyController() {
+    log("Clear Controller Called");
+    nameController.text = "";
+    roleController.text = "";
     emailController.text = '';
     notifyListeners();
-}
-clearController(){
-  log("Clear Controller Called");
- nameController.clear();
+  }
 
-  roleController.clear();
+  clearController() {
+    log("Clear Controller Called");
+    nameController.clear();
 
-emailController.clear();
+    roleController.clear();
 
-notifyListeners();
-}
+    emailController.clear();
+
+    notifyListeners();
+  }
+
   bool _isLoading = false;
   bool get isLoading => _isLoading;
-  setLoading(bool value){
+  setLoading(bool value) {
     _isLoading = value;
     notifyListeners();
   }
-setSelectedValue(dynamic value){
-  selectedMultiRole = roleMultiSelectController.value;
-  notifyListeners();
-}
+
+  setSelectedValue(dynamic value) {
+    selectedMultiRole = roleMultiSelectController.value;
+    notifyListeners();
+  }
 
   String assignToId = '';
   String selectedRole = '';
   List<String> selectedMultiRole = [];
 
-  bool isDeleted  = false;
+  bool isDeleted = false;
 
   MpTeamListModel? _mpTeamList;
   MpTeamListModel? get mpTeamList => _mpTeamList;
@@ -69,48 +79,46 @@ setSelectedValue(dynamic value){
   MpTeamListModel? get filteredMpTeamList => _filteredMpTeamList;
 
   final MpteamRepo authRepo = MpteamRepo();
-setIsDeleted(bool value){
-  isDeleted = value;
-}
+  setIsDeleted(bool value) {
+    isDeleted = value;
+  }
+
   Future<void> fetchMpTeam() async {
     if (_isLoading) return;
-setLoading(true);
-
+    setLoading(true);
 
     final result = await MpteamRepo().fetchMpTeamList();
-
 
     if (result != null && result.status == 200) {
       _mpTeamList = result;
       _filteredMpTeamList = result;
-setLoading(false);
-notifyListeners();
-    }
-     else {
+      setLoading(false);
+      notifyListeners();
+    } else {
       Utils.toastMessage("Failed to load MP team");
       setLoading(false);
-
     }
 
     notifyListeners();
   }
 
   void memberList() {
-log("this is member list Function");
-    _teamMemberList = _mpTeamList!.data.docs
-        .where((member) => member.isActive)
-        .toList();
+    log("this is member list Function");
+    _teamMemberList =
+        _mpTeamList!.data.docs.where((member) => member.isActive).toList();
     log("this is first member name ==> ${_teamMemberList[0].name}");
     notifyListeners();
   }
-  void filterByRole() {
 
+  void filterByRole() {
     _filteredByRole = _mpTeamList!.data.docs
-        .where((member) => member.roles.contains("Issue Manager") && member.isActive)
+        .where((member) =>
+            member.roles.contains("Issue Manager") && member.isActive)
         .toList();
     log(_filteredByRole[0].name);
     notifyListeners();
   }
+
   // Future<void> fetchMpTeam() async {
   //   if (_isLoading) return;
   //
@@ -132,16 +140,25 @@ log("this is member list Function");
   // }
   void filterMembers(String query) {
     if (_mpTeamList == null) return;
-log("$_mpTeamList");
+    log("$_mpTeamList");
     if (query.isEmpty) {
       _filteredMpTeamList = _mpTeamList; // Reset to full list
     } else {
       final allMembers = _mpTeamList!.data.docs;
       final filteredList = allMembers
-          .where((member) =>member.roles.toList().where((element) => element.toLowerCase().contains(query.toLowerCase()),).toList().isNotEmpty||
-      member.name.toLowerCase().contains(query.toLowerCase()) || member.roles.toList().contains(query.toLowerCase()) ||
-          member.email.toLowerCase().contains(query.toLowerCase()) ||member.email.toLowerCase().contains(query.toLowerCase())
-      )
+          .where((member) =>
+              member.roles
+                  .toList()
+                  .where(
+                    (element) =>
+                        element.toLowerCase().contains(query.toLowerCase()),
+                  )
+                  .toList()
+                  .isNotEmpty ||
+              member.name.toLowerCase().contains(query.toLowerCase()) ||
+              member.roles.toList().contains(query.toLowerCase()) ||
+              member.email.toLowerCase().contains(query.toLowerCase()) ||
+              member.email.toLowerCase().contains(query.toLowerCase()))
           .toList();
 
       _filteredMpTeamList = MpTeamListModel(
@@ -164,6 +181,7 @@ log("$_mpTeamList");
 
     notifyListeners();
   }
+
   Future<void> deleteTeamMember(String memberId) async {
     // if (_isLoading) return;
     //
@@ -176,16 +194,16 @@ log("$_mpTeamList");
 
     if (result?.status == 200 && result?.statusText == "SUCCESS") {
       fetchMpTeam();
-setIsDeleted(true);
-notifyListeners();
+      setIsDeleted(true);
+      notifyListeners();
       Utils.greentoastMessage("Member Successfully Deleted");
-
     } else {
       Utils.toastMessage("Failed to Delete Member");
     }
 
     notifyListeners();
   }
+
   //Team Member Status Active - Deactivate
   Future<void> memberStatusChange(String memberId) async {
     // if (_isLoading) return;
@@ -199,7 +217,8 @@ notifyListeners();
 
     if (result?.status == 200 && result?.statusText == "SUCCESS") {
       fetchMpTeam();
-       CustomSnackbar.greenShowSnackBar('', "Member Status Successfully Changed");
+      CustomSnackbar.greenShowSnackBar(
+          '', "Member Status Successfully Changed");
       // Utils.toastMessage();
     } else {
       Utils.toastMessage("Failed to Change Status");
@@ -207,6 +226,7 @@ notifyListeners();
 
     notifyListeners();
   }
+
   //Add or Edit Mp Team Member
   Future<void> addTeamMember(MpTeamAddEditModel model) async {
     final apiService = NetworkApiService();
@@ -214,7 +234,7 @@ notifyListeners();
 
     final result = await MpteamRepo().addMpTeamMember(model);
 
-    if (result != null && result.statusText == "SUCCESS" ) {
+    if (result != null && result.statusText == "SUCCESS") {
       // CustomSnackbar.greenShowSnackBar('', result.statusText);
 
       // Utils.toastMessage(result.statusText );
@@ -222,27 +242,24 @@ notifyListeners();
       roleController.clear();
       emailController.clear();
 
-
       // Optionally refresh list
 
       notifyListeners();
       setLoading(false);
-      await fetchMpTeam().then((value) => Navigator.pop(navKey.currentContext!),);
-
-
-
+      await fetchMpTeam().then(
+        (value) => Navigator.pop(navKey.currentContext!),
+      );
     } else {
       setLoading(false);
-
-      Utils.toastMessage(result?.statusText ?? "Failed to save member");
     }
-notifyListeners();
+    notifyListeners();
   }
-  Future<void> editTeamMember(MpTeamAddEditModel model,memberId) async {
+
+  Future<void> editTeamMember(MpTeamAddEditModel model, memberId) async {
     setLoading(true);
     final apiService = NetworkApiService();
 
-    final result = await MpteamRepo().editMpTeamMember(model , memberId);
+    final result = await MpteamRepo().editMpTeamMember(model, memberId);
 
     if (result != null && result.statusText == "SUCCESS") {
       Utils.greentoastMessage("Successfully Updated Team Member");
@@ -259,7 +276,6 @@ notifyListeners();
     } else {
       Utils.toastMessage(result?.statusText ?? "Failed to save member");
       setLoading(false);
-
     }
     notifyListeners();
   }

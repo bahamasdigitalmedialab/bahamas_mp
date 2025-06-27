@@ -33,6 +33,7 @@ class PolicyDetailModel {
     };
   }
 }
+
 class PolicyDetailData {
   final String id;
   final String title;
@@ -86,7 +87,9 @@ class PolicyDetailData {
       createdAt: json['created_at'] ?? "",
       updatedAt: json['updated_at'] ?? "",
       effectiveDate: json['effective_date'] ?? "",
-      userId: json['user_id'] != null ? UserDetail.fromJson(json['user_id']) : UserDetail.empty(),
+      userId: json['user_id'] != null
+          ? UserDetail.fromJson(json['user_id'])
+          : UserDetail.empty(),
       v: json['__v'] ?? 0,
     );
   }
@@ -111,6 +114,7 @@ class PolicyDetailData {
     };
   }
 }
+
 class UserDetail {
   final String id;
   final String name;

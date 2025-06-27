@@ -31,24 +31,25 @@ class _AddNewPollScreenState extends State<AddNewSurveyScreen> {
   @override
   void initState() {
     // TODO: implement initState
-    final pollProvider = Provider.of<PollsAndSurveysProvider>(context,listen: false);
+    final pollProvider =
+        Provider.of<PollsAndSurveysProvider>(context, listen: false);
     pollProvider.clearOptions();
 
     super.initState();
-
   }
+
   @override
   Widget build(BuildContext context) {
     // final provider = context.watch<PollsAndSurveysProvider>();
 
-
     return Scaffold(
       appBar: CommonAppbar(title: 'Add new Survey'),
-      body: SingleChildScrollView(
-          child: Consumer<PollsAndSurveysProvider>(builder: (context, provider, child) {
-            if(provider.isLoading)
-           {  return CircularProgressIndicator(); }
-            else{return   Padding(
+      body: SingleChildScrollView(child: Consumer<PollsAndSurveysProvider>(
+        builder: (context, provider, child) {
+          if (provider.isLoading) {
+            return CircularProgressIndicator();
+          } else {
+            return Padding(
               padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 20.h),
               child: Form(
                 key: _formKeySurvey,
@@ -65,29 +66,40 @@ class _AddNewPollScreenState extends State<AddNewSurveyScreen> {
                     BahamasTextFormField(
                       label: "Small Description",
                       hintText: "Enter small Description",
-
                       controller: provider.descriptionController,
                       maxLines: 5,
                       inputFormatters: [LengthLimitingTextInputFormatter(250)],
                       onChanged: (val) {
-                        context.read<PollsAndSurveysProvider>().descriptionMethodCall();
+                        context
+                            .read<PollsAndSurveysProvider>()
+                            .descriptionMethodCall();
                       },
-                      contentPadding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 7.h),
+                      contentPadding:
+                          EdgeInsets.symmetric(horizontal: 10.w, vertical: 7.h),
                     ),
                     SizedBox(height: 10.h),
                     Align(
                       alignment: Alignment.centerRight,
                       child: Consumer<PollsAndSurveysProvider>(
-                        builder: (BuildContext context, controller, Widget? child) =>
-                            Text("${controller.textCount}/250", style: GoogleFonts.montserrat(fontSize: 13.sp, fontWeight: FontWeight.w500, color: AppColors.grey)),
+                        builder:
+                            (BuildContext context, controller, Widget? child) =>
+                                Text("${controller.textCount}/250",
+                                    style: GoogleFonts.montserrat(
+                                        fontSize: 13.sp,
+                                        fontWeight: FontWeight.w500,
+                                        color: AppColors.grey)),
                       ),
                     ),
                     SizedBox(height: 20.h),
-                    BahamasTextWidget(text: "Select Question Type",
-                        color: AppColors.blackBlue, fontSize: 14.sp, fontWeight: FontWeight.w600),
+                    BahamasTextWidget(
+                        text: "Select Question Type",
+                        color: AppColors.blackBlue,
+                        fontSize: 14.sp,
+                        fontWeight: FontWeight.w600),
                     SizedBox(height: 10.h),
                     Consumer<PollsAndSurveysProvider>(
-                      builder: (BuildContext context, controller, Widget? child) {
+                      builder:
+                          (BuildContext context, controller, Widget? child) {
                         return Container(
                           decoration: BoxDecoration(
                             color: AppColors.white,
@@ -105,24 +117,25 @@ class _AddNewPollScreenState extends State<AddNewSurveyScreen> {
                             child: DropdownButton(
                               hint: Text('Question Types'),
                               isExpanded: true,
-
                               underline: SizedBox(),
                               value: controller.questionType,
-                              icon: Icon(Icons.keyboard_arrow_down_outlined, color: AppColors.blackBlue, size: 27.r),
-
+                              icon: Icon(Icons.keyboard_arrow_down_outlined,
+                                  color: AppColors.blackBlue, size: 27.r),
                               items: controller.questionTypeList.map((area) {
-
                                 return DropdownMenuItem(
-
                                     value: area,
                                     child: Text(
                                       area.toString(),
-                                      style: GoogleFonts.montserrat(fontSize: 14.sp, fontWeight: FontWeight.w500, color: AppColors.blackBlue),
+                                      style: GoogleFonts.montserrat(
+                                          fontSize: 14.sp,
+                                          fontWeight: FontWeight.w500,
+                                          color: AppColors.blackBlue),
                                     ));
                               }).toList(),
                               onChanged: (value) {
                                 log("this is new value ==> $value");
-                                controller.changeQueType((value ?? "").toString());
+                                controller
+                                    .changeQueType((value ?? "").toString());
                               },
                             ),
                           ),
@@ -132,135 +145,172 @@ class _AddNewPollScreenState extends State<AddNewSurveyScreen> {
                     SizedBox(height: 20.h),
 
                     if (provider.questionType != "Text")
-                      Consumer<PollsAndSurveysProvider>(builder: (context, pollsAndSurveysProvider, child) {
-                        return Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
+                      Consumer<PollsAndSurveysProvider>(
+                        builder: (context, pollsAndSurveysProvider, child) {
+                          return Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Row(
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
+                                children: [
+                                  BahamasTextWidget(
+                                      text: "Add Questions",
+                                      color: AppColors.blackBlue,
+                                      fontSize: 14.sp,
+                                      fontWeight: FontWeight.w600),
+                                  InkWell(
+                                      onTap: () {
+                                        if (provider.questionController.text
+                                            .trim()
+                                            .isEmpty) {
+                                          Utils.toastMessage(
+                                              "Please enter a question");
+                                          return;
+                                        }
 
-                                BahamasTextWidget(text: "Add Questions",
-                                    color: AppColors.blackBlue, fontSize: 14.sp, fontWeight: FontWeight.w600),
-                                InkWell(
-                                    onTap: () {
-                                      if (provider.questionController.text.trim().isEmpty) {
-                                        Utils.toastMessage("Please enter a question");
-                                        return;
-                                      }
+                                        if (provider.questionType !=
+                                                "FreeText" &&
+                                            provider.options.length < 2) {
+                                          Utils.toastMessage(
+                                              "Please add at least two options");
+                                          return;
+                                        }
+                                        if (provider.questionType?.isEmpty ??
+                                            true) {
+                                          Utils.toastMessage(
+                                              "Please Select Question Type");
+                                          return;
+                                        } else {
+                                          final questionId = DateTime.now()
+                                              .millisecondsSinceEpoch
+                                              .toString();
 
-                                      if (provider.questionType != "FreeText" && provider.options.length < 2) {
-                                        Utils.toastMessage("Please add at least two options");
-                                        return;
-                                      }
-                                       if(provider.questionType?.isEmpty ?? true){
-                                        Utils.toastMessage("Please Select Question Type");
-                                        return;
-                                      }else{
-                                         final questionId = DateTime.now().millisecondsSinceEpoch.toString();
+                                          final newQuestion =
+                                              CreatedPollQuestion(
+                                                  id: questionId,
+                                                  text: provider
+                                                      .questionController.text,
+                                                  type: provider.questionType ??
+                                                      "SingleChoice",
+                                                  options: provider.options);
+                                          log("this is new question ==> $newQuestion");
+                                          pollsAndSurveysProvider
+                                              .addQuestion(newQuestion);
 
-                                         final newQuestion = CreatedPollQuestion(
-                                             id: questionId,
-                                             text: provider.questionController.text,
-                                             type: provider.questionType ?? "SingleChoice",
-                                             options: provider.options
-                                         );
-                                         log("this is new question ==> $newQuestion");
-                                         pollsAndSurveysProvider.addQuestion(newQuestion);
+                                          pollsAndSurveysProvider
+                                              .questionController
+                                              .clear();
+                                          pollsAndSurveysProvider
+                                              .optionsClear();
+                                          pollsAndSurveysProvider
+                                              .setQuestionType("SingleChoice");
+                                        }
+                                        // provider.questions.clear();
 
-                                         pollsAndSurveysProvider.questionController.clear();
-                                         pollsAndSurveysProvider.optionsClear();
-                                         pollsAndSurveysProvider.setQuestionType("SingleChoice");
-                                       }
-                                      // provider.questions.clear();
+                                        // provider.addOption(provider.optionController.text.trim());
+                                        // provider.optionController.clear();
+                                        // provider.questionController.clear();
+                                        // provider.clearOptions();
+                                        // provider.setQuestionType("SingleChoice");
+                                        // context.read<PolicyProvider>().add();
+                                      },
+                                      child: Image.asset(
+                                          AppAssets.iconAddPrimaryColor,
+                                          height: 24.h,
+                                          width: 24.h)),
+                                ],
+                              ),
+                              SizedBox(height: 10.h),
+                              // BahamasButton(onTap: () {
+                              //
+                              //
+                              // }, buttonText: "question"),
+                              BahamasTextFormField(
+                                controller: provider.questionController,
+                                isValidator: false,
+                                hintText: "Add question",
+                              ),
+                              SizedBox(height: 10.h),
 
+                              Row(
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
+                                children: [
+                                  BahamasTextWidget(
+                                      text: "Add Options",
+                                      color: AppColors.blackBlue,
+                                      fontSize: 14.sp,
+                                      fontWeight: FontWeight.w600),
+                                  InkWell(
+                                      onTap: () {
+                                        if (provider.optionController.text
+                                            .trim()
+                                            .isEmpty) {
+                                          Utils.greentoastMessage(
+                                              "Please enter a option");
+                                          return;
+                                        }
+                                        provider.addOption(provider
+                                            .optionController.text
+                                            .trim());
+                                        provider.optionController.clear();
 
-                                      // provider.addOption(provider.optionController.text.trim());
-                                      // provider.optionController.clear();
-                                      // provider.questionController.clear();
-                                      // provider.clearOptions();
-                                      // provider.setQuestionType("SingleChoice");
-                                      // context.read<PolicyProvider>().add();
-                                    },
-                                    child: Image.asset(AppAssets.iconAddPrimaryColor, height: 24.h, width: 24.h)),
+                                        // context.read<PolicyProvider>().add();
+                                      },
+                                      child: Image.asset(
+                                          AppAssets.iconAddPrimaryColor,
+                                          height: 24.h,
+                                          width: 24.h))
+                                ],
+                              ),
+                              SizedBox(height: 10.h),
+                              BahamasTextFormField(
+                                isValidator: false,
+                                controller: provider.optionController,
+                                hintText: "Option",
+                              ),
+                              // Row(crossAxisAlignment: CrossAxisAlignment.center,
+                              //   children: [
+                              //     Expanded(
+                              //       child: BahamasTextFormField(
+                              //         isValidator: false,
+                              //         controller: provider.optionController,
+                              //         hintText: "Option",
+                              //         label: "Add Option",
+                              //       ),
+                              //     ),
+                              //     IconButton(
+                              //       icon: Icon(Icons.add_circle_outline, color: AppColors.primary),
+                              //       onPressed: () {
+                              //         provider.addOption(provider.optionController.text.trim());
+                              //         provider.optionController.clear();
+                              //       },
+                              //     ),
+                              //   ],
+                              // ),
 
-                              ],
-                            ),
-                            SizedBox(height: 10.h),
-                            // BahamasButton(onTap: () {
-                            //
-                            //
-                            // }, buttonText: "question"),
-                            BahamasTextFormField(
-                              controller: provider.questionController,
-                              isValidator: false,
-                              hintText: "Add question",
-                            ),
-                            SizedBox(height: 10.h),
-
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                BahamasTextWidget(
-                                    text: "Add Options", color: AppColors.blackBlue, fontSize: 14.sp, fontWeight: FontWeight.w600),
-                                InkWell(
-                                    onTap: () {
-                                      if (provider.optionController.text.trim().isEmpty) {
-                                        Utils.greentoastMessage("Please enter a option");
-                                        return;
-                                      }
-                                      provider.addOption(provider.optionController.text.trim());
-                                      provider.optionController.clear();
-
-                                      // context.read<PolicyProvider>().add();
-                                    },
-                                    child: Image.asset(AppAssets.iconAddPrimaryColor, height: 24.h, width: 24.h))
-                              ],
-                            ),
-                            SizedBox(height: 10.h),
-                            BahamasTextFormField(
-                              isValidator: false,
-                              controller: provider.optionController,
-                              hintText: "Option",
-                            ),
-                            // Row(crossAxisAlignment: CrossAxisAlignment.center,
-                            //   children: [
-                            //     Expanded(
-                            //       child: BahamasTextFormField(
-                            //         isValidator: false,
-                            //         controller: provider.optionController,
-                            //         hintText: "Option",
-                            //         label: "Add Option",
-                            //       ),
-                            //     ),
-                            //     IconButton(
-                            //       icon: Icon(Icons.add_circle_outline, color: AppColors.primary),
-                            //       onPressed: () {
-                            //         provider.addOption(provider.optionController.text.trim());
-                            //         provider.optionController.clear();
-                            //       },
-                            //     ),
-                            //   ],
-                            // ),
-
-                            Wrap(
-                              spacing: 8,
-                              children: provider.options.asMap().entries.map((entry) {
-                                int index = entry.key;
-                                String option = entry.value;
-                                return Chip(
-                                  label: Text(option),
-                                  onDeleted: () => provider.removeOption(index),
-                                );
-                              }).toList(),
-                            ),
-                          ],
-                        );
-                      },
-
+                              Wrap(
+                                spacing: 8,
+                                children: provider.options
+                                    .asMap()
+                                    .entries
+                                    .map((entry) {
+                                  int index = entry.key;
+                                  String option = entry.value;
+                                  return Chip(
+                                    label: Text(option),
+                                    onDeleted: () =>
+                                        provider.removeOption(index),
+                                  );
+                                }).toList(),
+                              ),
+                            ],
+                          );
+                        },
                       ),
-                    if(provider.questionType == "Text")
+                    if (provider.questionType == "Text")
                       Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         mainAxisAlignment: MainAxisAlignment.center,
@@ -268,22 +318,29 @@ class _AddNewPollScreenState extends State<AddNewSurveyScreen> {
                           Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
-                              BahamasTextWidget(text: "Add Questions", color: AppColors.blackBlue,
-                                  fontSize: 14.sp, fontWeight: FontWeight.w600),
+                              BahamasTextWidget(
+                                  text: "Add Questions",
+                                  color: AppColors.blackBlue,
+                                  fontSize: 14.sp,
+                                  fontWeight: FontWeight.w600),
                               InkWell(
                                   onTap: () {
-                                    if (provider.questionController.text.trim().isEmpty) {
-                                      Utils.toastMessage("Please enter a question");
+                                    if (provider.questionController.text
+                                        .trim()
+                                        .isEmpty) {
+                                      Utils.toastMessage(
+                                          "Please enter a question");
                                       return;
-                                    }
-                                    else{
-                                      final questionId = DateTime.now().millisecondsSinceEpoch.toString();
+                                    } else {
+                                      final questionId = DateTime.now()
+                                          .millisecondsSinceEpoch
+                                          .toString();
 
                                       final newQuestion = CreatedPollQuestion(
-                                          id: questionId,
-                                          text: provider.questionController.text,
-                                          type: provider.questionType ?? "SingleChoice",
-
+                                        id: questionId,
+                                        text: provider.questionController.text,
+                                        type: provider.questionType ??
+                                            "SingleChoice",
                                       );
                                       log("this is new question ==> $newQuestion");
                                       provider.addQuestion(newQuestion);
@@ -296,7 +353,10 @@ class _AddNewPollScreenState extends State<AddNewSurveyScreen> {
                                     // }
                                     // context.read<PolicyProvider>().add();
                                   },
-                                  child: Image.asset(AppAssets.iconAddPrimaryColor, height: 24.h, width: 24.h))
+                                  child: Image.asset(
+                                      AppAssets.iconAddPrimaryColor,
+                                      height: 24.h,
+                                      width: 24.h))
                             ],
                           ),
                           SizedBox(height: 10.h),
@@ -305,8 +365,6 @@ class _AddNewPollScreenState extends State<AddNewSurveyScreen> {
                             hintText: "Add question",
                           ),
                           SizedBox(height: 10.h),
-
-
                         ],
                       ),
 
@@ -345,26 +403,27 @@ class _AddNewPollScreenState extends State<AddNewSurveyScreen> {
                                 ],
                                 borderRadius: BorderRadius.circular(12),
                               ),
-
                               child: Padding(
                                 padding: EdgeInsets.all(16.w),
                                 child: Column(
-
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    Align(alignment: Alignment.topRight,
-                                      child:InkWell(
+                                    Align(
+                                      alignment: Alignment.topRight,
+                                      child: InkWell(
                                           onTap: () {
-                                            provider.removeQuestion(question.id);
-
+                                            provider
+                                                .removeQuestion(question.id);
                                           },
-                                          child: Icon(Icons.cancel_outlined)),),
+                                          child: Icon(Icons.cancel_outlined)),
+                                    ),
                                     Text(
                                       "Q: ${question.text}",
-                                      style: TextStyle(fontSize: 16.sp, fontWeight: FontWeight.bold),
+                                      style: TextStyle(
+                                          fontSize: 16.sp,
+                                          fontWeight: FontWeight.bold),
                                     ),
                                     SizedBox(height: 10.h),
-
                                     if (question.type == "FreeText")
                                       TextFormField(
                                         readOnly: true,
@@ -374,18 +433,21 @@ class _AddNewPollScreenState extends State<AddNewSurveyScreen> {
                                           border: OutlineInputBorder(),
                                         ),
                                       ),
-
                                     if (question.type != "FreeText")
                                       Column(
-
-                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
                                         children: [
-                                          Text("Options:", style: TextStyle(fontSize: 14.sp, fontWeight: FontWeight.w600)),
+                                          Text("Options:",
+                                              style: TextStyle(
+                                                  fontSize: 14.sp,
+                                                  fontWeight: FontWeight.w600)),
                                           SizedBox(height: 8.h),
                                           Wrap(
                                             spacing: 8,
                                             children: question.options
-                                                .map((option) => Chip(label: Text(option)))
+                                                .map((option) =>
+                                                    Chip(label: Text(option)))
                                                 .toList(),
                                           ),
                                         ],
@@ -406,7 +468,9 @@ class _AddNewPollScreenState extends State<AddNewSurveyScreen> {
                             readOnly: true,
                             isValidator: false,
                             label: "Launch Date",
-                            hintText:provider.launchDate.isNotEmpty ?provider.launchDate :  "Start" ,
+                            hintText: provider.launchDate.isNotEmpty
+                                ? provider.launchDate
+                                : "Start",
                             ontap: () async {
                               final selectedDate = await showDatePicker(
                                 context: context,
@@ -416,12 +480,14 @@ class _AddNewPollScreenState extends State<AddNewSurveyScreen> {
                               );
 
                               if (selectedDate != null) {
-                                provider.setLaunchDate(changeDateYMD(selectedDate.toString()));
+                                provider.setLaunchDate(
+                                    changeDateYMD(selectedDate.toString()));
                               }
                             },
                             suffixIcon: Padding(
                               padding: EdgeInsets.all(12.r),
-                              child: Image.asset(AppAssets.iconClock, height: 20.h, width: 20.w),
+                              child: Image.asset(AppAssets.iconClock,
+                                  height: 20.h, width: 20.w),
                             ),
                           ),
                         ),
@@ -432,7 +498,9 @@ class _AddNewPollScreenState extends State<AddNewSurveyScreen> {
                             label: "Closing Date",
                             readOnly: true,
                             isValidator: false,
-                            hintText:provider.closingDate.isNotEmpty ?provider.closingDate :  "End" ,
+                            hintText: provider.closingDate.isNotEmpty
+                                ? provider.closingDate
+                                : "End",
                             ontap: () async {
                               final selectedDate = await showDatePicker(
                                 context: context,
@@ -442,22 +510,29 @@ class _AddNewPollScreenState extends State<AddNewSurveyScreen> {
                               );
 
                               if (selectedDate != null) {
-                                provider.setClosingDate(changeDateYMD(selectedDate.toString()));
+                                provider.setClosingDate(
+                                    changeDateYMD(selectedDate.toString()));
                               }
                             },
                             suffixIcon: Padding(
                               padding: EdgeInsets.all(12.r),
-                              child: Image.asset(AppAssets.iconClock, height: 20.h, width: 20.w),
+                              child: Image.asset(AppAssets.iconClock,
+                                  height: 20.h, width: 20.w),
                             ),
                           ),
                         ),
                       ],
                     ),
                     SizedBox(height: 20.h),
-                    BahamasTextWidget(text: "Show Results", color: AppColors.blackBlue, fontSize: 14.sp, fontWeight: FontWeight.w600),
+                    BahamasTextWidget(
+                        text: "Show Results",
+                        color: AppColors.blackBlue,
+                        fontSize: 14.sp,
+                        fontWeight: FontWeight.w600),
                     SizedBox(height: 10.h),
                     Consumer<PollsAndSurveysProvider>(
-                      builder: (BuildContext context, controller, Widget? child) {
+                      builder:
+                          (BuildContext context, controller, Widget? child) {
                         return Container(
                           decoration: BoxDecoration(
                             color: AppColors.white,
@@ -477,17 +552,22 @@ class _AddNewPollScreenState extends State<AddNewSurveyScreen> {
                               isExpanded: true,
                               underline: SizedBox(),
                               value: controller.selectResult,
-                              icon: Icon(Icons.keyboard_arrow_down_outlined, color: AppColors.blackBlue, size: 27.r),
+                              icon: Icon(Icons.keyboard_arrow_down_outlined,
+                                  color: AppColors.blackBlue, size: 27.r),
                               items: controller.resultList.map((area) {
                                 return DropdownMenuItem(
                                     value: area,
                                     child: Text(
                                       area.toString(),
-                                      style: GoogleFonts.montserrat(fontSize: 14.sp, fontWeight: FontWeight.w500, color: AppColors.blackBlue),
+                                      style: GoogleFonts.montserrat(
+                                          fontSize: 14.sp,
+                                          fontWeight: FontWeight.w500,
+                                          color: AppColors.blackBlue),
                                     ));
                               }).toList(),
                               onChanged: (value) {
-                                controller.checkResult((value ?? "").toString());
+                                controller
+                                    .checkResult((value ?? "").toString());
                               },
                             ),
                           ),
@@ -495,36 +575,32 @@ class _AddNewPollScreenState extends State<AddNewSurveyScreen> {
                       },
                     ),
                     SizedBox(height: 30.h),
-                    provider.buttonLoading ? Center(child: CircularProgressIndicator(),): BahamasButton(
-                        textStyle: GoogleFonts.montserrat(
-                          color: AppColors.white,
-                          fontWeight: FontWeight.w700,
-                          fontSize: 16.sp,
-                        ),
-                        radius: BorderRadius.circular(100.r),
-                        onTap: () {
-                          if(_formKeySurvey.currentState?.validate() ?? false){
-                            if(provider.selectResult?.isEmpty ?? true){
-
-Utils.greentoastMessage("Please Select Show Results Value");
-                            }else{
-                              provider.createPoll("Survey");
-                            }
-
-                          }
-
-                // provider.valiator() ?Utils.greentoastMessage("Validate") : ("Not Validate");
-                        },
-                        buttonText: 'Launch'),
+                    provider.buttonLoading
+                        ? Center(
+                            child: CircularProgressIndicator(),
+                          )
+                        : BahamasButton(
+                            textStyle: GoogleFonts.montserrat(
+                              color: AppColors.white,
+                              fontWeight: FontWeight.w700,
+                              fontSize: 16.sp,
+                            ),
+                            radius: BorderRadius.circular(100.r),
+                            onTap: () {
+                              if (_formKeySurvey.currentState?.validate() ??
+                                  false) {
+                                provider.createPoll("Survey");
+                              }
+                            },
+                            buttonText: 'Launch'),
                     SizedBox(height: 40.h),
                   ],
                 ),
               ),
-            );}
-
-          },)
-
-      ),
+            );
+          }
+        },
+      )),
     );
   }
 }

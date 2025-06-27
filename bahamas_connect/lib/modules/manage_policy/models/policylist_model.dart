@@ -14,6 +14,7 @@ class PolicyListModel {
   });
 
   factory PolicyListModel.fromJson(Map<String, dynamic> json) {
+    print(json['data']['docs'].first);
     return PolicyListModel(
       status: json['status'],
       statusText: json['statusText'],
@@ -33,6 +34,7 @@ class PolicyListModel {
     };
   }
 }
+
 class PolicyListData {
   final List<PolicyItem> docs;
   final int totalDocs;
@@ -60,7 +62,8 @@ class PolicyListData {
 
   factory PolicyListData.fromJson(Map<String, dynamic> json) {
     var docList = json['docs'] as List?;
-    List<PolicyItem> policies = docList?.map((item) => PolicyItem.fromJson(item)).toList() ?? [];
+    List<PolicyItem> policies =
+        docList?.map((item) => PolicyItem.fromJson(item)).toList() ?? [];
 
     return PolicyListData(
       docs: policies,
@@ -91,6 +94,7 @@ class PolicyListData {
     };
   }
 }
+
 class PolicyItem {
   final String id;
   final String title;
@@ -144,7 +148,9 @@ class PolicyItem {
       createdAt: json['created_at'] ?? "",
       updatedAt: json['updated_at'] ?? "",
       effectiveDate: json['effective_date'] ?? "",
-      userId: json['user_id'] != null ? UserDetail.fromJson(json['user_id']) : UserDetail.empty(),
+      userId: json['user_id'] != null
+          ? UserDetail.fromJson(json['user_id'])
+          : UserDetail.empty(),
       v: json['__v'] ?? 0,
     );
   }
@@ -169,6 +175,7 @@ class PolicyItem {
     };
   }
 }
+
 class UserDetail {
   final String id;
   final String name;

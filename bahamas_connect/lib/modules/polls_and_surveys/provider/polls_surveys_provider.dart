@@ -20,13 +20,12 @@ class PollsAndSurveysProvider with ChangeNotifier {
   final TextEditingController questionController = TextEditingController();
   final TextEditingController optionController = TextEditingController();
   final TextEditingController pollNameController = TextEditingController();
-String pollSurveyId = "";
+  String pollSurveyId = "";
 
   String _launchDate = "";
-TextEditingController launchTimePoll = TextEditingController();
-TextEditingController closeTimePoll = TextEditingController();
+  TextEditingController launchTimePoll = TextEditingController();
+  TextEditingController closeTimePoll = TextEditingController();
   String _closingDate = "";
-
 
   String get launchDate => _launchDate;
   String get closingDate => _closingDate;
@@ -40,59 +39,60 @@ TextEditingController closeTimePoll = TextEditingController();
     _closingDate = value;
     notifyListeners();
   }
-valiator(){
-    if(pollNameController.text.trim().isEmpty){
+
+  valiator() {
+    if (pollNameController.text.trim().isEmpty) {
       Utils.toastMessage("Enter Poll Name");
-    }else   if(descriptionController.text.trim().isEmpty){
+    } else if (descriptionController.text.trim().isEmpty) {
       Utils.toastMessage("Enter A Description");
-    }else   if(questions.isEmpty){
+    } else if (questions.isEmpty) {
       Utils.toastMessage("Please Add At least One Question");
-    }
-    else if(_launchDate.isEmpty){
+    } else if (_launchDate.isEmpty) {
       Utils.toastMessage("Select A Launching Date");
-    } else if(_closingDate.isEmpty){
+    } else if (_closingDate.isEmpty) {
       Utils.toastMessage("Select A Closing Date");
     }
 
     return true;
-}
+  }
 
   bool _showResult = false;
-  bool get  showResult => _showResult;
+  bool get showResult => _showResult;
 
   bool _buttonLoading = false;
   bool get buttonLoading => false;
 
-  setShowResult(bool value){
+  setShowResult(bool value) {
     _showResult = value;
     notifyListeners();
   }
+
   int textCount = 0;
   void descriptionMethodCall() {
     textCount = descriptionController.text.length;
     notifyListeners();
   }
 
-
   // drop down Que type
-  List questionTypeList = ["SingleChoice","MultipleChoice","Text"];
+  List questionTypeList = ["SingleChoice", "MultipleChoice", "Text"];
 
   String? questionType;
-  void changeQueType(String que){
+  void changeQueType(String que) {
     questionType = que;
     notifyListeners();
   }
+
   // drop down result
-  List resultList = ["After Each Entry","after Closing date"];
+  List resultList = ["After Each Entry", "after Closing date"];
 
   String? selectResult;
-  void checkResult(String result1){
+  void checkResult(String result1) {
     selectResult = result1;
     notifyListeners();
   }
 
   // create polls screen
-  final Map<String,String> singleSelectAnswers = {};
+  final Map<String, String> singleSelectAnswers = {};
   final Map<String, List<String>> multiSelectAnswers = {};
   final Map<String, String> textAnswers = {};
 // final List<dynamic> singleQuestion = [];
@@ -125,7 +125,7 @@ valiator(){
     } else {
       list.add(index);
     }
-log(list.toString());
+    log(list.toString());
     multiSelectAnswers[questionId] = list; // Reassign updated list
     notifyListeners();
   }
@@ -134,26 +134,33 @@ log(list.toString());
     textAnswers[questionId] = answer;
     notifyListeners();
   }
-List<Map<String,dynamic>> userAns=[];
-  getGroupedAns(){
-    singleSelectAnswers.forEach((key,value){
-      userAns.removeWhere((element) => element['question_id']==key,);
-      userAns.add({"question_id":key.toString(),"selected_option":[value.toString()]});
+
+  List<Map<String, dynamic>> userAns = [];
+  getGroupedAns() {
+    singleSelectAnswers.forEach((key, value) {
+      userAns.removeWhere(
+        (element) => element['question_id'] == key,
+      );
+      userAns.add({
+        "question_id": key.toString(),
+        "selected_option": [value.toString()]
+      });
       notifyListeners();
     });
 
-
-    multiSelectAnswers.forEach((key,value){
-      userAns.removeWhere((element) => element['question_id']==key,);
-      userAns.add({"question_id":key.toString(),"selected_option":value});
+    multiSelectAnswers.forEach((key, value) {
+      userAns.removeWhere(
+        (element) => element['question_id'] == key,
+      );
+      userAns.add({"question_id": key.toString(), "selected_option": value});
       notifyListeners();
     });
-    textAnswers.forEach((key,value){
-      userAns.add({"question_id":key,"textResponse":value});
+    textAnswers.forEach((key, value) {
+      userAns.add({"question_id": key, "textResponse": value});
       notifyListeners();
     });
-
   }
+
   Map<String, dynamic> get userAnswers {
     final Map<String, dynamic> result = {};
 
@@ -183,6 +190,7 @@ List<Map<String,dynamic>> userAns=[];
 
     return result;
   }
+
   // List<Map<String, dynamic>> get formattedUserAnswers {
   //   final List<Map<String, dynamic>> result = [];
   //
@@ -219,62 +227,65 @@ List<Map<String,dynamic>> userAns=[];
   //   return result;
   // }
   int optionIndex = 0;
-  void updateOptionIndex(int index){
+  void updateOptionIndex(int index) {
     optionIndex = index;
     notifyListeners();
   }
+
   List<int> multiOptionIndex = [];
-  void updatemultiIndex(dynamic index){
-multiOptionIndex.contains(index) ?
-multiOptionIndex.remove(index) :    multiOptionIndex.add(index) ;
-notifyListeners();
+  void updatemultiIndex(dynamic index) {
+    multiOptionIndex.contains(index)
+        ? multiOptionIndex.remove(index)
+        : multiOptionIndex.add(index);
+    notifyListeners();
   }
 
   //polls & surveys filer
   String isSingleQue = "All";
-  void updateQueType(String type){
+  void updateQueType(String type) {
     isSingleQue = type;
     filteredPollsSurveys();
     notifyListeners();
   }
 
-  List categoryList = ["General Event","MP’s Public Appearance","Project"];
+  List categoryList = ["General Event", "MP’s Public Appearance", "Project"];
   String? category;
   void changeCategory(String categoryS) {
     category = categoryS;
     notifyListeners();
   }
+
   bool _isLoading = false;
-bool get isLoading => _isLoading;
-setLoading(bool value){
-  _isLoading = value;
-  notifyListeners();
+  bool get isLoading => _isLoading;
+  setLoading(bool value) {
+    _isLoading = value;
+    notifyListeners();
+  }
 
-}
+  int _questionIndex = 1;
+  int get questionIndex => _questionIndex;
+  resetQuestionIndex() {
+    _questionIndex = 1;
+    notifyListeners();
+  }
 
-int _questionIndex = 1;
-int get questionIndex => _questionIndex;
-resetQuestionIndex(){
-  _questionIndex  = 1;
-  notifyListeners();
-}
-incrementQueIndex(){
-  _questionIndex ++;
-  notifyListeners();
-}
-decrementQueIndex(){
-  if(questionIndex > 1)
-  {_questionIndex --;}
-  else return;
-  notifyListeners();
-}
+  incrementQueIndex() {
+    _questionIndex++;
+    notifyListeners();
+  }
 
+  decrementQueIndex() {
+    if (questionIndex > 1) {
+      _questionIndex--;
+    } else
+      return;
+    notifyListeners();
+  }
 
-setButtonLoading(bool value){
-  _buttonLoading = value;
-  notifyListeners();
-
-}
+  setButtonLoading(bool value) {
+    _buttonLoading = value;
+    notifyListeners();
+  }
 
   PollsAndSurveysData? _pollsModel;
   PollsAndSurveysData? get pollsModel => _pollsModel;
@@ -294,7 +305,6 @@ setButtonLoading(bool value){
 
   Map<String, String?> get validationErrors => _validationErrors;
 
-
   bool get allQuestionsAnswered {
     if (_questionsList == null) return false;
 
@@ -307,11 +317,14 @@ setButtonLoading(bool value){
         _validationErrors[q.id] = "Please select an option";
         allAnswered = false;
       } else if (q.type == "MultipleChoice" &&
-          (!multiSelectAnswers.containsKey(q.id) || multiSelectAnswers[q.id]!.isEmpty ?? true)) {
+          (!multiSelectAnswers.containsKey(q.id) ||
+                  multiSelectAnswers[q.id]!.isEmpty ??
+              true)) {
         _validationErrors[q.id] = "Please select at least one option";
         allAnswered = false;
       } else if (q.type == "Text" &&
-          (!textAnswers.containsKey(q.id) || textAnswers[q.id]!.trim().isEmpty)) {
+          (!textAnswers.containsKey(q.id) ||
+              textAnswers[q.id]!.trim().isEmpty)) {
         _validationErrors[q.id] = "Please enter your response";
         allAnswered = false;
       }
@@ -321,44 +334,38 @@ setButtonLoading(bool value){
     return allAnswered;
   }
 
-
-
-
   String _questionType = "SingleChoice"; // Default
   List<String> _options = [];
 
-
   String get selectedQuestionType => _questionType;
   List<String> get options => _options;
-optionsClear(){
-  _options = [];
-  notifyListeners();
-}
+  optionsClear() {
+    _options = [];
+    notifyListeners();
+  }
+
   void setQuestionType(String value) {
     _questionType = value;
     notifyListeners();
   }
-
 
   final List<CreatedPollQuestion> _questions = [];
 
   List<CreatedPollQuestion> get questions => _questions;
 
   void addQuestion(CreatedPollQuestion question) {
- 
     _questions.add(question);
     log("questions ==> $questions");
     notifyListeners();
-
   }
+
   void removeQuestion(String questionId) {
     log("remove question removed");
-    _questions.removeWhere((element) => element.id == questionId,);
+    _questions.removeWhere(
+      (element) => element.id == questionId,
+    );
 
-     notifyListeners();
-
-
-
+    notifyListeners();
   }
   // void addOption(String questionId, String option) {
   //   final index = _questions.indexWhere((q) => q.id == questionId);
@@ -399,9 +406,10 @@ optionsClear(){
     _launchDate = "";
     _closingDate = "";
 
-   log("clearing all data");
+    log("clearing all data");
     // notifyListeners();
   }
+
   final Map<String, dynamic> response = {
     "status": 200,
     "statusText": "SUCCESS",
@@ -421,17 +429,12 @@ optionsClear(){
       "6841824a82de19f7f8555d0a": {
         "question_text": "Who is your favorite national leader?",
         "type": "SingleChoice",
-        "options": {
-          "Leader A": 100,
-          "Leader B": 0,
-          "Leader C": 0
-        },
+        "options": {"Leader A": 100, "Leader B": 0, "Leader C": 0},
         "total_responses": 2
       }
     },
     "exeTime": 13
   };
-
 
   Future<void> generateExcelFromJson() async {
     log("generate excel called");
@@ -501,22 +504,31 @@ optionsClear(){
       );
     }
   }
-  
+
 // void filterPolls() async {
 //  final allPolls = _pollsModel;
 //  PollsAndSurveysData? filteredPoll;
 //  filteredPoll.docs.where((element) => element.,)
 //
 //   }
-void filteredPollsSurveys(){
-    if(isSingleQue == "All"){
+  void filteredPollsSurveys() {
+    if (isSingleQue == "All") {
       _filteredPolls = _pollsModel;
       _filteredSurveys = _surveysModel?.data;
-
     }
-    if(isSingleQue == "Single") {
-      List<PollOrSurvey> pollsList = _pollsModel?.docs.where((element) => element.filtered_questions == 1 ,).toList() ?? [];
-      List<PollOrSurvey> surveyList = _surveysModel?.data?.docs.where((element) => element.filtered_questions == 1 ,).toList() ?? [];
+    if (isSingleQue == "Single") {
+      List<PollOrSurvey> pollsList = _pollsModel?.docs
+              .where(
+                (element) => element.filtered_questions == 1,
+              )
+              .toList() ??
+          [];
+      List<PollOrSurvey> surveyList = _surveysModel?.data?.docs
+              .where(
+                (element) => element.filtered_questions == 1,
+              )
+              .toList() ??
+          [];
 
       _filteredPolls = PollsAndSurveysData(
         docs: pollsList,
@@ -524,13 +536,11 @@ void filteredPollsSurveys(){
         hasPrevPage: _pollsModel!.hasPrevPage,
         limit: _pollsModel!.limit,
         page: _pollsModel!.page,
-        pagingCounter:_pollsModel!.pagingCounter ,
+        pagingCounter: _pollsModel!.pagingCounter,
         totalDocs: _pollsModel!.totalDocs,
         totalPages: _pollsModel!.totalPages,
         nextPage: _pollsModel!.nextPage,
         prevPage: _pollsModel!.prevPage,
-
-
       );
       _filteredSurveys = PollsAndSurveysData(
         docs: surveyList,
@@ -538,19 +548,27 @@ void filteredPollsSurveys(){
         hasPrevPage: _surveysModel?.data?.hasPrevPage ?? false,
         limit: _surveysModel?.data?.limit ?? 10,
         page: _surveysModel?.data?.page ?? 1,
-        pagingCounter:_surveysModel?.data?.pagingCounter  ?? 2,
+        pagingCounter: _surveysModel?.data?.pagingCounter ?? 2,
         totalDocs: _surveysModel?.data?.totalDocs ?? 5,
         totalPages: _surveysModel?.data?.totalPages ?? 2,
         nextPage: _surveysModel?.data?.nextPage ?? 1,
         prevPage: _surveysModel?.data?.prevPage ?? 2,
-
-
       );
       notifyListeners();
     }
-    if(isSingleQue == "Multi"){
-      List<PollOrSurvey> pollsList = _pollsModel?.docs.where((element) => element.filtered_questions > 1 ,).toList() ?? [];
-      List<PollOrSurvey> surveyList = _surveysModel?.data?.docs.where((element) => element.filtered_questions > 1 ,).toList() ?? [];
+    if (isSingleQue == "Multi") {
+      List<PollOrSurvey> pollsList = _pollsModel?.docs
+              .where(
+                (element) => element.filtered_questions > 1,
+              )
+              .toList() ??
+          [];
+      List<PollOrSurvey> surveyList = _surveysModel?.data?.docs
+              .where(
+                (element) => element.filtered_questions > 1,
+              )
+              .toList() ??
+          [];
 
       _filteredPolls = PollsAndSurveysData(
         docs: pollsList,
@@ -558,13 +576,11 @@ void filteredPollsSurveys(){
         hasPrevPage: _pollsModel!.hasPrevPage,
         limit: _pollsModel!.limit,
         page: _pollsModel!.page,
-        pagingCounter:_pollsModel!.pagingCounter ,
+        pagingCounter: _pollsModel!.pagingCounter,
         totalDocs: _pollsModel!.totalDocs,
         totalPages: _pollsModel!.totalPages,
         nextPage: _pollsModel!.nextPage,
         prevPage: _pollsModel!.prevPage,
-
-
       );
       _filteredSurveys = PollsAndSurveysData(
         docs: surveyList,
@@ -572,24 +588,20 @@ void filteredPollsSurveys(){
         hasPrevPage: _surveysModel?.data?.hasPrevPage ?? false,
         limit: _surveysModel?.data?.limit ?? 10,
         page: _surveysModel?.data?.page ?? 1,
-        pagingCounter:_surveysModel?.data?.pagingCounter  ?? 2,
+        pagingCounter: _surveysModel?.data?.pagingCounter ?? 2,
         totalDocs: _surveysModel?.data?.totalDocs ?? 5,
         totalPages: _surveysModel?.data?.totalPages ?? 2,
         nextPage: _surveysModel?.data?.nextPage ?? 1,
         prevPage: _surveysModel?.data?.prevPage ?? 2,
-
-
-
-
       );
 
       notifyListeners();
     }
 
+    notifyListeners();
+  }
 
-notifyListeners();
-}
-Future<void> fetchPolls() async {
+  Future<void> fetchPolls() async {
     setLoading(true);
     isSingleQue == "All";
     notifyListeners();
@@ -605,7 +617,8 @@ Future<void> fetchPolls() async {
     }
     notifyListeners();
   }
-Future<void> fetchSurveys() async {
+
+  Future<void> fetchSurveys() async {
     setLoading(true);
     isSingleQue == "All";
     notifyListeners();
@@ -621,12 +634,14 @@ Future<void> fetchSurveys() async {
     }
     notifyListeners();
   }
-Future<void> submitQnaResponse(String pollSurveyId) async {
+
+  Future<void> submitQnaResponse(String pollSurveyId) async {
     setButtonLoading(true);
     getGroupedAns();
     final answers = userAns;
-log("this is answer Response ==> $answers");
-    final result = await PollsRepository().submitQnaResponse(pollSurveyId,answers );
+    log("this is answer Response ==> $answers");
+    final result =
+        await PollsRepository().submitQnaResponse(pollSurveyId, answers);
     if (result != null && result.status == 200) {
       setButtonLoading(false);
       Utils.greentoastMessage("successfully Submitted Response");
@@ -637,19 +652,18 @@ log("this is answer Response ==> $answers");
       notifyListeners();
       // Navigator.pushNamed(navKey.currentContext!, AppRoutes.pollsDownloadScreen);
       // _questionsList = result;
-    } else if(result?.status == 500 &&result?.statusText  == "_a.equals is not a function"){
+    } else if (result?.status == 500 &&
+        result?.statusText == "_a.equals is not a function") {
       Utils.toastMessage("All Ready Submitted The Poll");
       setButtonLoading(false);
-    }
-    else{
+    } else {
       Utils.toastMessage("Failed to Submit Poll");
       setButtonLoading(false);
     }
     notifyListeners();
-
   }
 
-Future<void> fetchPollResult(String pollSurveyId) async {
+  Future<void> fetchPollResult(String pollSurveyId) async {
     setLoading(true);
     final result = await PollsRepository().fetchPollResult(pollSurveyId);
     if (result != null && result.status == 200) {
@@ -660,28 +674,26 @@ Future<void> fetchPollResult(String pollSurveyId) async {
     } else {
       Utils.toastMessage("Failed to load Poll/Survey Result");
       setLoading(false);
-
     }
     notifyListeners();
-
   }
-Future<void> fetchPollSurveyQuestion(String pollSurveyId) async {
+
+  Future<void> fetchPollSurveyQuestion(String pollSurveyId) async {
     setLoading(true);
-    final result = await PollsRepository().fetchPollSurveyQuestion(pollSurveyId);
+    final result =
+        await PollsRepository().fetchPollSurveyQuestion(pollSurveyId);
     if (result != null && result.status == 200) {
       setLoading(false);
       _questionsList = result;
     } else {
       Utils.toastMessage("Failed to load Poll/Survey Question");
       setLoading(false);
-
     }
 
     notifyListeners();
-
   }
 
-Future<void> deletePollSurvey(String pollSurveyId) async {
+  Future<void> deletePollSurvey(String pollSurveyId) async {
     setButtonLoading(true);
     final result = await PollsRepository().deletePollAndSurvey(pollSurveyId);
     if (result != null && result.status == 200) {
@@ -692,16 +704,12 @@ Future<void> deletePollSurvey(String pollSurveyId) async {
     } else {
       Utils.toastMessage("Failed to Deleted polls/surveys");
       setButtonLoading(false);
-
     }
 
     notifyListeners();
   }
-Future<void> createPoll(String type) async {
 
-
-
-
+  Future<void> createPoll(String type) async {
     // if (pollNameController.text.isEmpty) {
     //   Utils.toastMessage("Please enter poll title");
     //   return;
@@ -716,74 +724,66 @@ Future<void> createPoll(String type) async {
     //   Utils.toastMessage("Please select both dates");
     //   return;
     // }
-if(questionType?.isEmpty ?? true){
-  Utils.toastMessage("Please Select Question Type");
-
-}
-  else  if (questions.isEmpty) {
+    if (questionType?.isEmpty ?? true) {
+      Utils.toastMessage("Please Select Question Type");
+    } else if (questions.isEmpty) {
       Utils.toastMessage("Please add at least one question");
       return;
-    } else if(closingDate.isEmpty && launchDate.isEmpty){
-  Utils.toastMessage("Select Launching And Closing Time");
-    return ;
-}
+    } else if (closingDate.isEmpty && launchDate.isEmpty) {
+      Utils.toastMessage("Select Launching And Closing Time");
+      return;
+    } else if (selectResult == null) {
+      Utils.toastMessage("Select when to show result.");
+      return;
+    } else {
+      setButtonLoading(true);
+      Map<String, dynamic> toJson() {
+        return {
+          "title": pollNameController.text,
+          "description": descriptionController.text,
+          "type": _questionType,
+          "start_date": _launchDate,
+          "end_date": _closingDate,
+          "show_results": selectResult,
+          "questions": _questions.map((q) => q.toJson()).toList(),
+        };
+      }
 
-  else {
-  setButtonLoading(true);
-  Map<String, dynamic> toJson() {
-    return {
-      "title": pollNameController.text,
-      "description": descriptionController.text,
-      "type": _questionType,
-      "start_date": _launchDate,
-      "end_date": _closingDate,
-      "show_results": selectResult,
-      "questions": _questions.map((q) => q.toJson()).toList(),
-    };
+      final Map<String, dynamic> data = {
+        "title": pollNameController.text,
+        "description": descriptionController.text,
+        "type": type,
+        "start_date": _launchDate,
+        "end_date": _closingDate,
+        "show_results": selectResult,
+        "questions": _questions.map((q) => q.toJson()).toList(),
+      };
+      final body = toJson();
+      final result = await PollsRepository().createNewPoll(data);
+      if (result != null && result.status == 200) {
+        fetchSurveys();
+        fetchPolls();
+        setButtonLoading(false);
+        Utils.greentoastMessage(result.message);
+        Navigator.pop(navKey.currentContext!);
+      } else {
+        Utils.toastMessage("Failed to Create Poll");
+        setButtonLoading(false);
+      }
+      notifyListeners();
+    }
   }
-  final Map<String, dynamic>data =  {
-    "title": pollNameController.text,
-    "description": descriptionController.text,
-    "type": type,
-    "start_date": _launchDate,
-    "end_date": _closingDate,
-    "show_results": selectResult,
-    "questions": _questions.map((q) => q.toJson()).toList(),
 
-  };
-  final body = toJson();
-  final result = await PollsRepository().createNewPoll(data);
-  if (result != null && result.status == 200) {
-    fetchSurveys();
-    fetchPolls();
-    setButtonLoading(false);
-    Utils.greentoastMessage(result.message );
-    Navigator.pop(navKey.currentContext!);
-  } else {
-    Utils.toastMessage("Failed to Create Poll");
-    setButtonLoading(false);
-
-  }
-  notifyListeners();
-}
-
-  }
-
-
-Future<void> editPollSurvey(String id) async {
+  Future<void> editPollSurvey(String id) async {
     setButtonLoading(true);
 
     if (pollNameController.text.isEmpty) {
       Utils.toastMessage("Please enter poll title");
       return;
-    }
-
-    else if (descriptionController.text.isEmpty) {
+    } else if (descriptionController.text.isEmpty) {
       Utils.toastMessage("Please enter poll description");
       return;
-    }
-
-   else if (launchDate.isEmpty ||closingDate.isEmpty) {
+    } else if (launchDate.isEmpty || closingDate.isEmpty) {
       Utils.toastMessage("Please select both dates");
       return;
     }
@@ -793,7 +793,7 @@ Future<void> editPollSurvey(String id) async {
     //   return;
     // }
     else {
-      final Map<String, dynamic>data =  {
+      final Map<String, dynamic> data = {
         "title": pollNameController.text,
         "description": descriptionController.text,
         "type": "Polls",
@@ -801,10 +801,9 @@ Future<void> editPollSurvey(String id) async {
         "end_date": _closingDate,
         "show_results": selectResult,
         // "questions": _questions.map((q) => q.toJson()).toList(),
-
       };
 
-      final result = await PollsRepository().editPollSurvey(data , id);
+      final result = await PollsRepository().editPollSurvey(data, id);
       if (result != null && result.status == 200) {
         fetchSurveys();
         fetchPolls();
@@ -813,30 +812,23 @@ Future<void> editPollSurvey(String id) async {
       } else {
         setButtonLoading(false);
 
-
         Utils.toastMessage("Failed to Edited Poll-Survey");
       }
 
       notifyListeners();
     }
-
-
   }
 
-
-
-
-
-
-Future<void> changeStatusPollSurvey(String pollSurveyId) async {
+  Future<void> changeStatusPollSurvey(String pollSurveyId) async {
     setButtonLoading(true);
-    final result = await PollsRepository().changeStatusPollAndSurvey(pollSurveyId);
-    if (result?.status ==200 || result?.message == "Content list get successfully") {
-       fetchPolls();
-       fetchSurveys();
+    final result =
+        await PollsRepository().changeStatusPollAndSurvey(pollSurveyId);
+    if (result?.status == 200 ||
+        result?.message == "Content list get successfully") {
+      fetchPolls();
+      fetchSurveys();
       setButtonLoading(false);
       Utils.greentoastMessage("Successfully Changed Status of Poll/Survey");
-
     } else {
       setButtonLoading(false);
       Utils.toastMessage("Failed to Change Status of polls/surveys");
@@ -845,6 +837,7 @@ Future<void> changeStatusPollSurvey(String pollSurveyId) async {
     notifyListeners();
   }
 }
+
 class CreatedPollQuestion {
   String id;
   final String text;

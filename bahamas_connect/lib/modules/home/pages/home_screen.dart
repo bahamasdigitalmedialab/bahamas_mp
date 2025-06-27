@@ -10,6 +10,8 @@ import 'package:bahamas_connect/modules/massage/provider/chat_provider.dart';
 import 'package:bahamas_connect/modules/my_profile/provider/profile_provider.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:geocoding/geocoding.dart';
+import 'package:permission_handler/permission_handler.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../../components/bahamas_button.dart';
 import '../../../core/utils/app_assets.dart';
@@ -20,6 +22,7 @@ import 'package:bahamas_connect/modules/home/widgets/horizontal_date_picker.dart
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
+import 'package:location/location.dart' as currentLocation;
 
 import '../../../core/utils/app_date_time_formatter.dart';
 import '../../../main.dart';
@@ -36,12 +39,12 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   final GlobalKey<ScaffoldState> _key = GlobalKey();
   final userId = sp?.getString("userId");
-
+  String userLocation = '';
   @override
   void initState() {
     // TODO: implement initState
-final chatprovider = Provider.of<ChatProvider>(context, listen: false);
-chatprovider.getRealTimeChatList(userId);
+    final chatprovider = Provider.of<ChatProvider>(context, listen: false);
+    chatprovider.getRealTimeChatList(userId);
 // WidgetsBinding.instance.addPostFrameCallback((_) async {
     //
     //   final profileProvider = Provider.of<ProfileProvider>(context, listen: false);
@@ -57,11 +60,45 @@ chatprovider.getRealTimeChatList(userId);
     //
     // });
     WidgetsBinding.instance.addPostFrameCallback((_) async {
-      final provider = Provider.of<NotificationProvider>(context, listen: false);
+      bool serviceEnabled;
+      currentLocation.PermissionStatus permissionGranted;
+      currentLocation.LocationData locationData;
+
+      serviceEnabled = await currentLocation.Location().serviceEnabled();
+      if (!serviceEnabled) {
+        serviceEnabled = await currentLocation.Location().requestService();
+        if (!serviceEnabled) {
+          return;
+        }
+      }
+
+      permissionGranted = await currentLocation.Location().hasPermission();
+      if (permissionGranted == currentLocation.PermissionStatus.denied) {
+        permissionGranted =
+            await currentLocation.Location().requestPermission();
+        if (permissionGranted != currentLocation.PermissionStatus.granted) {
+          return;
+        }
+      }
+
+      locationData = await currentLocation.Location().getLocation();
+      var place =
+          locationData.latitude == null || locationData.longitude == null
+              ? []
+              : await placemarkFromCoordinates(
+                  locationData.latitude!, locationData.longitude!);
+      setState(() {
+        userLocation = place.isEmpty
+            ? 'N/a'
+            : '${place.first.locality!}, ${place.first.country!}';
+      });
+      final provider =
+          Provider.of<NotificationProvider>(context, listen: false);
       provider.fetchNotifications();
     });
     super.initState();
   }
+
   @override
   Widget build(BuildContext context) {
     final provider = context.watch<NotificationProvider>();
@@ -69,79 +106,75 @@ chatprovider.getRealTimeChatList(userId);
     bool anyNotification = provider.groupedNotifications.isNotEmpty;
     return PopScope(
       canPop: false,
-        onPopInvokedWithResult: (didPop, result) {
-          // final provider = Provider.of<DashboardProvider>(context, listen: false);
-          // provider.setSelectedIndex(0);
-          showDialog(
-            context:
-            context,
-            builder:
-                (BuildContext
-            context) {
-              return AlertDialog(
-
-                contentPadding: EdgeInsets.symmetric(
-                    vertical: 10.h,
-                    horizontal: 10.w),
-                backgroundColor:
-                AppColors.white,
-                content:
-                SizedBox(
-                  height:
-                  250.h,
-                  child:
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.center,
-                    children: [
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          SizedBox(height: 30.h, width: 30.w),
-                          Image.asset(AppAssets.logoutIcon, height: 85.w, width: 100.w),
-                          InkWell(
-                              onTap: () {
-                                Navigator.of(context).pop();
-                              },
-                              child: Image.asset(AppAssets.iconClear, height: 35.w, width: 35.w, fit: BoxFit.fill)),
-                        ],
+      onPopInvokedWithResult: (didPop, result) {
+        // final provider = Provider.of<DashboardProvider>(context, listen: false);
+        // provider.setSelectedIndex(0);
+        showDialog(
+          context: context,
+          builder: (BuildContext context) {
+            return AlertDialog(
+              contentPadding:
+                  EdgeInsets.symmetric(vertical: 10.h, horizontal: 10.w),
+              backgroundColor: AppColors.white,
+              content: SizedBox(
+                height: 250.h,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        SizedBox(height: 30.h, width: 30.w),
+                        Image.asset(AppAssets.logoutIcon,
+                            height: 85.w, width: 100.w),
+                        InkWell(
+                            onTap: () {
+                              Navigator.of(context).pop();
+                            },
+                            child: Image.asset(AppAssets.iconClear,
+                                height: 35.w, width: 35.w, fit: BoxFit.fill)),
+                      ],
+                    ),
+                    SizedBox(height: 10.h),
+                    BahamasTextWidget(
+                      text: "Are you sure?",
+                      fontSize: 20.sp,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.blackBlue,
+                    ),
+                    BahamasTextWidget(
+                      text: "Are you sure you want Close the Application",
+                      fontSize: 16.sp,
+                      fontWeight: FontWeight.w400,
+                      color: AppColors.grey,
+                    ),
+                    SizedBox(height: 15.h),
+                    Padding(
+                      padding: EdgeInsets.symmetric(
+                          horizontal: 45.w, vertical: 10.h),
+                      child: BahamasButton(
+                        height: 40.h,
+                        textStyle: GoogleFonts.montserrat(
+                            fontSize: 14.sp,
+                            fontWeight: FontWeight.w700,
+                            color: AppColors.white),
+                        radius: BorderRadius.circular(50.r),
+                        onTap: () {
+                          // Navigator.of(context).pop();
+                          SystemNavigator.pop();
+                          // log("confirm Delete thread");
+                        },
+                        buttonText: 'Yes, Confirm',
                       ),
-                      SizedBox(height: 10.h),
-                      BahamasTextWidget(
-                        text: "Are you sure?",
-                        fontSize: 20.sp,
-                        fontWeight: FontWeight.w600,
-                        color: AppColors.blackBlue,
-                      ),
-                      BahamasTextWidget(
-                        text: "Are you sure you want Close the Application",
-                        fontSize: 16.sp,
-                        fontWeight: FontWeight.w400,
-                        color: AppColors.grey,
-                      ),
-                      SizedBox(height: 15.h),
-                      Padding(
-                        padding: EdgeInsets.symmetric(horizontal: 45.w, vertical: 10.h),
-                        child: BahamasButton(
-                          height: 40.h,
-                          textStyle: GoogleFonts.montserrat(fontSize: 14.sp, fontWeight: FontWeight.w700, color: AppColors.white),
-                          radius: BorderRadius.circular(50.r),
-                          onTap: () {
-
-                            // Navigator.of(context).pop();
-                           SystemNavigator.pop();
-                            // log("confirm Delete thread");
-                          },
-                          buttonText: 'Yes, Confirm',
-                        ),
-                      ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
-              );
-            },
-          );
-        },
+              ),
+            );
+          },
+        );
+      },
       child: Scaffold(
         key: _key,
         drawer: ProfileDrawer(),
@@ -160,122 +193,153 @@ chatprovider.getRealTimeChatList(userId);
                 ),
               ],
             ),
-            child:Consumer<ProfileProvider>(builder: (context, profileProvider, child) {
-             final profile =  profileProvider.profile?.data;
-             return ListTile(
-                contentPadding: EdgeInsets.zero,
-                leading: ClipRRect(
-                  borderRadius: BorderRadius.circular(100),
-                  child: Image.network(
-                    profile?.image ?? "",
-                    height: 50,
-                    width: 50,
-                    fit: BoxFit.cover,
-                    errorBuilder: (context, error, stackTrace) {
-                      return Icon(Icons.person,
-                      );
-                    },
+            child: Consumer<ProfileProvider>(
+              builder: (context, profileProvider, child) {
+                final profile = profileProvider.profile?.data;
+                return ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: ClipRRect(
+                    borderRadius: BorderRadius.circular(100),
+                    child: Image.network(
+                      profile?.image ?? "",
+                      height: 50,
+                      width: 50,
+                      fit: BoxFit.cover,
+                      errorBuilder: (context, error, stackTrace) {
+                        return Container(
+                          height: 50,
+                          width: 50,
+                          color: Color(0xffEAF7FB),
+                          child: Icon(
+                            Icons.person,
+                            size: 25,
+                            color: AppColors.primary,
+                          ),
+                        );
+                      },
+                    ),
                   ),
-                ),
-                title: Row(mainAxisSize: MainAxisSize.max,
-                  children: [
-                    BahamasTextWidget(
-                      overflow: TextOverflow.ellipsis,
-                      maxLines: 1,
-                      text: profile?.name ?? "N/A",
-                      fontSize: 16,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ],
-                ),
-                subtitle: Row(
-                  mainAxisAlignment: MainAxisAlignment.start,
-                  children: [
-                    Icon(
-                      Icons.location_on_outlined,
-                      size: 15,
-                    ),
-                    BahamasTextWidget(
-                      text: profile?.location ?? "N/a",
-                      fontSize: 10,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ],
-                ),
-                trailing: SizedBox(
-                  width: 100,
-                  height: 18,
-                  child: Row(
+                  title: Row(
+                    mainAxisSize: MainAxisSize.max,
                     children: [
-                      IconButton(
-                        padding: EdgeInsets.zero,
-                        onPressed: () {
-                          Navigator.pushNamed(context, AppRoutes.notificationScreen);
-                        },
-                        icon: anyNotification ? Stack(
-                          children: [
-
-                            Image.asset(
-                              height: 20.sp,
-                              width: 20.sp,
-                              AppAssets.bellIcon,
-                            ),
-                            Positioned(top: 0, right: 0,
-                                child: Container(
-                                  decoration: BoxDecoration(borderRadius: BorderRadius.circular(10),color: AppColors.red,),
-                                  height: 7.sp,width: 7.sp,
-                                    ))
-                          ],
-                        ) :    Image.asset(
-
-                          AppAssets.bellIcon,
-                        ),
-                      ),
-                      IconButton(
-                        padding: EdgeInsets.zero,
-                        onPressed: () {
-                          _key.currentState?.openDrawer();
-                        },
-                        icon: Image.asset(
-                          AppAssets.menuIcon,
-                        ),
+                      BahamasTextWidget(
+                        overflow: TextOverflow.ellipsis,
+                        maxLines: 1,
+                        text: profile?.name ?? "N/A",
+                        fontSize: 16,
+                        fontWeight: FontWeight.w600,
                       ),
                     ],
                   ),
-                ),
-              );
-            },),
-
+                  subtitle: Row(
+                    mainAxisAlignment: MainAxisAlignment.start,
+                    children: [
+                      Icon(
+                        Icons.location_on_outlined,
+                        size: 15,
+                      ),
+                      BahamasTextWidget(
+                        text: userLocation,
+                        // profile?.currentLocation.Location() ?? "N/a",
+                        fontSize: 10,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ],
+                  ),
+                  trailing: SizedBox(
+                    width: 100,
+                    height: 18,
+                    child: Row(
+                      children: [
+                        IconButton(
+                          padding: EdgeInsets.zero,
+                          onPressed: () {
+                            Navigator.pushNamed(
+                                context, AppRoutes.notificationScreen);
+                          },
+                          icon: anyNotification
+                              ? Stack(
+                                  children: [
+                                    Image.asset(
+                                      height: 20.sp,
+                                      width: 20.sp,
+                                      AppAssets.bellIcon,
+                                    ),
+                                    Positioned(
+                                        top: 0,
+                                        right: 0,
+                                        child: Container(
+                                          decoration: BoxDecoration(
+                                            borderRadius:
+                                                BorderRadius.circular(10),
+                                            color: AppColors.red,
+                                          ),
+                                          height: 7.sp,
+                                          width: 7.sp,
+                                        ))
+                                  ],
+                                )
+                              : Image.asset(
+                                  AppAssets.bellIcon,
+                                ),
+                        ),
+                        IconButton(
+                          padding: EdgeInsets.zero,
+                          onPressed: () {
+                            _key.currentState?.openDrawer();
+                          },
+                          icon: Image.asset(
+                            AppAssets.menuIcon,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                );
+              },
+            ),
           ),
         ),
-        body:
-            Consumer<HomeProvider>(builder: (context, homeProvider, child) {
-              final homedata = homeProvider.homeData?.data;
-              var role = sp?.getStringList(LocalConfig.roles);
+        body: Consumer<HomeProvider>(builder: (context, homeProvider, child) {
+          final homedata = homeProvider.homeData?.data;
+          var role = sp?.getStringList(LocalConfig.roles);
 
-              // final List<dynamic>? roles = sp?.getStringList(LocalConfig.roles);
-            // log(homedata?.activeForum.toString() ?? "null value returns");
-              log('this is home Data ==> $homedata');
-              bool hasTodayEvents = homedata?.todayEventList != null && homedata!.todayEventList!.isNotEmpty;
-                    return homeProvider.isLoading ? Center(child:  CircularProgressIndicator(),) :  RefreshIndicator(
-                      onRefresh: () => homeProvider.fetchHome(context),
-                      child: homedata == null ?Center(child: BahamasTextWidget(text: "Home Data Not Found"),) : Container(
-                        margin: EdgeInsets.symmetric(horizontal: 8),
-                                padding: const EdgeInsets.symmetric(vertical: 20,
-                                  // horizontal: 15
-                                  ),
-                                child: SingleChildScrollView(
-                                  child: Container(margin: EdgeInsets.symmetric(horizontal: 5),
-                                    child: Column(
-                                      crossAxisAlignment: CrossAxisAlignment.start,
-                                      children: [
-                                        HorizontalDatePicker(),
-                                        // hSizedBox2,
-                                        hasTodayEvents ? Column(
+          // final List<dynamic>? roles = sp?.getStringList(LocalConfig.roles);
+          // log(homedata?.activeForum.toString() ?? "null value returns");
+          log('this is home Data ==> $homedata');
+          bool hasTodayEvents = homedata?.todayEventList != null &&
+              homedata!.todayEventList!.isNotEmpty;
+          return homeProvider.isLoading
+              ? Center(
+                  child: CircularProgressIndicator(),
+                )
+              : RefreshIndicator(
+                  onRefresh: () => homeProvider.fetchHome(context),
+                  child: homedata == null
+                      ? Center(
+                          child: BahamasTextWidget(text: "Home Data Not Found"),
+                        )
+                      : Container(
+                          margin: EdgeInsets.symmetric(horizontal: 8),
+                          padding: const EdgeInsets.symmetric(
+                            vertical: 20,
+                            // horizontal: 15
+                          ),
+                          child: SingleChildScrollView(
+                            child: Container(
+                              margin: EdgeInsets.symmetric(horizontal: 5),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  HorizontalDatePicker(),
+                                  // hSizedBox2,
+                                  hasTodayEvents
+                                      ? Column(
                                           children: [
                                             Row(
-
-                                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                              mainAxisAlignment:
+                                                  MainAxisAlignment
+                                                      .spaceBetween,
                                               children: [
                                                 BahamasTextWidget(
                                                   text: "Today",
@@ -283,552 +347,626 @@ chatprovider.getRealTimeChatList(userId);
                                                   fontSize: 13,
                                                   fontWeight: FontWeight.w700,
                                                 ),
-                                                TextButton(onPressed: () {
-                                                  Navigator.pushNamed(
-                                                    context,
-                                                    AppRoutes.eventCalender,
-                                                  );
-                                                }, child: Text("View All", style: TextStyle(color: Color(0xFF00778B)),))
+                                                TextButton(
+                                                    onPressed: () {
+                                                      Navigator.pushNamed(
+                                                        context,
+                                                        AppRoutes.eventCalender,
+                                                      );
+                                                    },
+                                                    child: Text(
+                                                      "View All",
+                                                      style: TextStyle(
+                                                          color: Color(
+                                                              0xFF00778B)),
+                                                    ))
                                               ],
                                             ),
                                             hSizedBox1,
-                                             Container(
-                                                                                   padding: const EdgeInsets.symmetric(vertical: 12),
-                                                                                   decoration: BoxDecoration(
-                                             color: Colors.white,
-                                             borderRadius: BorderRadius.circular(10),
-                                             boxShadow: [
-                                               BoxShadow(color: AppColors.shadow, blurRadius: 4),
-                                             ],
-                                                                                   ),
-                                                                                   
-                                                                                   child:  hasTodayEvents ? Column(
-                                             children:    homedata.todayEventList!.map((event) =>
-                                               Padding(
-                                                 padding: const EdgeInsets.symmetric(
-                                                     vertical: 12.0, horizontal: 16.0),
-                                                 child: Row(
-                                                   crossAxisAlignment: CrossAxisAlignment.center,
-                                                   mainAxisSize: MainAxisSize.min,
-                                                   children: [
+                                            Container(
+                                              padding:
+                                                  const EdgeInsets.symmetric(
+                                                      vertical: 12),
+                                              decoration: BoxDecoration(
+                                                color: Colors.white,
+                                                borderRadius:
+                                                    BorderRadius.circular(10),
+                                                boxShadow: [
+                                                  BoxShadow(
+                                                      color: AppColors.shadow,
+                                                      blurRadius: 4),
+                                                ],
+                                              ),
+                                              child: hasTodayEvents
+                                                  ? Column(
+                                                      children: homedata
+                                                          .todayEventList!
+                                                          .map(
+                                                              (event) =>
+                                                                  Padding(
+                                                                    padding: const EdgeInsets
+                                                                        .symmetric(
+                                                                        vertical:
+                                                                            12.0,
+                                                                        horizontal:
+                                                                            16.0),
+                                                                    child: Row(
+                                                                      crossAxisAlignment:
+                                                                          CrossAxisAlignment
+                                                                              .center,
+                                                                      mainAxisSize:
+                                                                          MainAxisSize
+                                                                              .min,
+                                                                      children: [
+                                                                        /// Time label
+                                                                        // hSizedBox,
+                                                                        SizedBox(
+                                                                          width:
+                                                                              60,
+                                                                          child:
+                                                                              Text(
+                                                                            event.time ??
+                                                                                "N/a",
+                                                                            style:
+                                                                                TextStyle(
+                                                                              fontWeight: FontWeight.w500,
+                                                                              color: Colors.black87,
+                                                                            ),
+                                                                          ),
+                                                                        ),
 
-                                                     /// Time label
-                                                     // hSizedBox,
-                                                     SizedBox(
-                                                       width: 60,
-                                                       child: Text(
-                                                         event.time ?? "N/a",
-                                                         style: TextStyle(
-                                                           fontWeight: FontWeight.w500,
-                                                           color: Colors.black87,
-                                                         ),
-                                                       ),
-                                                     ),
+                                                                        /// Event card
+                                                                        Expanded(
+                                                                          child:
+                                                                              GestureDetector(
+                                                                            onTap:
+                                                                                () {
+                                                                              Navigator.pushNamed(context, AppRoutes.liveEventDetails, arguments: {
+                                                                                "eventId": event.id
+                                                                              });
+                                                                            },
+                                                                            child:
+                                                                                Container(
+                                                                              padding: const EdgeInsets.all(12),
+                                                                              margin: const EdgeInsets.only(left: 8),
+                                                                              decoration: BoxDecoration(
+                                                                                color: Color(0xFFFFF1E8),
+                                                                                borderRadius: BorderRadius.circular(16),
+                                                                              ),
+                                                                              child: Row(
+                                                                                children: [
+                                                                                  /// Event details
+                                                                                  Expanded(
+                                                                                    child: Column(
+                                                                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                                                                      children: [
+                                                                                        Text(
+                                                                                          event?.title ?? "N/a",
+                                                                                          style: TextStyle(
+                                                                                            fontSize: 16,
+                                                                                            fontWeight: FontWeight.bold,
+                                                                                            color: Colors.black87,
+                                                                                          ),
+                                                                                        ),
+                                                                                        const SizedBox(height: 4),
+                                                                                        Text(
+                                                                                          'Time ${event?.time}',
+                                                                                          style: TextStyle(
+                                                                                            fontSize: 13,
+                                                                                            color: Colors.black54,
+                                                                                          ),
+                                                                                        ),
+                                                                                      ],
+                                                                                    ),
+                                                                                  ),
 
-                                                     /// Event card
-                                                     Expanded(
-                                                       child: GestureDetector(
-                                                         onTap: () {
-                                                           Navigator.pushNamed(context, AppRoutes.liveEventDetails,arguments: {
-                                                             "eventId" : event.id
-                                                           });
-                                                         },
-                                                         child: Container(
-                                                           padding: const EdgeInsets.all(12),
-                                                           margin: const EdgeInsets.only(left: 8),
-                                                           decoration: BoxDecoration(
-                                                             color: Color(0xFFFFF1E8),
-                                                             borderRadius: BorderRadius.circular(16),
-                                                           ),
-                                                           child: Row(
-                                                             children: [
-                                                               /// Event details
-                                                               Expanded(
-                                                                 child: Column(
-                                                                   crossAxisAlignment:
-                                                                   CrossAxisAlignment.start,
-                                                                   children: [
-                                                                     Text(
-                                                                       event?.title ?? "N/a",
-                                                                       style: TextStyle(
-                                                                         fontSize: 16,
-                                                                         fontWeight: FontWeight.bold,
-                                                                         color: Colors.black87,
-                                                                       ),
-                                                                     ),
-                                                                     const SizedBox(height: 4),
-                                                                     Text(
-                                                                       'Time ${event?.time}',
-                                                                       style: TextStyle(
-                                                                         fontSize: 13,
-                                                                         color: Colors.black54,
-                                                                       ),
-                                                                     ),
-                                                                   ],
-                                                                 ),
-                                                               ),
-
-                                                               /// Red dot
-                                                               Container(
-                                                                 width: 16,
-                                                                 height: 16,
-                                                                 decoration: BoxDecoration(
-                                                                   color: Colors.red.shade100,
-                                                                   shape: BoxShape.circle,
-                                                                 ),
-                                                                 child: Center(
-                                                                   child: Container(
-                                                                     width: 8,
-                                                                     height: 8,
-                                                                     decoration: BoxDecoration(
-                                                                       color: Colors.red,
-                                                                       shape: BoxShape.circle,
-                                                                     ),
-                                                                   ),
-                                                                 ),
-                                                               ),
-                                                             ],
-                                                           ),
-                                                         ),
-                                                       ),
-                                                     ),
-                                                   ],
-                                                 ),
-                                               )
-                                                                                   )
-                                               .toList().sublist(0,homedata.todayEventList!.length > 1 ?2: null)) : Center(child: Text("No Event Found"),),
-                                                                                 ),
+                                                                                  /// Red dot
+                                                                                  Container(
+                                                                                    width: 16,
+                                                                                    height: 16,
+                                                                                    decoration: BoxDecoration(
+                                                                                      color: Colors.red.shade100,
+                                                                                      shape: BoxShape.circle,
+                                                                                    ),
+                                                                                    child: Center(
+                                                                                      child: Container(
+                                                                                        width: 8,
+                                                                                        height: 8,
+                                                                                        decoration: BoxDecoration(
+                                                                                          color: Colors.red,
+                                                                                          shape: BoxShape.circle,
+                                                                                        ),
+                                                                                      ),
+                                                                                    ),
+                                                                                  ),
+                                                                                ],
+                                                                              ),
+                                                                            ),
+                                                                          ),
+                                                                        ),
+                                                                      ],
+                                                                    ),
+                                                                  ))
+                                                          .toList()
+                                                          .sublist(
+                                                              0,
+                                                              homedata.todayEventList!
+                                                                          .length >
+                                                                      1
+                                                                  ? 2
+                                                                  : null))
+                                                  : Center(
+                                                      child: Text(
+                                                          "No Event Found"),
+                                                    ),
+                                            ),
                                           ],
-                                        ) : SizedBox.shrink(),
-      // Container(
-      //   padding: const EdgeInsets.symmetric(vertical: 12),
-      //   decoration: BoxDecoration(
-      //     color: Colors.white,
-      //     borderRadius: BorderRadius.circular(10),
-      //     boxShadow: [
-      //       BoxShadow(color: AppColors.shadow, blurRadius: 4),
-      //     ],
-      //   ),
-      //   child: ListView.builder(
-      //     itemCount: 2,
-      //     shrinkWrap: true,
-      //     physics: NeverScrollableScrollPhysics(),
-      //
-      //     itemBuilder: (context, index) {
-      //       final event = homedata.todayEventList?[index];
-      //   return    Padding(
-      //       padding: const EdgeInsets.symmetric(
-      //       vertical: 12.0, horizontal: 16.0),
-      //       child: Row(
-      //       crossAxisAlignment: CrossAxisAlignment.center,
-      //       mainAxisSize: MainAxisSize.min,
-      //       children: [
-      //       /// Time label
-      //       // hSizedBox,
-      //       SizedBox(
-      //       width: 60,
-      //       child: Text(
-      //       event?.time ?? "N/a",
-      //       style: TextStyle(
-      //       fontWeight: FontWeight.w500,
-      //       color: Colors.black87,
-      //       ),
-      //       ),
-      //       ),
-      //
-      //       /// Event card
-      //       Expanded(
-      //       child: Container(
-      //       padding: const EdgeInsets.all(12),
-      //       margin: const EdgeInsets.only(left: 8),
-      //       decoration: BoxDecoration(
-      //       color: Color(0xFFFFF1E8),
-      //       borderRadius: BorderRadius.circular(16),
-      //       ),
-      //       child: GestureDetector(
-      //       onTap: () {
-      //       Navigator.pushNamed(context, AppRoutes.liveEventDetails,arguments: {
-      //       "eventId" : event?.id
-      //       });
-      //       },
-      //       child: Row(
-      //       children: [
-      //       /// Event details
-      //       Expanded(
-      //       child: Column(
-      //       crossAxisAlignment:
-      //       CrossAxisAlignment.start,
-      //       children: [
-      //       Text(
-      //       event?.title ?? "N/a",
-      //       style: TextStyle(
-      //       fontSize: 16,
-      //       fontWeight: FontWeight.bold,
-      //       color: Colors.black87,
-      //       ),
-      //       ),
-      //       const SizedBox(height: 4),
-      //       Text(
-      //       'Time ${event?.time}',
-      //       style: TextStyle(
-      //       fontSize: 13,
-      //       color: Colors.black54,
-      //       ),
-      //       ),
-      //       ],
-      //       ),
-      //       ),
-      //
-      //       /// Red dot
-      //       Container(
-      //       width: 16,
-      //       height: 16,
-      //       decoration: BoxDecoration(
-      //       color: Colors.red.shade100,
-      //       shape: BoxShape.circle,
-      //       ),
-      //       child: Center(
-      //       child: Container(
-      //       width: 8,
-      //       height: 8,
-      //       decoration: BoxDecoration(
-      //       color: Colors.red,
-      //       shape: BoxShape.circle,
-      //       ),
-      //       ),
-      //       ),
-      //       ),
-      //       ],
-      //       ),
-      //       ),
-      //       ),
-      //       ),
-      //       ],
-      //       ),
-      //       );
-      //   },),
-      // ),
-                                        hSizedBox2,
-                                        // Container(
-                                        //   // margin: const EdgeInsets.all(16),
-                                        //
-                                        //     padding: const EdgeInsets.symmetric(vertical: 12),
-                                        //     decoration: BoxDecoration(
-                                        //       color: Colors.white,
-                                        //       borderRadius: BorderRadius.circular(10),
-                                        //       boxShadow: [
-                                        //         BoxShadow(color: AppColors.shadow, blurRadius: 4)
-                                        //       ],
-                                        //     ),
-                                        //     child: hasTodayEvents ?
-                                        //     ListView.builder(itemCount: homedata.todayEventList?.length,
-                                        //       shrinkWrap: true,
-                                        //
-                                        //       physics: NeverScrollableScrollPhysics(),
-                                        //       itemBuilder: (context, index) {
-                                        //         final event = homedata.todayEventList?[index];
-                                        //         return Padding(
-                                        //           padding: const EdgeInsets.symmetric(
-                                        //               vertical: 12.0, horizontal: 16.0),
-                                        //           child: Row(
-                                        //             crossAxisAlignment: CrossAxisAlignment.center,
-                                        //             mainAxisSize: MainAxisSize.min,
-                                        //             children: [
-                                        //               /// Time label
-                                        //               // hSizedBox,
-                                        //               SizedBox(
-                                        //                 width: 60,
-                                        //                 child: Text(
-                                        //                   event?.time ?? "N/a",
-                                        //                   style: TextStyle(
-                                        //                     fontWeight: FontWeight.w500,
-                                        //                     color: Colors.black87,
-                                        //                   ),
-                                        //                 ),
-                                        //               ),
-                                        //
-                                        //               /// Event card
-                                        //               Expanded(
-                                        //                 child: Container(
-                                        //                   padding: const EdgeInsets.all(12),
-                                        //                   margin: const EdgeInsets.only(left: 8),
-                                        //                   decoration: BoxDecoration(
-                                        //                     color: Color(0xFFFFF1E8),
-                                        //                     borderRadius: BorderRadius.circular(16),
-                                        //                   ),
-                                        //                   child: Row(
-                                        //                     children: [
-                                        //                       /// Event details
-                                        //                       Expanded(
-                                        //                         child: Column(
-                                        //                           crossAxisAlignment:
-                                        //                           CrossAxisAlignment.start,
-                                        //                           children: [
-                                        //                             Text(
-                                        //                               event?.title ?? "N/a",
-                                        //                               style: TextStyle(
-                                        //                                 fontSize: 16,
-                                        //                                 fontWeight: FontWeight.bold,
-                                        //                                 color: Colors.black87,
-                                        //                               ),
-                                        //                             ),
-                                        //                             const SizedBox(height: 4),
-                                        //                             Text(
-                                        //                               'Time ${event?.time}',
-                                        //                               style: TextStyle(
-                                        //                                 fontSize: 13,
-                                        //                                 color: Colors.black54,
-                                        //                               ),
-                                        //                             ),
-                                        //                           ],
-                                        //                         ),
-                                        //                       ),
-                                        //
-                                        //                       /// Red dot
-                                        //                       Container(
-                                        //                         width: 16,
-                                        //                         height: 16,
-                                        //                         decoration: BoxDecoration(
-                                        //                           color: Colors.red.shade100,
-                                        //                           shape: BoxShape.circle,
-                                        //                         ),
-                                        //                         child: Center(
-                                        //                           child: Container(
-                                        //                             width: 8,
-                                        //                             height: 8,
-                                        //                             decoration: BoxDecoration(
-                                        //                               color: Colors.red,
-                                        //                               shape: BoxShape.circle,
-                                        //                             ),
-                                        //                           ),
-                                        //                         ),
-                                        //                       ),
-                                        //                     ],
-                                        //                   ),
-                                        //                 ),
-                                        //               ),
-                                        //             ],
-                                        //           ),
-                                        //         );
-                                        //       },):Center(child: Text("No Event Found"),)
-                                        //
-                                        //
-                                        // ),
-                                        //  Registered Constituents
-                                        BahamasTextWidget(
-                                                        text: "Registered Constituents",
-                                                        textAlign: TextAlign.left,
-                                                        fontSize: 13,
-                                                        fontWeight: FontWeight.w700,
-                                        ),
-                                        hSizedBox1,
-                                        Container(
-                                                        width: w,
-                                                        padding: EdgeInsets.only(
-                                                            left: 10, right: 10, top: 15, bottom: 30),
-                                                        decoration: BoxDecoration(
-                                                          borderRadius: BorderRadius.circular(10),
-                                                          color: Colors.white,
-                                                          boxShadow: [
-                                                            BoxShadow(blurRadius: 4, color: AppColors.shadow)
-                                                          ],
-                                                        ),
-                                                        child: Row(
-                                                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                                          children: [
-                                                            Expanded(
-                                                                child: Column(
-                                                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                                                  children: [
-                                    Text(
-                                      "Total Registered Constituents",
-                                      style: GoogleFonts.nunitoSans(
-                                          fontSize: 16,
-                                          fontWeight: FontWeight.w600,
-                                          color: AppColors.blackBlue),
+                                        )
+                                      : SizedBox.shrink(),
+                                  // Container(
+                                  //   padding: const EdgeInsets.symmetric(vertical: 12),
+                                  //   decoration: BoxDecoration(
+                                  //     color: Colors.white,
+                                  //     borderRadius: BorderRadius.circular(10),
+                                  //     boxShadow: [
+                                  //       BoxShadow(color: AppColors.shadow, blurRadius: 4),
+                                  //     ],
+                                  //   ),
+                                  //   child: ListView.builder(
+                                  //     itemCount: 2,
+                                  //     shrinkWrap: true,
+                                  //     physics: NeverScrollableScrollPhysics(),
+                                  //
+                                  //     itemBuilder: (context, index) {
+                                  //       final event = homedata.todayEventList?[index];
+                                  //   return    Padding(
+                                  //       padding: const EdgeInsets.symmetric(
+                                  //       vertical: 12.0, horizontal: 16.0),
+                                  //       child: Row(
+                                  //       crossAxisAlignment: CrossAxisAlignment.center,
+                                  //       mainAxisSize: MainAxisSize.min,
+                                  //       children: [
+                                  //       /// Time label
+                                  //       // hSizedBox,
+                                  //       SizedBox(
+                                  //       width: 60,
+                                  //       child: Text(
+                                  //       event?.time ?? "N/a",
+                                  //       style: TextStyle(
+                                  //       fontWeight: FontWeight.w500,
+                                  //       color: Colors.black87,
+                                  //       ),
+                                  //       ),
+                                  //       ),
+                                  //
+                                  //       /// Event card
+                                  //       Expanded(
+                                  //       child: Container(
+                                  //       padding: const EdgeInsets.all(12),
+                                  //       margin: const EdgeInsets.only(left: 8),
+                                  //       decoration: BoxDecoration(
+                                  //       color: Color(0xFFFFF1E8),
+                                  //       borderRadius: BorderRadius.circular(16),
+                                  //       ),
+                                  //       child: GestureDetector(
+                                  //       onTap: () {
+                                  //       Navigator.pushNamed(context, AppRoutes.liveEventDetails,arguments: {
+                                  //       "eventId" : event?.id
+                                  //       });
+                                  //       },
+                                  //       child: Row(
+                                  //       children: [
+                                  //       /// Event details
+                                  //       Expanded(
+                                  //       child: Column(
+                                  //       crossAxisAlignment:
+                                  //       CrossAxisAlignment.start,
+                                  //       children: [
+                                  //       Text(
+                                  //       event?.title ?? "N/a",
+                                  //       style: TextStyle(
+                                  //       fontSize: 16,
+                                  //       fontWeight: FontWeight.bold,
+                                  //       color: Colors.black87,
+                                  //       ),
+                                  //       ),
+                                  //       const SizedBox(height: 4),
+                                  //       Text(
+                                  //       'Time ${event?.time}',
+                                  //       style: TextStyle(
+                                  //       fontSize: 13,
+                                  //       color: Colors.black54,
+                                  //       ),
+                                  //       ),
+                                  //       ],
+                                  //       ),
+                                  //       ),
+                                  //
+                                  //       /// Red dot
+                                  //       Container(
+                                  //       width: 16,
+                                  //       height: 16,
+                                  //       decoration: BoxDecoration(
+                                  //       color: Colors.red.shade100,
+                                  //       shape: BoxShape.circle,
+                                  //       ),
+                                  //       child: Center(
+                                  //       child: Container(
+                                  //       width: 8,
+                                  //       height: 8,
+                                  //       decoration: BoxDecoration(
+                                  //       color: Colors.red,
+                                  //       shape: BoxShape.circle,
+                                  //       ),
+                                  //       ),
+                                  //       ),
+                                  //       ),
+                                  //       ],
+                                  //       ),
+                                  //       ),
+                                  //       ),
+                                  //       ),
+                                  //       ],
+                                  //       ),
+                                  //       );
+                                  //   },),
+                                  // ),
+                                  hSizedBox2,
+                                  // Container(
+                                  //   // margin: const EdgeInsets.all(16),
+                                  //
+                                  //     padding: const EdgeInsets.symmetric(vertical: 12),
+                                  //     decoration: BoxDecoration(
+                                  //       color: Colors.white,
+                                  //       borderRadius: BorderRadius.circular(10),
+                                  //       boxShadow: [
+                                  //         BoxShadow(color: AppColors.shadow, blurRadius: 4)
+                                  //       ],
+                                  //     ),
+                                  //     child: hasTodayEvents ?
+                                  //     ListView.builder(itemCount: homedata.todayEventList?.length,
+                                  //       shrinkWrap: true,
+                                  //
+                                  //       physics: NeverScrollableScrollPhysics(),
+                                  //       itemBuilder: (context, index) {
+                                  //         final event = homedata.todayEventList?[index];
+                                  //         return Padding(
+                                  //           padding: const EdgeInsets.symmetric(
+                                  //               vertical: 12.0, horizontal: 16.0),
+                                  //           child: Row(
+                                  //             crossAxisAlignment: CrossAxisAlignment.center,
+                                  //             mainAxisSize: MainAxisSize.min,
+                                  //             children: [
+                                  //               /// Time label
+                                  //               // hSizedBox,
+                                  //               SizedBox(
+                                  //                 width: 60,
+                                  //                 child: Text(
+                                  //                   event?.time ?? "N/a",
+                                  //                   style: TextStyle(
+                                  //                     fontWeight: FontWeight.w500,
+                                  //                     color: Colors.black87,
+                                  //                   ),
+                                  //                 ),
+                                  //               ),
+                                  //
+                                  //               /// Event card
+                                  //               Expanded(
+                                  //                 child: Container(
+                                  //                   padding: const EdgeInsets.all(12),
+                                  //                   margin: const EdgeInsets.only(left: 8),
+                                  //                   decoration: BoxDecoration(
+                                  //                     color: Color(0xFFFFF1E8),
+                                  //                     borderRadius: BorderRadius.circular(16),
+                                  //                   ),
+                                  //                   child: Row(
+                                  //                     children: [
+                                  //                       /// Event details
+                                  //                       Expanded(
+                                  //                         child: Column(
+                                  //                           crossAxisAlignment:
+                                  //                           CrossAxisAlignment.start,
+                                  //                           children: [
+                                  //                             Text(
+                                  //                               event?.title ?? "N/a",
+                                  //                               style: TextStyle(
+                                  //                                 fontSize: 16,
+                                  //                                 fontWeight: FontWeight.bold,
+                                  //                                 color: Colors.black87,
+                                  //                               ),
+                                  //                             ),
+                                  //                             const SizedBox(height: 4),
+                                  //                             Text(
+                                  //                               'Time ${event?.time}',
+                                  //                               style: TextStyle(
+                                  //                                 fontSize: 13,
+                                  //                                 color: Colors.black54,
+                                  //                               ),
+                                  //                             ),
+                                  //                           ],
+                                  //                         ),
+                                  //                       ),
+                                  //
+                                  //                       /// Red dot
+                                  //                       Container(
+                                  //                         width: 16,
+                                  //                         height: 16,
+                                  //                         decoration: BoxDecoration(
+                                  //                           color: Colors.red.shade100,
+                                  //                           shape: BoxShape.circle,
+                                  //                         ),
+                                  //                         child: Center(
+                                  //                           child: Container(
+                                  //                             width: 8,
+                                  //                             height: 8,
+                                  //                             decoration: BoxDecoration(
+                                  //                               color: Colors.red,
+                                  //                               shape: BoxShape.circle,
+                                  //                             ),
+                                  //                           ),
+                                  //                         ),
+                                  //                       ),
+                                  //                     ],
+                                  //                   ),
+                                  //                 ),
+                                  //               ),
+                                  //             ],
+                                  //           ),
+                                  //         );
+                                  //       },):Center(child: Text("No Event Found"),)
+                                  //
+                                  //
+                                  // ),
+                                  //  Registered Constituents
+                                  BahamasTextWidget(
+                                    text: "Registered Constituents",
+                                    textAlign: TextAlign.left,
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                  hSizedBox1,
+                                  Container(
+                                    width: w,
+                                    padding: EdgeInsets.only(
+                                        left: 10,
+                                        right: 10,
+                                        top: 15,
+                                        bottom: 30),
+                                    decoration: BoxDecoration(
+                                      borderRadius: BorderRadius.circular(10),
+                                      color: Colors.white,
+                                      boxShadow: [
+                                        BoxShadow(
+                                            blurRadius: 4,
+                                            color: AppColors.shadow)
+                                      ],
                                     ),
-                                    Text(
-                                      "${homedata?.totalConstituent ?? 0}",
-                                      style: GoogleFonts.nunitoSans(
-                                          fontSize: 28,
-                                          fontWeight: FontWeight.w900,
-                                          color: AppColors.primary),
-                                    )
-                                                                  ],
-                                                                )),
-                                                            Container(
-                                                              height: 60,
-                                                              width: 60,
-                                                              padding: EdgeInsets.all(15),
-                                                              decoration: BoxDecoration(
-                                                                borderRadius: BorderRadius.circular(23),
-                                                                color: AppColors.secondaryLight,
-                                                              ),
-                                                              child: Image.asset(AppAssets.registeredUsers),
-                                                            )
-                                                          ],
-                                                        ),
-                                        ),
-                                        hSizedBox2,
-                                        // Forums & Notifications
-                                        BahamasTextWidget(
-                                                        text: "Forums & Notifications",
-                                                        textAlign: TextAlign.left,
-                                                        fontSize: 13,
-                                                        fontWeight: FontWeight.w700,
-                                        ),
-                                        hSizedBox1,
-                                        Row(
-                                                        children: [
-                                                          Expanded(
-                                                            child: InkWell(
-                                                              onTap: () {
-                                                                role!.contains("Forum Manager") ?
-                                                                Navigator.pushNamed(context, AppRoutes.accessForums) : Utils.toastMessage("You Are Not Authorised");
-                                                              },
-                                                              child: forumsNotifications(
-
-                                                                  title: "Active Forums",
-                                                                  numbers: "${homedata.activeForum ?? 0}",
-                                                                  image: AppAssets.activeForumsIcon),
-                                                            ),
-                                                          ),
-                                                          const SizedBox(
-                                                            width: 15,
-                                                          ),
-                                                          Expanded(
-                                                            child: InkWell(
-                                                              onTap: () {
-                                                                final dashboardProvider = Provider.of<DashboardProvider>(context, listen: false);
-                                                               role!.contains('Message Access') ?  dashboardProvider.setSelectedIndex(2) : Utils.greentoastMessage("Login To Access Messages");
-                                                              },
-                                                              child: forumsNotifications(
-
-                                                                  title: "Unread Messages",
-                                                                  numbers: "${chatProvider.totalUnreadMessages}",
-                                                                  image: AppAssets.messagesIcon),
-                                                            ),
-                                                          ),
-                                                        ],
-                                        ),
-                                        hSizedBox2, // Manage MP Team
-                                        BahamasTextWidget(
-                                                        text: "Manage MP Team",
-                                                        textAlign: TextAlign.left,
-                                                        fontSize: 13,
-                                                        fontWeight: FontWeight.w700,
-                                        ),
-                                        hSizedBox1,
-
-
-                                        GestureDetector(
-                                          onTap: (){
-                                            final dashboardProvider = Provider.of<DashboardProvider>(context, listen: false);
-                                            role!.contains("Team Manager") ? dashboardProvider.setSelectedIndex(1) : Utils.greentoastMessage("Login to Access");
-                                          } ,
-                                          child: Container(
-                                                          width: w,
-                                                          padding: EdgeInsets.only(
-                                                              left: 15, right: 15, top: 15, bottom: 30),
-                                                          decoration: BoxDecoration(
-                                                            borderRadius: BorderRadius.circular(10),
-                                                            color: Colors.white,
-                                                            boxShadow: [
-                                                              BoxShadow(blurRadius: 4, color: AppColors.shadow)
-                                                            ],
-                                                          ),
-                                                          child: Row(
-                                                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                                            children: [
-                                                              Column(
-                                                                crossAxisAlignment: CrossAxisAlignment.start,
-                                                                children: [
-                                                                  Text(
-                                                                    "Total MP Team",
-                                                                    style: GoogleFonts.nunitoSans(
-                                                                              fontSize: 16,
-                                                                              fontWeight: FontWeight.w600,
-                                                                              color: AppColors.blackBlue),
-                                                                  ),
-                                                                  Text(
-                                                                    "${homedata.totalMPTeam ?? 0}",
-                                                                    style: GoogleFonts.nunitoSans(
-                                                                              fontSize: 28,
-                                                                              fontWeight: FontWeight.w900,
-                                                                              color: AppColors.primary),
-                                                                  )
-                                                                ],
-                                                              ),
-                                                              Container(
-                                                                height: 60,
-                                                                width: 60,
-                                                                padding: EdgeInsets.all(15),
-                                                                decoration: BoxDecoration(
-                                                                  shape: BoxShape.circle,
-                                                                  color: AppColors.secondaryLight,
-                                                                ),
-                                                                child: Image.asset(AppAssets.mpTeamIcon),
-                                                              )
-                                                            ],
-                                                          ),
+                                    child: Row(
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.spaceBetween,
+                                      children: [
+                                        Expanded(
+                                            child: Column(
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
+                                          children: [
+                                            Text(
+                                              "Total Registered Constituents",
+                                              style: GoogleFonts.nunitoSans(
+                                                  fontSize: 16,
+                                                  fontWeight: FontWeight.w600,
+                                                  color: AppColors.blackBlue),
+                                            ),
+                                            Text(
+                                              "${homedata?.totalConstituent ?? 0}",
+                                              style: GoogleFonts.nunitoSans(
+                                                  fontSize: 28,
+                                                  fontWeight: FontWeight.w900,
+                                                  color: AppColors.primary),
+                                            )
+                                          ],
+                                        )),
+                                        Container(
+                                          height: 60,
+                                          width: 60,
+                                          padding: EdgeInsets.all(15),
+                                          decoration: BoxDecoration(
+                                            borderRadius:
+                                                BorderRadius.circular(23),
+                                            color: AppColors.secondaryLight,
                                           ),
-                                        ),
-                                        hSizedBox1,
-                                        BahamasTextWidget(
-                                                        text: "Last 2 Recent Reported",
-                                                        textAlign: TextAlign.left,
-                                                        fontSize: 13,
-                                                        fontWeight: FontWeight.w700,
-                                        ),
-                                        hSizedBox1,
-
-                                        if (homedata?.recentTwoReport?.isNotEmpty ?? true)
-Column(children: homedata.recentTwoReport!.map((e) => IssuesReportedWidget(status: e?.status ?? "N/a",
-
-  title: e.title ?? "N/a",
-  id: e.id ?? "N/a",
-  issueId: e.titleid ?? "N/a",dateTime: changeDateFormatDHA(e.dateReported),),).toList()),
-                                                        // ListView.builder(itemCount : homedata.recentTwoReport?.length,
-                                                        //   shrinkWrap: true,
-                                                        //   physics: NeverScrollableScrollPhysics(),
-                                                        //   itemBuilder: (context, index) {
-                                                        //     final report = homedata.recentTwoReport?[index];
-                                                        //     final formatedReportedDate = changeDateFormatDHA(report?.dateReported);
-                                                        //     return IssuesReportedWidget(status: report?.status ?? "N/a",
-                                                        //
-                                                        //       title: report?.title ?? "N/a",
-                                                        //       id: report?.id ?? "N/a",
-                                                        //       issueId: report?.titleid ?? "N/a",dateTime: formatedReportedDate,);
-                                                        //   },),
-                                        if (homedata.recentTwoReport?.isEmpty ?? true)
-                                          SizedBox.shrink(),
-                                          // Container( padding: const EdgeInsets.symmetric(vertical: 12),
-                                          //   decoration: BoxDecoration(
-                                          //     color: Colors.white,
-                                          //     borderRadius: BorderRadius.circular(10),
-                                          //     boxShadow: [
-                                          //       BoxShadow(color: AppColors.shadow, blurRadius: 4),
-                                          //     ],
-                                          //   ),
-                                          //   child:   Center(child: BahamasTextWidget(text: "No Issue Report Found"),),
-                                          // ),
-
-                                        SizedBox(height: 100),
-
-
-
-
-
-
-
-
+                                          child: Image.asset(
+                                              AppAssets.registeredUsers),
+                                        )
                                       ],
                                     ),
                                   ),
-                                ),
-                      ),
-                    );
-                  }),
+                                  hSizedBox2,
+                                  // Forums & Notifications
+                                  BahamasTextWidget(
+                                    text: "Forums & Notifications",
+                                    textAlign: TextAlign.left,
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                  hSizedBox1,
+                                  Row(
+                                    children: [
+                                      Expanded(
+                                        child: InkWell(
+                                          onTap: () {
+                                            role!.contains("Forum Manager")
+                                                ? Navigator.pushNamed(context,
+                                                    AppRoutes.accessForums)
+                                                : Utils.toastMessage(
+                                                    "You Are Not Authorised");
+                                          },
+                                          child: forumsNotifications(
+                                              title: "Active Forums",
+                                              numbers:
+                                                  "${homedata.activeForum ?? 0}",
+                                              image:
+                                                  AppAssets.activeForumsIcon),
+                                        ),
+                                      ),
+                                      const SizedBox(
+                                        width: 15,
+                                      ),
+                                      Expanded(
+                                        child: InkWell(
+                                          onTap: () {
+                                            final dashboardProvider =
+                                                Provider.of<DashboardProvider>(
+                                                    context,
+                                                    listen: false);
+                                            role!.contains('Message Access')
+                                                ? dashboardProvider
+                                                    .setSelectedIndex(2)
+                                                : Utils.greentoastMessage(
+                                                    "Login To Access Messages");
+                                          },
+                                          child: forumsNotifications(
+                                              title: "Unread Messages",
+                                              numbers:
+                                                  "${chatProvider.totalUnreadMessages}",
+                                              image: AppAssets.messagesIcon),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                  hSizedBox2, // Manage MP Team
+                                  BahamasTextWidget(
+                                    text: "Manage MP Team",
+                                    textAlign: TextAlign.left,
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                  hSizedBox1,
+
+                                  GestureDetector(
+                                    onTap: () {
+                                      final dashboardProvider =
+                                          Provider.of<DashboardProvider>(
+                                              context,
+                                              listen: false);
+                                      role!.contains("Team Manager")
+                                          ? dashboardProvider
+                                              .setSelectedIndex(1)
+                                          : Utils.greentoastMessage(
+                                              "Login to Access");
+                                    },
+                                    child: Container(
+                                      width: w,
+                                      padding: EdgeInsets.only(
+                                          left: 15,
+                                          right: 15,
+                                          top: 15,
+                                          bottom: 30),
+                                      decoration: BoxDecoration(
+                                        borderRadius: BorderRadius.circular(10),
+                                        color: Colors.white,
+                                        boxShadow: [
+                                          BoxShadow(
+                                              blurRadius: 4,
+                                              color: AppColors.shadow)
+                                        ],
+                                      ),
+                                      child: Row(
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.spaceBetween,
+                                        children: [
+                                          Column(
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.start,
+                                            children: [
+                                              Text(
+                                                "Total MP Team",
+                                                style: GoogleFonts.nunitoSans(
+                                                    fontSize: 16,
+                                                    fontWeight: FontWeight.w600,
+                                                    color: AppColors.blackBlue),
+                                              ),
+                                              Text(
+                                                "${homedata.totalMPTeam ?? 0}",
+                                                style: GoogleFonts.nunitoSans(
+                                                    fontSize: 28,
+                                                    fontWeight: FontWeight.w900,
+                                                    color: AppColors.primary),
+                                              )
+                                            ],
+                                          ),
+                                          Container(
+                                            height: 60,
+                                            width: 60,
+                                            padding: EdgeInsets.all(15),
+                                            decoration: BoxDecoration(
+                                              shape: BoxShape.circle,
+                                              color: AppColors.secondaryLight,
+                                            ),
+                                            child: Image.asset(
+                                                AppAssets.mpTeamIcon),
+                                          )
+                                        ],
+                                      ),
+                                    ),
+                                  ),
+                                  hSizedBox1,
+                                  BahamasTextWidget(
+                                    text: "Last 2 Recent Reported",
+                                    textAlign: TextAlign.left,
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                  hSizedBox1,
+
+                                  if (homedata?.recentTwoReport?.isNotEmpty ??
+                                      true)
+                                    Column(
+                                        children: homedata.recentTwoReport!
+                                            .map(
+                                              (e) => IssuesReportedWidget(
+                                                status: e?.status ?? "N/a",
+                                                title: e.title ?? "N/a",
+                                                id: e.id ?? "N/a",
+                                                issueId: e.titleid ?? "N/a",
+                                                dateTime: changeDateFormatDHA(
+                                                    e.dateReported),
+                                              ),
+                                            )
+                                            .toList()),
+                                  // ListView.builder(itemCount : homedata.recentTwoReport?.length,
+                                  //   shrinkWrap: true,
+                                  //   physics: NeverScrollableScrollPhysics(),
+                                  //   itemBuilder: (context, index) {
+                                  //     final report = homedata.recentTwoReport?[index];
+                                  //     final formatedReportedDate = changeDateFormatDHA(report?.dateReported);
+                                  //     return IssuesReportedWidget(status: report?.status ?? "N/a",
+                                  //
+                                  //       title: report?.title ?? "N/a",
+                                  //       id: report?.id ?? "N/a",
+                                  //       issueId: report?.titleid ?? "N/a",dateTime: formatedReportedDate,);
+                                  //   },),
+                                  if (homedata.recentTwoReport?.isEmpty ?? true)
+                                    SizedBox.shrink(),
+                                  // Container( padding: const EdgeInsets.symmetric(vertical: 12),
+                                  //   decoration: BoxDecoration(
+                                  //     color: Colors.white,
+                                  //     borderRadius: BorderRadius.circular(10),
+                                  //     boxShadow: [
+                                  //       BoxShadow(color: AppColors.shadow, blurRadius: 4),
+                                  //     ],
+                                  //   ),
+                                  //   child:   Center(child: BahamasTextWidget(text: "No Issue Report Found"),),
+                                  // ),
+
+                                  SizedBox(height: 100),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
+                );
+        }),
       ),
     );
   }
@@ -954,4 +1092,3 @@ Column(children: homedata.recentTwoReport!.map((e) => IssuesReportedWidget(statu
     );
   }
 }
-

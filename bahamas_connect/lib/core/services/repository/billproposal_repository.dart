@@ -27,7 +27,8 @@ class ProposalRepo {
       if (response.statusCode == 200 && jsonResponse['status'] == 200) {
         return BillProposalModel.fromJson(jsonResponse);
       } else {
-        Utils.toastMessage(jsonResponse['message'] ?? "Failed to fetch Bill Proposal List");
+        Utils.toastMessage(
+            jsonResponse['message'] ?? "Failed to fetch Bill Proposal List");
         return null;
       }
     } catch (e) {
@@ -36,6 +37,7 @@ class ProposalRepo {
       return null;
     }
   }
+
   Future<BillProposalDetailModel?> proposalDetail(String id) async {
     final url = Uri.parse(BhamasaApiConstant.billProposalDetail + id);
     final sp = await SharedPreferences.getInstance();
@@ -63,14 +65,13 @@ class ProposalRepo {
       return null;
     }
   }
-  Future<BillProposalDetailModel?> changeProposalStatus(String id, String stageName) async {
+
+  Future<http.Response?> changeProposalStatus(String id, String stageName,
+      [String? comment]) async {
     final url = Uri.parse(BhamasaApiConstant.changeProposalStatus + id);
     final sp = await SharedPreferences.getInstance();
     final token = sp.getString(LocalConfig.token);
-    Map<String, dynamic>data = {
-      "stage": stageName,
-      "comment" : "Your issue as beed resolved!!!!"
-    };
+    Map<String, String> data = {"stage": stageName, "comment": comment ?? ""};
 
     final headers = {
       "Content-Type": "application/json",
@@ -79,10 +80,12 @@ class ProposalRepo {
     try {
       // final response1 = await apiServices.getGetApiResponse(url1, headers);
       // log("this is new response ==> ${response1?.body}");
-      final response = await http.post(url, headers: headers, body: jsonEncode(data));
+      final response =
+          await http.post(url, headers: headers, body: jsonEncode(data));
       final jsonResponse = jsonDecode(response.body);
+      print(jsonResponse);
       if (response.statusCode == 200 && jsonResponse['status'] == 200) {
-        return BillProposalDetailModel.fromJson(jsonResponse);
+        return response;
       }
       // else {
       //   Utils.toastMessage(jsonResponse['message'] ?? "Failed to fetch Bill Proposal Detail");
@@ -95,13 +98,14 @@ class ProposalRepo {
       return null;
     }
   }
-  Future<ApiResponse?> assignProposal(String proposalId, String memberId) async {
+
+  Future<ApiResponse?> assignProposal(
+      String proposalId, String memberId) async {
     final url = Uri.parse(BhamasaApiConstant.assignProposal + proposalId);
     final sp = await SharedPreferences.getInstance();
     final token = sp.getString(LocalConfig.token);
-    Map<String, dynamic>data = {
+    Map<String, dynamic> data = {
       "assign_to": memberId,
-
     };
 
     final headers = {
@@ -111,7 +115,8 @@ class ProposalRepo {
     try {
       // final response1 = await apiServices.getGetApiResponse(url1, headers);
       // log("this is new response ==> ${response1?.body}");
-      final response = await http.post(url, headers: headers, body: jsonEncode(data));
+      final response =
+          await http.post(url, headers: headers, body: jsonEncode(data));
       final jsonResponse = jsonDecode(response.body);
       if (response.statusCode == 200 && jsonResponse['status'] == 200) {
         return ApiResponse.fromJson(jsonResponse);

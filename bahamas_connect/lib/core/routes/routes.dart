@@ -17,6 +17,7 @@ class AppRoutes {
   static const proposalDetailScreen = "/proposalDetailScreen";
   static const issuesReported = "/issuesReported";
   static const issueUpdates = "/issueUpdates";
+  static const billUpdates = "/billUpdates";
   static const assignIssue = "/assignIssue";
   static const pdfViewerScreen = "/pdfViewerScreen";
   static const issueDetailed = "/issueDetailed";
