@@ -11,7 +11,6 @@ import '../../../core/utils/app_colors.dart';
 import '../provider/access_forums_provider.dart';
 
 class AccessForumsWidget extends StatelessWidget {
-
   final String title;
   final dynamic image;
   final String id;
@@ -41,10 +40,17 @@ class AccessForumsWidget extends StatelessWidget {
     }
 
     final threadProvider = Provider.of<ThreadProvider>(context, listen: false);
+    final accessForumProvider =
+        Provider.of<AccessForumsProvider>(context, listen: false);
     return InkWell(
-      onTap: (){
-threadProvider.selectedThread = id;
-        Navigator.pushNamed(context,AppRoutes.commentListScreen, arguments: {"pageTitle": title });
+      onTap: () async {
+        threadProvider.selectedThread = id;
+        await Navigator.pushNamed(context, AppRoutes.commentListScreen,
+            arguments: {"pageTitle": title}).then(
+          (value) {
+            accessForumProvider.fetchForum(context);
+          },
+        );
       },
       child: Container(
         width: w,
@@ -68,7 +74,9 @@ threadProvider.selectedThread = id;
                   ),
                   radius: responsiveSize(20),
                 ),
-                SizedBox(width: 5,),
+                SizedBox(
+                  width: 5,
+                ),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -76,7 +84,7 @@ threadProvider.selectedThread = id;
                       BahamasTextWidget(
                         text: title,
                         fontSize: 12,
-                textAlign: TextAlign.start,
+                        textAlign: TextAlign.start,
                         fontWeight: FontWeight.w700,
                       ),
                       BahamasTextWidget(

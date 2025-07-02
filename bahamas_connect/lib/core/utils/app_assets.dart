@@ -21,6 +21,7 @@ class AppAssets {
       'assets/icons/access-forums-profile.png';
   static const String analyticsIcon = 'assets/icons/analytics-profile.png';
   static const String calendarProfileIcon = 'assets/icons/calendar-profile.png';
+  static const String blockProfileIcon = 'assets/icons/block-profile.png';
   static const String issuesProfileIcon = 'assets/icons/issues-profile.png';
   static const String notificationIcon =
       'assets/icons/notification-profile.png';
@@ -94,4 +95,8 @@ class AppAssets {
   static const String iconUtilities = 'assets/icons/icon_utilities.png';
   static const String iconAvg = 'assets/icons/icon_avg.png';
   static const String iconClockAvg = 'assets/icons/icon_clock_avg.png';
+  static const String iconWarningOctagon = 'assets/icons/warning_octagon.png';
+  static const String replyIcon = 'assets/icons/reply_icon.png';
+  static const String infoIcon = 'assets/icons/info_icon.png';
+  static const String warningIcon = 'assets/icons/warning_icon.png';
 }

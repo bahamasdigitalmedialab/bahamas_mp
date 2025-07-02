@@ -262,6 +262,16 @@ class _ProfileDrawerState extends State<ProfileDrawer> {
                         },
                       ),
                       profileTile(
+                        title: "Blocked Accounts",
+                        image: AppAssets.blockProfileIcon,
+                        onTap: () {
+                          Navigator.pushNamed(
+                            context,
+                            AppRoutes.blockedAccountsPage,
+                          );
+                        },
+                      ),
+                      profileTile(
                         title: "Polls & Surveys",
                         image: AppAssets.pollProfileIcon,
                         onTap: () {

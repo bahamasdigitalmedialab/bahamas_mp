@@ -4,7 +4,6 @@ import 'dart:io';
 
 import 'package:bahamas_connect/core/services/repository/billproposal_repository.dart';
 import 'package:bahamas_connect/main.dart';
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:open_file/open_file.dart';
@@ -94,7 +93,7 @@ class BillProposalsProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> changeProposalStatus(
+  Future<int> changeProposalStatus(
       BuildContext context, String id, String stageName,
       [String? comment]) async {
     setButtonLoading(true);
@@ -112,6 +111,7 @@ class BillProposalsProvider extends ChangeNotifier {
     }
     // setLoading(false);
     notifyListeners();
+    return result!.statusCode;
   }
 
   Future<void> assignProposal(String proposalId, String memberId) async {

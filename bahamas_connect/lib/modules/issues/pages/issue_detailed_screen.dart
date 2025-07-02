@@ -14,6 +14,7 @@ import 'package:bahamas_connect/modules/mp_team/provider/mp_team_provider.dart';
 import 'package:flutter_downloader/flutter_downloader.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:http/http.dart' as http;
+import 'package:open_file/open_file.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:provider/provider.dart';
@@ -108,10 +109,14 @@ class _IssueDetailedScreenState extends State<IssueDetailedScreen> {
         print(filePath);
         final file = File(filePath);
         await file.writeAsBytes(response.bodyBytes);
-
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text("Downloaded")),
-        );
+        Utils.actionSnackBar(
+            "File Downloaded",
+            SnackBarAction(
+                label: "Open",
+                onPressed: () {
+                  OpenFile.open(filePath);
+                }),
+            context);
       } catch (e) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text("Failed to start download")),

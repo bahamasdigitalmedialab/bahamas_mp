@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 
 class ChatMessage {
   final String id;
+  final String? replyId;
   final String senderId;
   final String receiverId;
   final String text;
@@ -14,6 +15,7 @@ class ChatMessage {
 
   ChatMessage({
     required this.id,
+    this.replyId,
     required this.senderId,
     required this.receiverId,
     required this.text,
@@ -26,11 +28,16 @@ class ChatMessage {
   factory ChatMessage.fromMap(Map<String, dynamic> map, String id) {
     return ChatMessage(
       id: id,
+      replyId: map['replyId'],
       senderId: map['senderId'],
       receiverId: map['receiverId'],
       text: map['message'] ?? '',
-      type: map['type'] == 'image' ? MessageType.image : MessageType.text,
-      imageUrl: map['imageUrl'],
+      type: map['type'] == 'image'
+          ? MessageType.image
+          : map['type'] == 'audio'
+              ? MessageType.audio
+              : MessageType.text,
+      imageUrl: map['attachment'],
       timestamp: DateTime.fromMillisecondsSinceEpoch(map['timestamp']),
       isRead: map['isRead'] ?? false,
     );
@@ -39,6 +46,7 @@ class ChatMessage {
   Map<String, dynamic> toMap() {
     return {
       'senderId': senderId,
+      'replyId': replyId,
       'receiverId': receiverId,
       'message': text,
       'type': type.toString(),
@@ -49,7 +57,7 @@ class ChatMessage {
   }
 }
 
-enum MessageType { text, image }
+enum MessageType { text, image, audio }
 // class ChatMessage {
 //   final String id;
 //   final String sender;

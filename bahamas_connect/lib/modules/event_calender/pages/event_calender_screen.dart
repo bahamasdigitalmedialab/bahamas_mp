@@ -24,7 +24,8 @@ class EventCalenderScreen extends StatefulWidget {
   State<EventCalenderScreen> createState() => _EventCalenderScreenState();
 }
 
-class _EventCalenderScreenState extends State<EventCalenderScreen> with TickerProviderStateMixin {
+class _EventCalenderScreenState extends State<EventCalenderScreen>
+    with TickerProviderStateMixin {
   late TabController _tabController;
 
   @override
@@ -40,15 +41,16 @@ class _EventCalenderScreenState extends State<EventCalenderScreen> with TickerPr
     });
     super.initState();
   }
-DateTime selected = DateTime.now();
+
+  DateTime selected = DateTime.now();
   @override
   Widget build(BuildContext context) {
     final eventProvider = Provider.of<EventProvider>(context, listen: false);
     final date = changeDateYMD(DateTime.now().toString());
-        return Scaffold(
+    return Scaffold(
       backgroundColor: AppColors.whiteFB,
       body: RefreshIndicator(
-        onRefresh: () async{
+        onRefresh: () async {
           await eventProvider.fetchEventByDate(date);
           await eventProvider.fetchCompletedEvent();
           await eventProvider.fetchUpcomingEvent();
@@ -69,8 +71,14 @@ DateTime selected = DateTime.now();
                       CommonAppbar(
                         title: "Calendar",
                         actions: InkWell(
-                          onTap: () {
-                            Navigator.pushNamed(context, AppRoutes.createNewEventScreen);
+                          onTap: () async {
+                            await Navigator.pushNamed(
+                                    context, AppRoutes.createNewEventScreen)
+                                .then((value) async {
+                              await eventProvider.fetchEventByDate(date);
+                              await eventProvider.fetchCompletedEvent();
+                              await eventProvider.fetchUpcomingEvent();
+                            });
                           },
                           child: Container(
                             margin: EdgeInsets.only(right: 15),
@@ -93,33 +101,42 @@ DateTime selected = DateTime.now();
                         decoration: BoxDecoration(
                           color: AppColors.white,
                           borderRadius: BorderRadius.circular(10),
-                          boxShadow: [BoxShadow(color: AppColors.shadow, blurRadius: 4)],
+                          boxShadow: [
+                            BoxShadow(color: AppColors.shadow, blurRadius: 4)
+                          ],
                         ),
-                        child: Consumer<CalenderProvider>(builder: (context, calenderProvider, child) {
-                          return TableCalendar(
-                            focusedDay: calenderProvider.selectedDate,
-                            firstDay: DateTime(2020),
-                            lastDay: DateTime(2030),
-                            headerStyle: HeaderStyle(
-                              formatButtonVisible: false,
-                              titleCentered: true,
-                              leftChevronIcon: Icon(Icons.arrow_back_ios, size: 14),
-                              rightChevronIcon: Icon(Icons.arrow_forward_ios, size: 14),
-                            ),
-                            calendarStyle: CalendarStyle(
-                              todayDecoration: BoxDecoration(color: AppColors.primary, shape: BoxShape.circle),
-                              selectedDecoration: BoxDecoration(color: AppColors.secondary, shape: BoxShape.circle),
-                            ),
-                            selectedDayPredicate: (day) => isSameDay(day, calenderProvider.selectedDate),
-                            onDaySelected: (selectedDay, focusedDay) {
-                              log(" selected Date = ${changeDateYMD(selectedDay.toString())}");
-        calenderProvider.setDate(selectedDay);
-        eventProvider.fetchEventByDate(changeDateYMD(selectedDay.toString()));
-
-                            },
-                          );
-                        },
-
+                        child: Consumer<CalenderProvider>(
+                          builder: (context, calenderProvider, child) {
+                            return TableCalendar(
+                              focusedDay: calenderProvider.selectedDate,
+                              firstDay: DateTime(2020),
+                              lastDay: DateTime(2030),
+                              headerStyle: HeaderStyle(
+                                formatButtonVisible: false,
+                                titleCentered: true,
+                                leftChevronIcon:
+                                    Icon(Icons.arrow_back_ios, size: 14),
+                                rightChevronIcon:
+                                    Icon(Icons.arrow_forward_ios, size: 14),
+                              ),
+                              calendarStyle: CalendarStyle(
+                                todayDecoration: BoxDecoration(
+                                    color: AppColors.primary,
+                                    shape: BoxShape.circle),
+                                selectedDecoration: BoxDecoration(
+                                    color: AppColors.secondary,
+                                    shape: BoxShape.circle),
+                              ),
+                              selectedDayPredicate: (day) =>
+                                  isSameDay(day, calenderProvider.selectedDate),
+                              onDaySelected: (selectedDay, focusedDay) {
+                                log(" selected Date = ${changeDateYMD(selectedDay.toString())}");
+                                calenderProvider.setDate(selectedDay);
+                                eventProvider.fetchEventByDate(
+                                    changeDateYMD(selectedDay.toString()));
+                              },
+                            );
+                          },
                         ),
                       ),
                     ],
@@ -146,81 +163,95 @@ DateTime selected = DateTime.now();
             ];
           },
           body: Consumer<EventProvider>(
-
             builder: (context, eventProvider, child) {
               final eventProvider = context.watch<EventProvider>();
-              final eventListData = eventProvider.eventListModel?.data.list.docs ?? [];
-              final completedEventList = eventProvider.completedEventList?.data.list.docs ?? [];
-              final upcomingEventList = eventProvider.upcomingEventList?.data.list.docs ?? [];
+              final eventListData =
+                  eventProvider.eventListModel?.data.list.docs ?? [];
+              final completedEventList =
+                  eventProvider.completedEventList?.data.list.docs ?? [];
+              final upcomingEventList =
+                  eventProvider.upcomingEventList?.data.list.docs ?? [];
               // log('${eventListData.length} <== data log');
               return TabBarView(controller: _tabController, children: [
-
-                eventListData.isEmpty ?  Center(child: Text("No Event Found"),):
-                ListView.builder(itemCount: eventListData.length,
-                  itemBuilder: (context, index) {
-
-                    final eventData = eventListData[index];
-                    // log('${eventData.id} <== data log');
-                    return  eventCard(
-                      id: eventData.id,
-                      title: eventData.title ?? "N/a",
-                      address: eventData.venue,
-                      lat: eventData.lat,
-                      lang: eventData.lang,
-                      description: eventData.description,
-                      imageUrl: eventData.image?.isEmpty ?? true ? null : eventData.image?.first ,
-                      eventType: "MP’s Public Appearance",
-                      isRsvp: eventData.isRsvp ? true:false,
-                      isLive: eventData.isLive,
-                    );
-                  },              ),
-
-                upcomingEventList.isEmpty ?  Center(child: Text("No Upcoming Event Found"),):
-                ListView.builder(itemCount: upcomingEventList.length,
-                  itemBuilder: (context, index) {
-
-                    final eventData = upcomingEventList[index];
-                    // log('${eventData.id} <== data log');
-                    return  eventCard(
-                      id: eventData.id,
-                      title: eventData.title,
-                      address: eventData.venue,
-                      description: eventData.description,
-                      lat: eventData.lat,
-                      lang: eventData.lang,
-                      imageUrl: eventData.image!.isNotEmpty ?eventData.image?.first : "N/a",
-                      eventType: "MP’s Public Appearance",
-                      isRsvp: eventData.isRsvp ? true:false,
-                      isLive: eventData.isLive
-                      // isLive: eventData.isLive
-                      // isLive: eventData.i,
-                    );
-                  },              ),
-                completedEventList.isEmpty ?  Center(child: Text("No Completed Event Found"),):
-                ListView.builder(
-                  itemCount: completedEventList.length,
-                  itemBuilder: (context, index) {
-                    final eventData = completedEventList[index];
-                    return  eventCard(
-                      id: eventData.id,
-                      title: eventData.title ?? "N/a",
-                      address: eventData.venue ?? "N/a",
-                      description: eventData.description,
-                      isCompleted: true,
-                      lat: eventData.lat,
-                      lang: eventData.lang,
-                      imageUrl: eventData.image?.isEmpty ?? true ? "N/a":eventData.image?.firstOrNull,
-                      eventType: "MP’s Public Appearance",
-                      isRsvp: eventData.isRsvp,
-                      isLive: eventData.isLive,
-                    );
-                  },
-
-
-                ),
+                eventListData.isEmpty
+                    ? Center(
+                        child: Text("No Event Found"),
+                      )
+                    : ListView.builder(
+                        itemCount: eventListData.length,
+                        itemBuilder: (context, index) {
+                          final eventData = eventListData[index];
+                          // log('${eventData.id} <== data log');
+                          return eventCard(
+                            id: eventData.id,
+                            title: eventData.title ?? "N/a",
+                            address: eventData.venue,
+                            lat: eventData.lat,
+                            lang: eventData.lang,
+                            description: eventData.description,
+                            imageUrl: eventData.image?.isEmpty ?? true
+                                ? null
+                                : eventData.image?.first,
+                            eventType: "MP’s Public Appearance",
+                            isRsvp: eventData.isRsvp ? true : false,
+                            isLive: eventData.isLive,
+                          );
+                        },
+                      ),
+                upcomingEventList.isEmpty
+                    ? Center(
+                        child: Text("No Upcoming Event Found"),
+                      )
+                    : ListView.builder(
+                        itemCount: upcomingEventList.length,
+                        itemBuilder: (context, index) {
+                          final eventData = upcomingEventList[index];
+                          // log('${eventData.id} <== data log');
+                          return eventCard(
+                              id: eventData.id,
+                              title: eventData.title,
+                              address: eventData.venue,
+                              description: eventData.description,
+                              lat: eventData.lat,
+                              lang: eventData.lang,
+                              imageUrl: eventData.image!.isNotEmpty
+                                  ? eventData.image?.first
+                                  : "N/a",
+                              eventType: "MP’s Public Appearance",
+                              isRsvp: eventData.isRsvp ? true : false,
+                              isLive: eventData.isLive
+                              // isLive: eventData.isLive
+                              // isLive: eventData.i,
+                              );
+                        },
+                      ),
+                completedEventList.isEmpty
+                    ? Center(
+                        child: Text("No Completed Event Found"),
+                      )
+                    : ListView.builder(
+                        itemCount: completedEventList.length,
+                        itemBuilder: (context, index) {
+                          final eventData = completedEventList[index];
+                          return eventCard(
+                            id: eventData.id,
+                            title: eventData.title ?? "N/a",
+                            address: eventData.venue ?? "N/a",
+                            description: eventData.description,
+                            isCompleted: true,
+                            lat: eventData.lat,
+                            lang: eventData.lang,
+                            imageUrl: eventData.image?.isEmpty ?? true
+                                ? "N/a"
+                                : eventData.image?.firstOrNull,
+                            eventType: "MP’s Public Appearance",
+                            isRsvp: eventData.isRsvp,
+                            isLive: eventData.isLive,
+                          );
+                        },
+                      ),
               ]);
             },
-
           ),
         ),
       ),
@@ -229,7 +260,7 @@ DateTime selected = DateTime.now();
 
   Widget eventCard({
     required String title,
-     String id ="",
+    String id = "",
     required String address,
     required String description,
     required String? imageUrl,
@@ -259,35 +290,31 @@ DateTime selected = DateTime.now();
         children: [
           InkWell(
             onTap: () {
-             isCompleted ?Navigator.pushNamed(
-                 context,
-                 AppRoutes.completedEventDetails,
-                 arguments: {
-                   "eventId": id,
-                 }
-             ) : Navigator.pushNamed(
-                  context,
-                  AppRoutes.liveEventDetails,
-                  arguments: {
-                    "eventId": id,
-                  }
-              );
+              isCompleted
+                  ? Navigator.pushNamed(
+                      context, AppRoutes.completedEventDetails, arguments: {
+                      "eventId": id,
+                    })
+                  : Navigator.pushNamed(context, AppRoutes.liveEventDetails,
+                      arguments: {
+                          "eventId": id,
+                        });
             },
             child: Stack(
               children: [
                 ClipRRect(
                   borderRadius: BorderRadius.circular(12),
-
-                  child:CachedNetworkImage(
-                    placeholder: (context, url) => Center(child: CircularProgressIndicator()),
-            errorWidget:(context, url, error) {
-              return  Icon(Icons.image);
-            },
-            imageUrl:   imageUrl ?? "",
-                      height: 170,
-                      width: double.infinity,
-                      fit: BoxFit.cover,
-                    ),
+                  child: CachedNetworkImage(
+                    placeholder: (context, url) =>
+                        Center(child: CircularProgressIndicator()),
+                    errorWidget: (context, url, error) {
+                      return Icon(Icons.image);
+                    },
+                    imageUrl: imageUrl ?? "",
+                    height: 170,
+                    width: double.infinity,
+                    fit: BoxFit.cover,
+                  ),
                 ),
                 Positioned(
                   top: 10,
@@ -359,7 +386,8 @@ DateTime selected = DateTime.now();
                       SizedBox(height: 2),
                       Row(
                         children: [
-                          Icon(Icons.location_on_outlined, size: 19, color: AppColors.grey),
+                          Icon(Icons.location_on_outlined,
+                              size: 19, color: AppColors.grey),
                           SizedBox(width: 4),
                           Expanded(
                             child: BahamasTextWidget(
@@ -418,7 +446,7 @@ DateTime selected = DateTime.now();
                             textSize: 16,
                             width: MediaQuery.of(context).size.width,
                             onTap: () {
-eventProvider.joinLiveEvent(id);
+                              eventProvider.joinLiveEvent(id);
                             },
                             buttonText: "Live Stream",
                           ),
@@ -437,18 +465,21 @@ eventProvider.joinLiveEvent(id);
                   Expanded(
                     child: BahamasButton(
                       height: 35,
-                      buttonColor: !isLive! ? AppColors.primary : AppColors.white,
+                      buttonColor:
+                          !isLive! ? AppColors.primary : AppColors.white,
                       radius: BorderRadius.circular(10),
                       fontWeight: FontWeight.w700,
                       textSize: 16,
-                      textColor: !isLive ? AppColors.white : AppColors.blackBlue,
+                      textColor:
+                          !isLive ? AppColors.white : AppColors.blackBlue,
                       width: MediaQuery.of(context).size.width,
                       onTap: () {
                         showDialog(
                           context: context,
                           builder: (BuildContext context) {
                             return AlertDialog(
-                              contentPadding: EdgeInsets.only(top: 10.h, left: 20.w, right: 20.w),
+                              contentPadding: EdgeInsets.only(
+                                  top: 10.h, left: 20.w, right: 20.w),
                               backgroundColor: AppColors.white,
                               content: SizedBox(
                                   height: 200.h,
@@ -456,7 +487,8 @@ eventProvider.joinLiveEvent(id);
                                   child: Column(
                                     children: [
                                       Row(
-                                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.spaceBetween,
                                         children: [
                                           SizedBox(
                                             width: 20,
@@ -470,7 +502,11 @@ eventProvider.joinLiveEvent(id);
                                               onTap: () {
                                                 Navigator.of(context).pop();
                                               },
-                                              child: Image.asset(AppAssets.iconClear, height: 35.w, width: 35.w, fit: BoxFit.fill)),
+                                              child: Image.asset(
+                                                  AppAssets.iconClear,
+                                                  height: 35.w,
+                                                  width: 35.w,
+                                                  fit: BoxFit.fill)),
                                         ],
                                       ),
                                       SizedBox(height: 10.h),
@@ -486,44 +522,70 @@ eventProvider.joinLiveEvent(id);
                                         fontWeight: FontWeight.w600,
                                       ),
                                       SizedBox(height: 30.h),
-                                      Consumer<EventProvider>(builder: (context, eventProvider, child) {
-                                        return SizedBox(
-                                          width: 300.h,
-                                          child: eventProvider.isLoading ? Center(child: SizedBox(
-                                              height: 25, width: 25,
-                                              child: CircularProgressIndicator())):
-                                          Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-
-                                            children: [
-                                              BahamasButton(
-                                                height: 40.h,
-                                                width: 100.h,
-                                                textStyle: GoogleFonts.montserrat(fontSize: 14.sp, fontWeight: FontWeight.w700, color: AppColors.white),
-                                                radius: BorderRadius.circular(50.r),
-                                                onTap: () {
-                                                  eventProvider.submitRsvp('Yes', id);
-                                                },
-                                                buttonText: 'Yes',
-                                              ),
-                                              BahamasButton(
-                                                height: 40.h,
-                                                width: 100.h,
-                                                textStyle: GoogleFonts.montserrat(fontSize: 14.sp, fontWeight: FontWeight.w700, color: AppColors.white),
-                                                radius: BorderRadius.circular(50.r),
-                                                onTap: () {
-                                                  eventProvider.submitRsvp('No', id);
-                                                },
-                                                buttonText: 'No',
-                                              ),
-                                            ],
-                                          ),
-                                        );
-                                      },
-
+                                      Consumer<EventProvider>(
+                                        builder:
+                                            (context, eventProvider, child) {
+                                          return SizedBox(
+                                            width: 300.h,
+                                            child: eventProvider.isLoading
+                                                ? Center(
+                                                    child: SizedBox(
+                                                        height: 25,
+                                                        width: 25,
+                                                        child:
+                                                            CircularProgressIndicator()))
+                                                : Row(
+                                                    mainAxisAlignment:
+                                                        MainAxisAlignment
+                                                            .spaceEvenly,
+                                                    children: [
+                                                      BahamasButton(
+                                                        height: 40.h,
+                                                        width: 100.h,
+                                                        textStyle: GoogleFonts
+                                                            .montserrat(
+                                                                fontSize: 14.sp,
+                                                                fontWeight:
+                                                                    FontWeight
+                                                                        .w700,
+                                                                color: AppColors
+                                                                    .white),
+                                                        radius: BorderRadius
+                                                            .circular(50.r),
+                                                        onTap: () {
+                                                          eventProvider
+                                                              .submitRsvp(
+                                                                  'Yes', id);
+                                                        },
+                                                        buttonText: 'Yes',
+                                                      ),
+                                                      BahamasButton(
+                                                        height: 40.h,
+                                                        width: 100.h,
+                                                        textStyle: GoogleFonts
+                                                            .montserrat(
+                                                                fontSize: 14.sp,
+                                                                fontWeight:
+                                                                    FontWeight
+                                                                        .w700,
+                                                                color: AppColors
+                                                                    .white),
+                                                        radius: BorderRadius
+                                                            .circular(50.r),
+                                                        onTap: () {
+                                                          eventProvider
+                                                              .submitRsvp(
+                                                                  'No', id);
+                                                        },
+                                                        buttonText: 'No',
+                                                      ),
+                                                    ],
+                                                  ),
+                                          );
+                                        },
                                       ),
                                     ],
                                   )),
-
                             );
                           },
                         );
@@ -546,13 +608,10 @@ eventProvider.joinLiveEvent(id);
                 textColor: AppColors.white,
                 width: MediaQuery.of(context).size.width,
                 onTap: () {
-                  Navigator.pushNamed(
-                    context,
-                    AppRoutes.reviewPage,
-                    arguments: {
-                      "eventId" : id,
-                    }
-                  );
+                  Navigator.pushNamed(context, AppRoutes.reviewPage,
+                      arguments: {
+                        "eventId": id,
+                      });
                 },
                 buttonText: "Review",
               ),

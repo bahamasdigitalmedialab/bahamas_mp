@@ -6,15 +6,12 @@ import 'package:firebase_core/firebase_core.dart';
 // import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_downloader/flutter_downloader.dart';
 // import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:media_kit/media_kit.dart';
 import 'package:provider/provider.dart';
 import 'core/routes/routes.dart';
-import 'core/services/local/local_config.dart';
-import 'core/services/local/local_notification.dart';
 import 'core/services/local/shared_prefrences.dart';
-import 'core/services/network/notification_services.dart';
 import 'core/utils/app_colors.dart';
 import 'firebase_options.dart';
 
@@ -74,6 +71,8 @@ Future<void> initStartUpServices() async {
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   initStartUpServices();
+  // ✅ Initialize media_kit before running the app
+  MediaKit.ensureInitialized();
   try {
     await Firebase.initializeApp(
       options: DefaultFirebaseOptions.currentPlatform,

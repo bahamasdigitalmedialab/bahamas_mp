@@ -8,7 +8,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../../modules/access_forums/models/forum_model.dart';
 import '../../../modules/access_forums/models/thread_list_model.dart';
 import '../../../modules/access_forums/models/thread_with_comment_model.dart';
-import '../../../modules/mp_team/provider/mp_team_provider.dart';
 import '../../utils/api_constants.dart';
 import '../../utils/utils.dart';
 import '../local/local_config.dart';
@@ -37,7 +36,8 @@ class ForumRepository {
       if (response.statusCode == 200 && jsonResponse['status'] == 200) {
         return ForumModel.fromJson(jsonResponse);
       } else {
-        Utils.toastMessage(jsonResponse['message'] ?? "Failed to load forum list");
+        Utils.toastMessage(
+            jsonResponse['message'] ?? "Failed to load forum list");
         return null;
       }
     } catch (e, stacked) {
@@ -47,6 +47,7 @@ class ForumRepository {
       return null;
     }
   }
+
   Future<ThreadModel?> fetchThreadDetail(String threadId) async {
     final url = Uri.parse(BhamasaApiConstant.threadDetail + threadId);
 
@@ -70,16 +71,18 @@ class ForumRepository {
       if (response.statusCode == 200 && jsonResponse['status'] == 200) {
         return ThreadModel.fromJson(jsonResponse);
       } else {
-        Utils.toastMessage(jsonResponse['message'] ?? "Failed to load threads Detail");
+        Utils.toastMessage(
+            jsonResponse['message'] ?? "Failed to load threads Detail");
         return null;
       }
-    } catch (e,stacked) {
+    } catch (e, stacked) {
       print("Error fetching threads Detail: $e");
       print("Error fetching threads Detail: $stacked");
       Utils.toastMessage("An error occurred while loading threads Detail");
       return null;
     }
   }
+
   Future<ThreadListModel?> fetchThreadList(String forumId) async {
     final url = Uri.parse(BhamasaApiConstant.threadList + forumId);
 
@@ -103,7 +106,8 @@ class ForumRepository {
       if (response.statusCode == 200 && jsonResponse['status'] == 200) {
         return ThreadListModel.fromJson(jsonResponse);
       } else {
-        Utils.toastMessage(jsonResponse['message'] ?? "Failed to load thread list");
+        Utils.toastMessage(
+            jsonResponse['message'] ?? "Failed to load thread list");
         return null;
       }
     } catch (e) {
@@ -112,7 +116,9 @@ class ForumRepository {
       return null;
     }
   }
-  Future<ThreadWithCommentModel?> fetchThreadWithComments(String threadId) async {
+
+  Future<ThreadWithCommentModel?> fetchThreadWithComments(
+      String threadId) async {
     final url = Uri.parse(BhamasaApiConstant.threadWithComment + threadId);
 
     final sp = await SharedPreferences.getInstance();
@@ -135,7 +141,8 @@ class ForumRepository {
       if (response.statusCode == 200 && jsonResponse['status'] == 200) {
         return ThreadWithCommentModel.fromJson(jsonResponse);
       } else {
-        Utils.toastMessage(jsonResponse['message'] ?? "Failed to load thread details");
+        Utils.toastMessage(
+            jsonResponse['message'] ?? "Failed to load thread details");
         return null;
       }
     } catch (e) {
@@ -144,12 +151,15 @@ class ForumRepository {
       return null;
     }
   }
-  Future<ThreadResponse?> commentOnThread(String threadId, String content) async {
+
+  Future<ThreadResponse?> commentOnThread(
+      String threadId, String content) async {
     log("comment on threed repo");
     final url = Uri.parse(BhamasaApiConstant.commentOnThread);
 
-    final Map<String, dynamic>data = {
-      "content": content, "thread_id": threadId
+    final Map<String, dynamic> data = {
+      "content": content,
+      "thread_id": threadId
     };
     final sp = await SharedPreferences.getInstance();
     final token = sp.getString(LocalConfig.token);
@@ -162,14 +172,19 @@ class ForumRepository {
     final headers = {
       "Content-Type": "application/json",
       "Authorization": "Bearer $token",
-
     };
 
     try {
-      final response = await http.post(url, headers: headers , body: jsonEncode(data),);
+      final response = await http.post(
+        url,
+        headers: headers,
+        body: jsonEncode(data),
+      );
       final jsonResponse = jsonDecode(response.body);
 
-      if (response.statusCode == 200 || jsonResponse['status'] == 200 || jsonResponse['status'] == 201) {
+      if (response.statusCode == 200 ||
+          jsonResponse['status'] == 200 ||
+          jsonResponse['status'] == 201) {
         return ThreadResponse.fromJson(jsonResponse);
       } else {
         Utils.toastMessage(jsonResponse['message'] ?? "Failed to Edit Thread");
@@ -181,7 +196,10 @@ class ForumRepository {
       return null;
     }
   }
-  Future<ThreadResponse?> deleteComment(String commentId,) async {
+
+  Future<ThreadResponse?> deleteComment(
+    String commentId,
+  ) async {
     final url = Uri.parse(BhamasaApiConstant.deleteComment + commentId);
 
     // final Map<String, dynamic>data = {
@@ -198,11 +216,13 @@ class ForumRepository {
     final headers = {
       "Content-Type": "application/json",
       "Authorization": "Bearer $token",
-
     };
 
     try {
-      final response = await http.post(url, headers: headers ,);
+      final response = await http.post(
+        url,
+        headers: headers,
+      );
       final jsonResponse = jsonDecode(response.body);
 
       if (response.statusCode == 200 && jsonResponse['status'] == 200) {
@@ -217,12 +237,14 @@ class ForumRepository {
       return null;
     }
   }
-  Future<ThreadResponse?> editComment(String commentId,String threadId, String content) async {
+
+  Future<ThreadResponse?> editComment(
+      String commentId, String threadId, String content) async {
     final url = Uri.parse(BhamasaApiConstant.editComment + commentId);
 
-    final Map<String, dynamic>data = {
+    final Map<String, dynamic> data = {
       "content": content,
-      "thread_id" :threadId
+      "thread_id": threadId
     };
     final sp = await SharedPreferences.getInstance();
     final token = sp.getString(LocalConfig.token);
@@ -235,11 +257,11 @@ class ForumRepository {
     final headers = {
       "Content-Type": "application/json",
       "Authorization": "Bearer $token",
-
     };
 
     try {
-      final response = await http.post(url, headers: headers ,body: jsonEncode(data));
+      final response =
+          await http.post(url, headers: headers, body: jsonEncode(data));
       final jsonResponse = jsonDecode(response.body);
 
       if (response.statusCode == 200 && jsonResponse['status'] == 200) {
@@ -255,14 +277,12 @@ class ForumRepository {
     }
   }
 
-
   //thread Section
-  Future<ThreadResponse?> editThread(String threadId, String title , String content) async {
+  Future<ThreadResponse?> editThread(
+      String threadId, String title, String content) async {
     final url = Uri.parse(BhamasaApiConstant.editThread + threadId);
 
-    final Map<String, dynamic>data = {
-      "title": title, "content": content
-    };
+    final Map<String, dynamic> data = {"title": title, "content": content};
     final sp = await SharedPreferences.getInstance();
     final token = sp.getString(LocalConfig.token);
 
@@ -274,26 +294,30 @@ class ForumRepository {
     final headers = {
       "Content-Type": "application/json",
       "Authorization": "Bearer $token",
-
     };
 
     try {
-      final response = await http.post(url, headers: headers , body: jsonEncode(data),);
+      final response = await http.post(
+        url,
+        headers: headers,
+        body: jsonEncode(data),
+      );
       final jsonResponse = jsonDecode(response.body);
 
       if (response.statusCode == 200 && jsonResponse['status'] == 200) {
         return ThreadResponse.fromJson(jsonResponse);
       } else {
-        Utils.toastMessage(jsonResponse['message'] ?? "Failed to Edit Thread");
-        return null;
+        // Utils.toastMessage(jsonResponse['message'] ?? "Failed to Edit Thread");
+        return ThreadResponse.fromJson(jsonResponse);
       }
     } catch (e) {
       print("Error editing Thread: $e");
-      Utils.toastMessage("An error occurred while Editing Thread");
+      // Utils.toastMessage("An error occurred while Editing Thread");
       return null;
     }
   }
-  Future<ThreadResponse?> deleteThread(String threadId ) async {
+
+  Future<ThreadResponse?> deleteThread(String threadId) async {
     final url = Uri.parse(BhamasaApiConstant.deleteThread + threadId);
 
     // final Map<String, dynamic>data = {
@@ -310,11 +334,13 @@ class ForumRepository {
     final headers = {
       "Content-Type": "application/json",
       "Authorization": "Bearer $token",
-
     };
 
     try {
-      final response = await http.post(url, headers: headers ,);
+      final response = await http.post(
+        url,
+        headers: headers,
+      );
       final jsonResponse = jsonDecode(response.body);
 
       if (response.statusCode == 200 && jsonResponse['status'] == 200) {

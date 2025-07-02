@@ -296,10 +296,9 @@ class _CreateNewEventScreenState extends State<CreateNewEventScreen> {
                             onTap: () async {
                               if (formKeyEvent.currentState!.validate()) {
                                 if (eventProvider.imageFile == null) {
-                                  Utils.greentoastMessage(
-                                      "Please Upload a Image");
+                                  Utils.toastMessage("Please Upload a Image");
                                 } else if (eventProvider.category.isEmpty) {
-                                  Utils.greentoastMessage(
+                                  Utils.toastMessage(
                                       "Please Select Event Category");
                                 } else {
                                   await eventProvider.createEvent();

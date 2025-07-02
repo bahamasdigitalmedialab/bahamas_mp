@@ -22,7 +22,7 @@ import 'package:bahamas_connect/modules/onBoarding/onBoarding.dart';
 import 'package:flutter/material.dart';
 
 import '../../modules/access_analytics/access_analytics_screen.dart';
-import '../../modules/access_bill_proposed/screens/PdfViewerScreen.dart';
+import 'package:bahamas_connect/modules/massage/pages/blocked_user_screen.dart';
 import '../../modules/access_bill_proposed/screens/bill_proposal_list_screen.dart';
 import '../../modules/access_forums/widgets/comment_list_screen.dart';
 import '../../modules/access_forums/widgets/comment_reply_screen.dart';
@@ -180,6 +180,7 @@ class RouteManager {
       AppRoutes.createNewEventScreen: (context) => const CreateNewEventScreen(),
       AppRoutes.locationPickerScreen: (context) => MapPickerScreen(),
       AppRoutes.testChart: (context) => MoveTrackerWidget(),
+      AppRoutes.blockedAccountsPage: (context) => BlockedUserScreen(),
       AppRoutes.reviewPage: (context) {
         Map argument = args as Map;
         return ReviewPage(

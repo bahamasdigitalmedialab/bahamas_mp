@@ -614,10 +614,7 @@ class MessageScreen extends StatelessWidget {
                                                             .hasData) {
                                                           return Column(
                                                             children: [
-                                                              Center(
-                                                                child:
-                                                                    CircularProgressIndicator(),
-                                                              )
+                                                              SizedBox()
                                                             ],
                                                           );
                                                         } else {

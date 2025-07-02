@@ -17,11 +17,13 @@ class ChatProvider with ChangeNotifier {
   TextEditingController messageController = TextEditingController();
   TextEditingController searchController = TextEditingController();
   final FirebaseService _service = FirebaseService();
+  ScrollController scrollController = ScrollController();
   bool _isLoading = false;
   bool get isLoading => _isLoading;
   String _searchQuery = "";
   String _filterQuery = "";
   bool _showArchived = false;
+  String? selectedMessageId;
   List<ChatUser> allUsers = [];
   List<ChatUser> get getAllUsers => allUsers;
   bool get showArchived => _showArchived;
@@ -34,6 +36,16 @@ class ChatProvider with ChangeNotifier {
   // }
   void toggleArchiveView() {
     _showArchived = !_showArchived;
+    notifyListeners();
+  }
+
+  onClickReply(String value) {
+    selectedMessageId = value;
+    notifyListeners();
+  }
+
+  onClearReply() {
+    selectedMessageId = null;
     notifyListeners();
   }
 
@@ -144,6 +156,7 @@ class ChatProvider with ChangeNotifier {
   Future<void> sendMessage(String chatId, Map<String, dynamic> messageData,
       {String? imageUrl}) async {
     await _service.sendMessage(chatId, messageData);
+
     clearImage();
   }
 

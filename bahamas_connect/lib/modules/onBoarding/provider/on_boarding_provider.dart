@@ -39,7 +39,7 @@ class OnBoardingProvider extends ChangeNotifier {
       pageController.previousPage(
           duration: const Duration(microseconds: 300), curve: Curves.bounceIn);
     } else {
-      signupRedirection();
+      // signupRedirection();
     }
     notifyListeners();
   }

@@ -16,6 +16,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter_downloader/flutter_downloader.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:http/http.dart' as http;
+import 'package:open_file/open_file.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:provider/provider.dart';
@@ -111,10 +112,14 @@ class _ProposalDetailScreenState extends State<ProposalDetailScreen> {
         final filePath = '${dirc!.path}/${imageUrl.split('/').last}';
         final file = File(filePath);
         await file.writeAsBytes(response.bodyBytes);
-
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text("Downloaded")),
-        );
+        Utils.actionSnackBar(
+            "File Downloaded",
+            SnackBarAction(
+                label: "Open",
+                onPressed: () {
+                  OpenFile.open(filePath);
+                }),
+            context);
       } catch (e) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text("Failed to start download")),
@@ -449,7 +454,7 @@ class _ProposalDetailScreenState extends State<ProposalDetailScreen> {
                                                       .attachments
                                                       .map((attachment) {
                                                     return uploadedAttachmentWidget(
-                                                        attachment.toString());
+                                                        "https://morth.nic.in/sites/default/files/dd12-13_0.pdf");
                                                   }).toList(),
                                                 )
                                               : BahamasTextWidget(
@@ -525,15 +530,25 @@ class _ProposalDetailScreenState extends State<ProposalDetailScreen> {
                                                 textSize: 15,
                                                 radius:
                                                     BorderRadius.circular(100),
-                                                onTap: () {
+                                                onTap: () async {
                                                   log("this is proposal details ==> ${proposalData.id}");
-                                                  billProposalsProvider
+                                                  await billProposalsProvider
                                                       .changeProposalStatus(
                                                           context,
                                                           proposalData.id,
-                                                          "In Progress");
-                                                  // issueReportProvider.changeIssueStatus("In Progress");
-                                                  // Navigator.pop(context);
+                                                          "In Progress")
+                                                      .then(
+                                                    (value) {
+                                                      if (value == 200 &&
+                                                          widget.proposalId
+                                                              .isNotEmpty) {
+                                                        billProposalsProvider
+                                                            .fetchProposalDetail(
+                                                                widget
+                                                                    .proposalId);
+                                                      }
+                                                    },
+                                                  );
                                                 },
                                                 buttonText: "In Progress",
                                                 fontWeight: FontWeight.w700,
@@ -979,14 +994,10 @@ class _ProposalDetailScreenState extends State<ProposalDetailScreen> {
                           padding: EdgeInsets.zero,
                           constraints: BoxConstraints(),
                           onPressed: () async {
-                            value.downloadAndSavePdf(
-                                "https://morth.nic.in/sites/default/files/dd12-13_0.pdf");
-                            // final status = await Utils.requestStoragePermission();
-                            // log(status.name);
+                            // value.downloadAndSavePdf(
+                            //     "https://morth.nic.in/sites/default/files/dd12-13_0.pdf");
 
-                            // );
-                            // _downloadImage(
-                            //     context, value.issueDetailModel!.data!.media!.first);
+                            _downloadImage(context, name);
                           },
                           icon: Icon(Icons.file_download_outlined,
                               color: AppColors.blackBlue),

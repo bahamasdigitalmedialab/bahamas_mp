@@ -22,8 +22,7 @@ class ReviewPage extends StatefulWidget {
 class _ReviewPageState extends State<ReviewPage> {
   // To store user responses
   // final provider  = Provider.of<FeedbackProvider>(navKey.currentContext!, listen: false);
-  final provider  = navKey.currentContext!.watch<FeedbackProvider>();
-
+  final provider = navKey.currentContext!.watch<FeedbackProvider>();
 
   @override
   void initState() {
@@ -31,8 +30,8 @@ class _ReviewPageState extends State<ReviewPage> {
 
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       final feedbackProvider =
-      Provider.of<FeedbackProvider>(context, listen: false);
-      feedbackProvider.userAnswers  = {};
+          Provider.of<FeedbackProvider>(context, listen: false);
+      feedbackProvider.userAnswers = {};
       await feedbackProvider.getFeedback(widget.eventId);
     });
   }
@@ -47,8 +46,8 @@ class _ReviewPageState extends State<ReviewPage> {
             SizedBox(
               width: 20.w,
               child: Radio<int>(
-                fillColor:
-                WidgetStateColor.resolveWith((states) => AppColors.secondary),
+                fillColor: WidgetStateColor.resolveWith(
+                    (states) => AppColors.secondary),
                 value: index,
                 groupValue: provider.selectedIndexes[questionId],
                 onChanged: (value) {
@@ -57,7 +56,6 @@ class _ReviewPageState extends State<ReviewPage> {
                     provider.selectedIndexes[questionId] = value;
                     provider.selectedValues[questionId] = option;
                     // provider.userAnswers[questionId] =value;
-
                   });
                 },
               ),
@@ -81,16 +79,16 @@ class _ReviewPageState extends State<ReviewPage> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: options.map((option) {
         int index = options.indexOf(option);
-        bool isSelected = (provider.userAnswers[questionId] as List?)?.contains(index) ??
-            false;
+        bool isSelected =
+            (provider.userAnswers[questionId] as List?)?.contains(index) ??
+                false;
         return Row(
           children: [
             SizedBox(
               width: 20.w,
               child: Checkbox(
                 checkColor: Colors.white,
-                fillColor:
-                WidgetStateProperty.all(AppColors.secondary),
+                fillColor: WidgetStateProperty.all(AppColors.secondary),
                 value: isSelected,
                 onChanged: (bool? value) {
                   setState(() {
@@ -98,9 +96,11 @@ class _ReviewPageState extends State<ReviewPage> {
                       if (provider.userAnswers[questionId] == null) {
                         provider.userAnswers[questionId] = <int>[];
                       }
-                      (provider.userAnswers[questionId] as List<int>).add(index);
+                      (provider.userAnswers[questionId] as List<int>)
+                          .add(index);
                     } else {
-                      (provider.userAnswers[questionId] as List<int>).remove(index);
+                      (provider.userAnswers[questionId] as List<int>)
+                          .remove(index);
                     }
                   });
                 },
@@ -127,7 +127,6 @@ class _ReviewPageState extends State<ReviewPage> {
         borderRadius: BorderRadius.circular(10.r),
       ),
       child: TextFormField(
-
         maxLines: 4,
         cursorColor: AppColors.grey,
         style: GoogleFonts.montserrat(
@@ -164,7 +163,7 @@ class _ReviewPageState extends State<ReviewPage> {
               width: 20.w,
               child: Radio<int>(
                 fillColor: WidgetStateColor.resolveWith(
-                        (states) => AppColors.secondary),
+                    (states) => AppColors.secondary),
                 value: index,
                 groupValue: selected,
                 onChanged: (value) {
@@ -186,11 +185,6 @@ class _ReviewPageState extends State<ReviewPage> {
         );
       }).toList(),
     );
-  }
-
-  void _submitFeedback() {
-    log("User Answers: ${provider.userAnswers}");
-    // TODO: Send data back to server or process it
   }
 
   @override
@@ -220,8 +214,7 @@ class _ReviewPageState extends State<ReviewPage> {
                   Text(
                     "Please answer the following questions:",
                     style: GoogleFonts.montserrat(
-                        fontSize: 16.sp,
-                        fontWeight: FontWeight.bold),
+                        fontSize: 16.sp, fontWeight: FontWeight.bold),
                   ),
                   SizedBox(height: 20.h),
                   for (var qna in feedbackEntry.qna ?? [])
@@ -254,21 +247,24 @@ class _ReviewPageState extends State<ReviewPage> {
                             _buildSingleChoice(qna.sId!, qna.option ?? []),
                           if (qna.type == "multi_choice")
                             _buildMultiChoice(qna.sId!, qna.option ?? []),
-                          if (qna.type == "text")
-                            _buildTextInput(qna.sId!),
+                          if (qna.type == "text") _buildTextInput(qna.sId!),
                           if (qna.type == "yes_no")
                             _buildYesNoToggle(qna.sId!, ["Yes", "No"]),
                         ],
                       ),
                     ),
-                  provider.isButtonLoading ? Center(child: CircularProgressIndicator(),):BahamasButton(
-                    radius: BorderRadius.circular(100.r),
-                    onTap: () {
-                      feedbackProvider.submitFeedback(widget.eventId);
-                    },
-                    // onTap: _submitFeedback,
-                    buttonText: 'Submit Feedback',
-                  ),
+                  provider.isButtonLoading
+                      ? Center(
+                          child: CircularProgressIndicator(),
+                        )
+                      : BahamasButton(
+                          radius: BorderRadius.circular(100.r),
+                          onTap: () {
+                            feedbackProvider.submitFeedback(widget.eventId);
+                          },
+                          // onTap: _submitFeedback,
+                          buttonText: 'Submit Feedback',
+                        ),
                   SizedBox(height: 30.h),
                 ],
               ),

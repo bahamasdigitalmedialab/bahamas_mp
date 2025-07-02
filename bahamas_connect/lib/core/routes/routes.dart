@@ -55,4 +55,5 @@ class AppRoutes {
   static const locationPickerScreen = "/locationPickerScreen";
   static const testChart = "/testChart";
   static const reviewPage = "/reviewPage";
+  static const blockedAccountsPage = "/blockedUsers";
 }

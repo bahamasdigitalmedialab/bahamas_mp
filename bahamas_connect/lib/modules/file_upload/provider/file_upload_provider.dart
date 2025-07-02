@@ -12,6 +12,8 @@ class FileUploadProvider with ChangeNotifier {
 
   void setSelectedFile(File file) {
     _selectedFile = file;
+    print(file.path);
+
     notifyListeners();
   }
 

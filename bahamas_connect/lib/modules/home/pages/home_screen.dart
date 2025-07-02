@@ -61,22 +61,12 @@ class _HomeScreenState extends State<HomeScreen> {
     // });
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       bool serviceEnabled;
-      currentLocation.PermissionStatus permissionGranted;
       currentLocation.LocationData locationData;
 
       serviceEnabled = await currentLocation.Location().serviceEnabled();
       if (!serviceEnabled) {
         serviceEnabled = await currentLocation.Location().requestService();
         if (!serviceEnabled) {
-          return;
-        }
-      }
-
-      permissionGranted = await currentLocation.Location().hasPermission();
-      if (permissionGranted == currentLocation.PermissionStatus.denied) {
-        permissionGranted =
-            await currentLocation.Location().requestPermission();
-        if (permissionGranted != currentLocation.PermissionStatus.granted) {
           return;
         }
       }
