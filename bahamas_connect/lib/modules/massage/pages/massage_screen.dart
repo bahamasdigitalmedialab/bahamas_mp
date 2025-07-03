@@ -593,7 +593,7 @@ class MessageScreen extends StatelessWidget {
                                               final receiverId =
                                                   participants.firstWhere(
                                                       (id) => id != userId);
-                                              return (!snapshot.hasData)
+                                              return (!chat.hasData)
                                                   ? Column(
                                                       children: [
                                                         Center(
@@ -638,7 +638,7 @@ class MessageScreen extends StatelessWidget {
                                                                       value is int
                                                                           ? value
                                                                           : 0));
-                                                          return (!snapshot
+                                                          return (!userSnapshot
                                                                   .hasData)
                                                               ? Column(
                                                                   children: [

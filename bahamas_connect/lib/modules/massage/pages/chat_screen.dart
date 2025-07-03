@@ -105,6 +105,7 @@ class _ChatScreenState extends State<ChatScreen> {
   @override
   void initState() {
     super.initState();
+    Permission.microphone.request();
     _messageController = TextEditingController();
     _recorderController = RecorderController();
     // ..updateFrequency = const Duration(milliseconds: 100);
@@ -595,7 +596,7 @@ class _ChatScreenState extends State<ChatScreen> {
                         ),
                       ),
                     if (message.type == MessageType.audio)
-                      _buildAudioMessageWidget(message.imageUrl!),
+                      _buildAudioMessageWidget(message.imageUrl!, provider),
                     if (message.type == MessageType.text)
                       Text(
                         message.text,
@@ -630,7 +631,7 @@ class _ChatScreenState extends State<ChatScreen> {
     );
   }
 
-  Widget _buildAudioMessageWidget(String url) {
+  Widget _buildAudioMessageWidget(String url, ChatProvider provider) {
     _audioPlayers.putIfAbsent(url, () => Player());
     _isPlayingMap.putIfAbsent(url, () => false);
     final player = _audioPlayers[url]!;
@@ -666,7 +667,9 @@ class _ChatScreenState extends State<ChatScreen> {
             const SizedBox(width: 12),
             IconButton(
               icon: Icon(Icons.download, color: Colors.black87),
-              onPressed: () async {},
+              onPressed: () async {
+                await provider.downloadFile(context, url);
+              },
             ),
           ],
         );

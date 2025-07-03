@@ -1,12 +1,17 @@
 import 'dart:developer';
 import 'dart:io';
 
+import 'package:bahamas_connect/core/utils/utils.dart';
 import 'package:bahamas_connect/modules/file_upload/file_upload_response.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:http/http.dart' as http;
 import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
+import 'package:open_file/open_file.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:permission_handler/permission_handler.dart';
 import '../../../core/services/network/firebase_services.dart';
 import '../../../core/services/repository/fileupload_repo.dart';
 import '../models/ChatListItem_model.dart';
@@ -76,6 +81,77 @@ class ChatProvider with ChangeNotifier {
     }
 
     return query.snapshots();
+  }
+
+  Future<Directory?> getOrCreateDownloadSubdirectory() async {
+    Directory? baseDir;
+    try {
+      if (Platform.isAndroid) {
+        if (!await Permission.manageExternalStorage.request().isGranted) {
+          return null;
+        }
+        baseDir = Directory('/storage/emulated/0/Download');
+      } else if (Platform.isIOS) {
+        baseDir = await getApplicationDocumentsDirectory();
+      }
+      if (baseDir == null) return null;
+      final Directory targetDir = Directory(baseDir.path);
+      if (!await targetDir.exists()) {
+        await targetDir.create(recursive: true);
+      } else {}
+
+      return targetDir;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  Future<void> downloadFile(BuildContext context, String imageUrl) async {
+    final status = await Utils.requestStoragePermission();
+    if (status.isGranted) {
+      try {
+        final response = await http.get(Uri.parse(imageUrl));
+        if (response.statusCode != 200) {
+          throw Exception("Failed to load audio");
+        }
+        final dirc = await getOrCreateDownloadSubdirectory();
+        final filePath = '${dirc!.path}/${imageUrl.split('/').last}';
+        print(filePath);
+        final file = File(filePath);
+        await file.writeAsBytes(response.bodyBytes);
+
+        // ScaffoldMessenger.of(context).showSnackBar(
+        //   SnackBar(content: Text("Download started",)),
+        // );
+        Utils.actionSnackBar(
+          "file Downloaded",
+          SnackBarAction(
+            label: "Open",
+            onPressed: () {
+              OpenFile.open(filePath); // Opens file using open_file package
+            },
+          ),
+          context,
+
+          // NavigatorService.navigatorKey.currentContext!
+        );
+      } catch (e) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text("Failed to start download")));
+      }
+    } else if (status.isDenied) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text("Storage permission denied")));
+    } else if (status.isPermanentlyDenied) {
+      openAppSettings();
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text("Please grant storage permission from settings"),
+        ),
+      );
+    }
   }
 
   void clearSearchQuery() {
