@@ -141,7 +141,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                             onTap: () async {
                               authProvider.updateIsRegister(false);
                               authProvider.setUseForValue('ForgetPassword');
-                              if (formKey.currentState?.validate() ?? true) {
+                              if (_formKey.currentState!.validate()) {
                                 await authProvider.sendOtp();
                               }
                             },

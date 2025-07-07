@@ -227,10 +227,16 @@ class _ManagePolicyScreenState extends State<ManagePolicyScreen> {
       floatingActionButton: Padding(
           padding: EdgeInsets.only(left: 60.w, right: 60.w, bottom: 40.h),
           child: InkWell(
-            onTap: () {
-              Navigator.pushNamed(
+            onTap: () async {
+              await Navigator.pushNamed(
                 context,
                 AppRoutes.addNewPolicyScreen,
+              ).then(
+                (value) {
+                  final policyProvider =
+                      Provider.of<PolicyProvider>(context, listen: false);
+                  policyProvider.fetchPolicyList();
+                },
               );
             },
             child: Container(

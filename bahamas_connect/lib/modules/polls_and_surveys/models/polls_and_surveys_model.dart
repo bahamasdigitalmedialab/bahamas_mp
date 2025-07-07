@@ -1,5 +1,3 @@
-
-
 class PollsResponse {
   final int status;
   final String statusText;
@@ -43,7 +41,7 @@ class PollsAndSurveysModel {
     required this.status,
     required this.statusText,
     required this.message,
-     this.data,
+    this.data,
     required this.exeTime,
   });
 
@@ -67,6 +65,7 @@ class PollsAndSurveysModel {
     };
   }
 }
+
 class PollsAndSurveysData {
   final List<PollOrSurvey> docs;
   final int totalDocs;
@@ -94,7 +93,8 @@ class PollsAndSurveysData {
 
   factory PollsAndSurveysData.fromJson(Map<String, dynamic> json) {
     var docList = json['docs'] as List;
-    List<PollOrSurvey> polls = docList.map((item) => PollOrSurvey.fromJson(item)).toList();
+    List<PollOrSurvey> polls =
+        docList.map((item) => PollOrSurvey.fromJson(item)).toList();
 
     return PollsAndSurveysData(
       docs: polls,
@@ -125,6 +125,7 @@ class PollsAndSurveysData {
     };
   }
 }
+
 class PollOrSurvey {
   final String id;
   final String title;
@@ -193,9 +194,10 @@ class PollOrSurvey {
       return "Invalid Date";
     }
   }
+
   factory PollOrSurvey.fromJson(Map<String, dynamic> json) {
     final createdByJson = json['created_by'];
-
+    print('Error fetching polls & surveys: $json');
     return PollOrSurvey(
       id: json['_id'],
       title: json['title'],
@@ -215,7 +217,7 @@ class PollOrSurvey {
       updatedAt: json['updated_at'],
       v: json['__v'],
       totalResponse: json['total_response'] ?? 0,
-      filtered_questions:  (json['filtered_questions'] as List).length,
+      filtered_questions: (json['filtered_questions'] as List).length,
     );
   }
 

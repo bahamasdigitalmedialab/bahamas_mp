@@ -14,7 +14,6 @@ class PolicyListModel {
   });
 
   factory PolicyListModel.fromJson(Map<String, dynamic> json) {
-    print(json['data']['docs'].first);
     return PolicyListModel(
       status: json['status'],
       statusText: json['statusText'],

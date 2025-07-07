@@ -30,11 +30,12 @@ class _AddNewPolicyScreenState extends State<AddNewPolicyScreen> {
 
   @override
   void initState() {
-    final policyprovider = Provider.of<PolicyProvider>(context, listen: false);
-    // TODO: implement initState
-    policyprovider.titleController = TextEditingController();
-    policyprovider.descriptionController = TextEditingController();
-    policyprovider.contentController = TextEditingController();
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      final policyprovider =
+          Provider.of<PolicyProvider>(context, listen: false);
+      await policyprovider.disponseValue();
+    });
+    // policyprovider.clearImage();
     super.initState();
   }
 
@@ -328,7 +329,8 @@ class _AddNewPolicyScreenState extends State<AddNewPolicyScreen> {
                                   onTap: () {
                                     if (_formKey.currentState?.validate() ??
                                         false) {
-                                      policyProvider.createPolicy();
+                                      policyProvider.createPolicy(
+                                          policyProvider.imageUrl);
                                     }
                                   },
                                   buttonText: 'Publish'),

@@ -161,7 +161,8 @@ class AuthRepository {
           // context.read<AuthenticationProvider>().setUploadedImageUrl(imageUrl);
           sp?.putString(LocalConfig.uploadGovernmentID, imageUrl);
 
-// authProvider.setUploadedImageUrl(imageUrl);
+          authProvider.setUploadedImageUrl(imageUrl);
+          authProvider.uploadImageController.text = imageUrl;
           return ApiResponse.fromJson({
             'status': true,
             'message': jsonRes['message'] ?? 'Image updated successfully',

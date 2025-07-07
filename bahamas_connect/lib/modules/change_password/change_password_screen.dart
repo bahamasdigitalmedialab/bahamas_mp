@@ -26,24 +26,30 @@ class ChangePasswordScreen extends StatelessWidget {
           padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 20.h),
           child: Consumer<ChangePasswordProvider>(
             builder: (BuildContext context, controller, Widget? child) {
-
               return Form(
                 key: _formKey,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-
                     BahamasTextFormField(
                       label: "Current Password",
                       hintText: "Current Password",
                       //  inputFormatters: [LengthLimitingTextInputFormatter(15)],
                       isPassword: true,
-                      validator: (val) {
-                        if ((val ?? "").isEmpty) {
-                          return "Please enter your Password";
+                      validator: (value) {
+                        RegExp regex = RegExp(
+                            r'^(?=.*?[A-Z])(?=.*?[a-z])(?=.*?[0-9])(?=.*[\W_]).{8,}$');
+                        if (value == null) {
+                          return null;
+                        } else if (value.isEmpty) {
+                          return 'Please enter password';
+                        } else {
+                          if (!regex.hasMatch(value)) {
+                            return 'Password must contain at least 1 upper case, 1 lower case, 1 special character, 1 number and of minimum 8 Character';
+                          } else {
+                            return null;
+                          }
                         }
-
-                        return null;
                       },
                       obscureText: controller.isCurrentPassStatus,
                       onVisibilityIconTap: () {
@@ -57,13 +63,15 @@ class ChangePasswordScreen extends StatelessWidget {
                       //  inputFormatters: [LengthLimitingTextInputFormatter(15)],
                       isPassword: true,
                       validator: (value) {
-                        RegExp regex =
-                        RegExp(r'^(?=.*?[A-Z])(?=.*?[a-z]).{8,}$');
-                        if (value!.isEmpty) {
+                        RegExp regex = RegExp(
+                            r'^(?=.*?[A-Z])(?=.*?[a-z])(?=.*?[0-9])(?=.*[\W_]).{8,}$');
+                        if (value == null) {
+                          return null;
+                        } else if (value.isEmpty) {
                           return 'Please enter password';
                         } else {
                           if (!regex.hasMatch(value)) {
-                            return 'Enter valid password [password Must Contain 1 UpperCase 1 Lower Case And Minimm 8 Character]';
+                            return 'Password must contain at least 1 upper case, 1 lower case, 1 special character, 1 number and of minimum 8 Character';
                           } else {
                             return null;
                           }
@@ -80,11 +88,20 @@ class ChangePasswordScreen extends StatelessWidget {
                       label: "Re-Enter New Password",
                       hintText: "Re-Enter Password",
 
-                      validator: (val) {
-                        if ((val ?? "").isEmpty) {
-                          return "Please Re-Enter your New Password";
+                      validator: (value) {
+                        RegExp regex = RegExp(
+                            r'^(?=.*?[A-Z])(?=.*?[a-z])(?=.*?[0-9])(?=.*[\W_]).{8,}$');
+                        if (value == null) {
+                          return null;
+                        } else if (value.isEmpty) {
+                          return 'Please enter password';
+                        } else {
+                          if (!regex.hasMatch(value)) {
+                            return 'Password must contain at least 1 upper case, 1 lower case, 1 special character, 1 number and of minimum 8 Character';
+                          } else {
+                            return null;
+                          }
                         }
-                        return null;
                       },
                       //  inputFormatters: [LengthLimitingTextInputFormatter(15)],
                       isPassword: true,
@@ -96,33 +113,37 @@ class ChangePasswordScreen extends StatelessWidget {
                       controller: controller.reEnterNewPassController,
                     ),
                     SizedBox(height: 30.h),
-                    controller.isLoading ? Center(child: CircularProgressIndicator(),):BahamasButton(
-                        textStyle: GoogleFonts.montserrat(
-                          color: AppColors.white,
-                          fontWeight: FontWeight.w700,
-                          fontSize: 16.sp,
-                        ),
-                        radius: BorderRadius.circular(100.r),
-                        onTap: () {
+                    controller.isLoading
+                        ? Center(
+                            child: CircularProgressIndicator(),
+                          )
+                        : BahamasButton(
+                            textStyle: GoogleFonts.montserrat(
+                              color: AppColors.white,
+                              fontWeight: FontWeight.w700,
+                              fontSize: 16.sp,
+                            ),
+                            radius: BorderRadius.circular(100.r),
+                            onTap: () {
+                              log("change Password clicked");
 
-                          log("change Password clicked");
+                              // if(controller.oldPasswordController.text.trim().isEmpty) {
+                              //   Utils.toastMessage("Enter Your Current Password");
+                              // }
 
-                          // if(controller.oldPasswordController.text.trim().isEmpty) {
-                          //   Utils.toastMessage("Enter Your Current Password");
-                          // }
-
-
-                          if(_formKey.currentState!.validate()){
-
-                            if(controller.newPasswordContoller.text.trim() != controller.reEnterNewPassController.text.trim()){
-                              Utils.toastMessage("Re-enter password not match new password");
-                            }else{
-                            controller.changePassword();}
-                          }
-
-
-                        },
-                        buttonText: 'Update Password')
+                              if (_formKey.currentState!.validate()) {
+                                if (controller.newPasswordContoller.text
+                                        .trim() !=
+                                    controller.reEnterNewPassController.text
+                                        .trim()) {
+                                  Utils.toastMessage(
+                                      "Re-enter password not match new password");
+                                } else {
+                                  controller.changePassword();
+                                }
+                              }
+                            },
+                            buttonText: 'Update Password')
                   ],
                 ),
               );

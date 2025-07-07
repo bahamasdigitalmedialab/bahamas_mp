@@ -59,57 +59,74 @@ class DashboardTabScreen extends StatefulWidget {
 
 class _DashboardTabScreenState extends State<DashboardTabScreen> {
   final GlobalKey<FormState> formKey = GlobalKey<FormState>();
-  authenticate() async {
+  Future<void> authenticate() async {
     log("dashboard Opened");
     final prefs = await SharedPreferences.getInstance();
     final biometricHelper = BiometricHelper();
     final bool? isBiomatric = prefs.getBool(BiometricConfig.isBiometricEnabled);
     log('is biometric available ==> $isBiomatric and can auth ${biometricHelper.canAuthenticate()}');
     if (await biometricHelper.canAuthenticate()) {
-      final isAuthenticated = await biometricHelper.authenticate();
-      if (isAuthenticated == false) {
-        Navigator.pushNamedAndRemoveUntil(
-          context,
-          AppRoutes.signin,
-          (route) => false,
-        );
-      } else {
-        WidgetsBinding.instance.addPostFrameCallback((_) async {
-          bool serviceEnabled;
-          currentLocation.PermissionStatus permissionGranted;
-          currentLocation.LocationData locationData;
+      await biometricHelper.authenticate().then(
+        (value) async {
+          if (value == false) {
+            Navigator.pushNamedAndRemoveUntil(
+              context,
+              AppRoutes.signin,
+              (route) => false,
+            );
+          } else {
+            bool serviceEnabled;
+            currentLocation.PermissionStatus permissionGranted;
+            currentLocation.LocationData locationData;
 
-          serviceEnabled = await currentLocation.Location().serviceEnabled();
-          if (!serviceEnabled) {
-            serviceEnabled = await currentLocation.Location().requestService();
+            serviceEnabled = await currentLocation.Location().serviceEnabled();
             if (!serviceEnabled) {
-              return;
+              serviceEnabled =
+                  await currentLocation.Location().requestService();
+              if (!serviceEnabled) {
+                return;
+              }
             }
-          }
 
-          permissionGranted = await currentLocation.Location().hasPermission();
-          if (permissionGranted == currentLocation.PermissionStatus.denied) {
             permissionGranted =
-                await currentLocation.Location().requestPermission();
-            if (permissionGranted != currentLocation.PermissionStatus.granted) {
-              return;
+                await currentLocation.Location().hasPermission();
+            if (permissionGranted == currentLocation.PermissionStatus.denied) {
+              permissionGranted =
+                  await currentLocation.Location().requestPermission();
+              if (permissionGranted !=
+                  currentLocation.PermissionStatus.granted) {
+                return;
+              }
             }
-          }
 
-          locationData = await currentLocation.Location().getLocation();
-          final provider =
-              Provider.of<NotificationProvider>(context, listen: false);
-          provider.fetchNotifications();
-        });
-      }
+            locationData = await currentLocation.Location().getLocation();
+            var place =
+                locationData.latitude == null || locationData.longitude == null
+                    ? []
+                    : await placemarkFromCoordinates(
+                        locationData.latitude!, locationData.longitude!);
+            setState(() {
+              userLocation = place.isEmpty
+                  ? 'N/a'
+                  : '${place.first.locality!}, ${place.first.country!}';
+            });
+            WidgetsBinding.instance.addPostFrameCallback((_) async {
+              final provider =
+                  Provider.of<NotificationProvider>(context, listen: false);
+              provider.fetchNotifications();
+            });
+          }
+        },
+      );
     } else {
       return null;
     }
   }
 
+  String userLocation = '';
   @override
   void initState() {
-    authenticate();
+    Future.wait([authenticate()]);
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       final profileProvider =
           Provider.of<ProfileProvider>(context, listen: false);
@@ -133,7 +150,9 @@ class _DashboardTabScreenState extends State<DashboardTabScreen> {
     final List<Widget> widgetOptions = <Widget>[
 // Center(child: Text("data"),),
 
-      HomeScreen(),
+      HomeScreen(
+        location: userLocation,
+      ),
       MPTeamScreen(),
       MessageScreen(),
     ];
@@ -231,7 +250,11 @@ class _DashboardTabScreenState extends State<DashboardTabScreen> {
             onTap: provider.onItemTapped,
           ),
         ),
-        body: widgetOptions[provider.selectedIndex],
+        body: Padding(
+          padding:
+              EdgeInsets.only(bottom: MediaQuery.of(context).padding.bottom),
+          child: widgetOptions[provider.selectedIndex],
+        ),
       );
     });
   }

@@ -9,38 +9,36 @@ import 'package:path/path.dart';
 
 import '../../../core/utils/utils.dart';
 import '../models/issue_report_model.dart';
+
 class IssueReportProvider with ChangeNotifier {
   IssueReportModel? _issueReportModel;
   IssueReportModel? _filteredIssueReportModel;
   IssueDetailModel? _issueDetailModel;
   IssueDetailModel? get issueDetailModel => _issueDetailModel;
 
-
   bool _isLoading = false;
 
   IssueReportModel? get issueReportModel => _issueReportModel;
   IssueReportModel? get filteredIssueReportModel => _filteredIssueReportModel;
   bool get isLoading => _isLoading;
-String selectedIssueId = "";
-
+  String selectedIssueId = "";
 
   XFile? imagePath;
   XFile? uploadImagePath;
   String _selectedCategory = "";
   String get selectedCategory => _selectedCategory;
-  setSelectedCategory(String value){
+  setSelectedCategory(String value) {
     print('$value selected');
     _selectedCategory = value;
 
-
     notifyListeners();
   }
+
   DateTime filterSelectedDate = DateTime.now();
-  setFilterDate(DateTime value){
+  setFilterDate(DateTime value) {
     filterSelectedDate = value;
     notifyListeners();
   }
-
 
   final TextEditingController descriptionController = TextEditingController();
   final TextEditingController queryController = TextEditingController();
@@ -56,6 +54,7 @@ String selectedIssueId = "";
       notifyListeners();
     }
   }
+
   Future<void> getImageCamera(BuildContext context) async {
     Navigator.of(context).pop();
     final ImagePicker picker = ImagePicker();
@@ -79,20 +78,17 @@ String selectedIssueId = "";
       if (diff.inDays >= 1) {
         int days = diff.inDays;
         return "$days ${days == 1 ? 'day' : 'days'}";
-      } else if(diff.inMinutes >= 60){
+      } else if (diff.inMinutes >= 60) {
         int hours = diff.inHours;
         return "$hours ${hours == 1 ? 'hour' : 'hours'} ";
-      }else {
+      } else {
         int minutes = diff.inMinutes;
         return "$minutes ${minutes == 1 ? 'minute' : 'minutes'} ";
       }
-
     } catch (e) {
       return "Invalid date";
     }
   }
-
-
 
   Future<void> fetchIssueReports(BuildContext context) async {
     _isLoading = true;
@@ -110,13 +106,12 @@ String selectedIssueId = "";
     }
     notifyListeners();
   }
+
   Future<void> fetchIssueDetail() async {
     _isLoading = true;
     notifyListeners();
 
     final result = await IssueRepository().fetchIssueDetail(selectedIssueId);
-
-
 
     if (result != null && result.status == 200) {
       _issueDetailModel = result;
@@ -129,43 +124,47 @@ String selectedIssueId = "";
 
     notifyListeners();
   }
-  Future<void> changeIssueStatus(String stage, ) async {
+
+  Future<void> changeIssueStatus(
+    String stage,
+  ) async {
     _isLoading = true;
     notifyListeners();
-final description = descriptionController.text;
-    final result = await IssueRepository().changeIssueStatus(selectedIssueId, stage, description);
-
+    final description = descriptionController.text;
+    final result = await IssueRepository()
+        .changeIssueStatus(selectedIssueId, stage, description);
 
     if (result != null && result.status == 200) {
       Navigator.pop(navKey.currentContext!);
       descriptionController.clear();
       _isLoading = false;
-notifyListeners();
+      notifyListeners();
     } else {
       Utils.toastMessage("Error changing issue status");
     }
     _isLoading = false;
     notifyListeners();
   }
+
   Future<void> assignIssue(String assigneeId) async {
     _isLoading = true;
     notifyListeners();
 
-    final result = await IssueRepository().assignIssue(selectedIssueId ,assigneeId);
-
-
+    final result =
+        await IssueRepository().assignIssue(selectedIssueId, assigneeId);
 
     if (result != null && result.status == 200) {
       _isLoading = false;
-notifyListeners();
-Utils.greentoastMessage("Issue Assigned");
-Navigator.pop(navKey.currentContext!);
+      notifyListeners();
+      Utils.greentoastMessage("Issue Assigned");
+      Navigator.pop(navKey.currentContext!);
     } else {
       Utils.toastMessage("Error changing issue status");
     }
     _isLoading = false;
     notifyListeners();
   }
+
   void filterIssues(String query) {
     if (_issueReportModel == null) return;
 
@@ -175,10 +174,14 @@ Navigator.pop(navKey.currentContext!);
       final docs = _issueReportModel!.data.docs;
 
       final filteredList = docs?.where((issue) {
-        final idMatch = issue.titleId.toLowerCase().contains(query.toLowerCase());
-        final titleMatch = issue.title.toLowerCase().contains(query.toLowerCase());
-        final statusMatch = issue.status.toLowerCase().contains(query.toLowerCase());
-        final descMatch = issue.description.toLowerCase().contains(query.toLowerCase());
+        final idMatch =
+            issue.titleId.toLowerCase().contains(query.toLowerCase());
+        final titleMatch =
+            issue.title.toLowerCase().contains(query.toLowerCase());
+        final statusMatch =
+            issue.status.toLowerCase().contains(query.toLowerCase());
+        final descMatch =
+            issue.description.toLowerCase().contains(query.toLowerCase());
 
         return idMatch || titleMatch || descMatch || statusMatch;
       }).toList();
@@ -215,7 +218,11 @@ Navigator.pop(navKey.currentContext!);
       final docs = _issueReportModel!.data.docs;
 
       final filteredList = docs?.where((issue) {
-        final idMatch = issue.status.toLowerCase().contains(selectedCategory.toLowerCase());
+        print(issue.status.toLowerCase());
+        final idMatch = issue.status.toLowerCase().contains(
+            selectedCategory.toLowerCase() == 'received'
+                ? "open"
+                : selectedCategory.toLowerCase());
         return idMatch;
       }).toList();
 

@@ -314,7 +314,7 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
                             keyboardType: TextInputType.phone,
                             hintText: "Enter Your Phone Number",
                             inputFormatters: [
-                              LengthLimitingTextInputFormatter(10)
+                              FilteringTextInputFormatter.digitsOnly
                             ],
                           ),
                         ),
@@ -387,7 +387,32 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
                             fontWeight: FontWeight.w500),
                       ],
                     ),
-                    SizedBox(height: 10.h),
+                    SizedBox(height: 20.h),
+                    BahamasTextWidget(
+                        text: "Government ID",
+                        color: AppColors.blackBlue,
+                        fontSize: 14.sp,
+                        fontWeight: FontWeight.w600),
+                    SizedBox(height: 20.h),
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(15),
+                      child: CachedNetworkImage(
+                        imageUrl: profileProvider.governmentID ?? "",
+                        fit: BoxFit.cover,
+                        errorWidget: (context, url, error) => SizedBox(
+                          child: BahamasTextWidget(
+                              text: "No Government ID Available.",
+                              color: AppColors.blackBlue,
+                              fontSize: 14.sp,
+                              fontWeight: FontWeight.w400),
+                        ),
+                        placeholder: (context, url) => Center(
+                          child: Padding(
+                              padding: EdgeInsets.all(8),
+                              child: CircularProgressIndicator()),
+                        ),
+                      ),
+                    ),
                     SizedBox(height: 30.h),
                     profileProvider.isLoading
                         ? Center(

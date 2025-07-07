@@ -99,6 +99,7 @@ class PolicyProvider extends ChangeNotifier {
 
   clearImage() {
     _imageFile = null;
+    _imageUrl = null;
     notifyListeners();
   }
 
@@ -161,7 +162,6 @@ class PolicyProvider extends ChangeNotifier {
       debugPrint("this is SelectedDate ==> $selectedDate");
       debugPrint("this is SelectedDate ==> ${DateTime.now().toString()}");
       selectedDate = picked;
-
       notifyListeners();
     }
   }
@@ -377,7 +377,7 @@ class PolicyProvider extends ChangeNotifier {
     }
   }
 
-  Future<void> createPolicy() async {
+  Future<void> createPolicy(imageurl) async {
     setButtonLoading(true);
     if (categoryTags.isEmpty) {
       setButtonLoading(false);
@@ -390,7 +390,7 @@ class PolicyProvider extends ChangeNotifier {
         "title": titleController.text.trim(),
         "description": descriptionController.text.trim(),
         "content": contentController.text.trim(),
-        "attatchment": _imageUrl,
+        "attachment": imageurl,
         "category_tags": categoryTags,
         "effective_date": selectedDate.toString(),
       };
@@ -407,11 +407,11 @@ class PolicyProvider extends ChangeNotifier {
       );
       if (response != null && response.status == 200) {
         setButtonLoading(false);
+        disponseValue();
         Utils.greentoastMessage(
             response.message ?? "Policy created successfully");
         log("Successfully Created New Policy");
         Navigator.pop(navKey.currentContext!, AppRoutes.managePolicyScreen);
-        disponseValue();
       } else {
         setButtonLoading(false);
         Utils.toastMessage("Failed to Create New Policy");
@@ -420,11 +420,14 @@ class PolicyProvider extends ChangeNotifier {
     }
   }
 
-  void disponseValue() {
-    titleController.clear();
-    contentController.clear();
-    descriptionController.clear();
-    selectedDate == null;
+  disponseValue() async {
+    titleController = TextEditingController();
+    contentController = TextEditingController();
+    descriptionController = TextEditingController();
+    selectedDate = null;
+    _imageUrl = null;
+    clearImage();
     categoryTags.clear();
+    notifyListeners();
   }
 }

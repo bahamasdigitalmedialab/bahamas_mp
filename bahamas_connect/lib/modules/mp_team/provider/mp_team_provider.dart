@@ -26,9 +26,9 @@ class MpTeamProvider with ChangeNotifier {
     'Manage Notifications',
     'Access Analytics'
   ];
-  final TextEditingController nameController = TextEditingController();
-  final TextEditingController emailController = TextEditingController();
-  final TextEditingController roleController = TextEditingController();
+  TextEditingController nameController = TextEditingController();
+  TextEditingController emailController = TextEditingController();
+  TextEditingController roleController = TextEditingController();
   MultiSelectController<String> roleMultiSelectController =
       MultiSelectController([]);
 
@@ -238,9 +238,9 @@ class MpTeamProvider with ChangeNotifier {
       // CustomSnackbar.greenShowSnackBar('', result.statusText);
 
       // Utils.toastMessage(result.statusText );
-      nameController.clear();
-      roleController.clear();
-      emailController.clear();
+      nameController = TextEditingController();
+      roleController = TextEditingController();
+      emailController = TextEditingController();
 
       // Optionally refresh list
 

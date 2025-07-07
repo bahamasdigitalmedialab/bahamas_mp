@@ -42,6 +42,7 @@ class UserModel {
   final String? name;
   final String? email;
   final String? mobileNumber;
+  final String? governmentID;
   final String? countryCode;
   final String? image;
   final String? city;
@@ -63,6 +64,7 @@ class UserModel {
     this.name,
     this.email,
     this.mobileNumber,
+    this.governmentID,
     this.countryCode,
     this.image,
     this.city,
@@ -86,6 +88,7 @@ class UserModel {
       name: json['name'] as String?,
       email: json['email'] as String?,
       mobileNumber: json['mobile_number'] as String?,
+      governmentID: json['government_image'] as String?,
       countryCode: json['country_code'] as String?,
       image: json['image'] as String?,
       city: json['city'] as String?,
@@ -110,6 +113,7 @@ class UserModel {
       'name': name,
       'email': email,
       'mobile_number': mobileNumber,
+      'government_image': governmentID,
       'country_code': countryCode,
       'image': image,
       'city': city,

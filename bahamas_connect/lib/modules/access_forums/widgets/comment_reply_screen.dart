@@ -69,45 +69,42 @@ class _CommentReplyScreenState extends State<CommentReplyScreen> {
                           prefixIcon: Icon(Icons.search),
                         )),
                         SizedBox(width: 10),
-                        threadProvider.isLoading
-                            ? Center(child: CircularProgressIndicator())
-                            : InkWell(
-                                onTap: () async {
-                                  if (threadProvider.commentController.text
-                                      .trim()
-                                      .isNotEmpty) {
-                                    if (threadProvider.isEditingComment ==
-                                        false) {
-                                      await threadProvider.commentOnthread(
-                                        widget.threadId,
-                                      );
-                                    } else {
-                                      await threadProvider.editComment(
-                                        threadProvider.selectedCommentId,
-                                        widget.threadId,
-                                      );
-                                    }
-                                  } else {
-                                    log('empty controller add reply called $userId and ${widget.threadId} & ${threadProvider.isEditingComment}');
+                        InkWell(
+                          onTap: () async {
+                            if (threadProvider.isLoading) {
+                            } else if (threadProvider.commentController.text
+                                .trim()
+                                .isNotEmpty) {
+                              if (threadProvider.isEditingComment == false) {
+                                await threadProvider.commentOnthread(
+                                  widget.threadId,
+                                );
+                              } else {
+                                await threadProvider.editComment(
+                                  threadProvider.selectedCommentId,
+                                  widget.threadId,
+                                );
+                              }
+                            } else {
+                              log('empty controller add reply called $userId and ${widget.threadId} & ${threadProvider.isEditingComment}');
 
-                                    FocusManager.instance.primaryFocus
-                                        ?.unfocus();
-                                    threadProvider.openTextField(false);
-                                  }
-                                  // log('add reply called $userId and ${widget.threadId} & is edit ${threadProvider.isEditingComment}');
-                                },
-                                child: Container(
-                                  height: 50.h,
-                                  width: 50.w,
-                                  decoration: BoxDecoration(
-                                      borderRadius: BorderRadius.circular(10.r),
-                                      color: AppColors.primary),
-                                  child: Center(
-                                    child: Icon(Icons.send_rounded,
-                                        color: AppColors.white),
-                                  ),
-                                ),
-                              )
+                              FocusManager.instance.primaryFocus?.unfocus();
+                              threadProvider.openTextField(false);
+                            }
+                            // log('add reply called $userId and ${widget.threadId} & is edit ${threadProvider.isEditingComment}');
+                          },
+                          child: Container(
+                            height: 50.h,
+                            width: 50.w,
+                            decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(10.r),
+                                color: AppColors.primary),
+                            child: Center(
+                              child: Icon(Icons.send_rounded,
+                                  color: AppColors.white),
+                            ),
+                          ),
+                        )
                       ],
                     ),
                   )
@@ -213,243 +210,234 @@ class _CommentReplyScreenState extends State<CommentReplyScreen> {
                                                           (BuildContext context,
                                                               controller,
                                                               Widget? child) {
-                                                        return ListView(
-                                                          shrinkWrap: true,
-                                                          padding:
-                                                              EdgeInsets.only(
-                                                                  left: 16.w,
-                                                                  bottom: 40.h,
-                                                                  right: 16.w,
-                                                                  top: 5.h),
-                                                          children: [
-                                                            Center(
-                                                              child: Container(
-                                                                height: 3.h,
-                                                                width: 30.w,
-                                                                color: AppColors
-                                                                    .blackBlue,
+                                                        return Padding(
+                                                          padding: EdgeInsets.only(
+                                                              bottom:
+                                                                  MediaQuery.of(
+                                                                          context)
+                                                                      .padding
+                                                                      .bottom),
+                                                          child: ListView(
+                                                            shrinkWrap: true,
+                                                            padding:
+                                                                EdgeInsets.only(
+                                                                    left: 16.w,
+                                                                    bottom:
+                                                                        40.h,
+                                                                    right: 16.w,
+                                                                    top: 5.h),
+                                                            children: [
+                                                              Center(
+                                                                child:
+                                                                    Container(
+                                                                  height: 3.h,
+                                                                  width: 30.w,
+                                                                  color: AppColors
+                                                                      .blackBlue,
+                                                                ),
                                                               ),
-                                                            ),
-                                                            SizedBox(
-                                                                height: 40.h),
-                                                            InkWell(
-                                                              onTap: () async {
-                                                                controller
-                                                                    .changeEdit(
-                                                                  true,
-                                                                );
-                                                                Navigator.of(
-                                                                        context)
-                                                                    .pop();
-                                                                await Navigator
-                                                                    .pushNamed(
-                                                                  context,
-                                                                  AppRoutes
-                                                                      .editThreadScreen,
-                                                                ).then(
-                                                                  (value) {
-                                                                    threadProvider
-                                                                        .fetchThreadList(
-                                                                            threadProvider.selectedThreadId);
-                                                                  },
-                                                                );
-                                                              },
-                                                              child: Container(
-                                                                height: 45.h,
-                                                                width: double
-                                                                    .infinity,
-                                                                decoration: BoxDecoration(
-                                                                    borderRadius:
-                                                                        BorderRadius.circular(100
-                                                                            .r),
-                                                                    border: Border.all(
-                                                                        color: controller.isSelected ==
-                                                                                true
-                                                                            ? AppColors
-                                                                                .primary
-                                                                            : AppColors
-                                                                                .transparent,
-                                                                        width: 1
-                                                                            .w)),
-                                                                child: Center(
-                                                                  child: Row(
-                                                                    crossAxisAlignment:
-                                                                        CrossAxisAlignment
-                                                                            .center,
-                                                                    mainAxisAlignment:
-                                                                        MainAxisAlignment
-                                                                            .center,
-                                                                    children: [
-                                                                      Icon(
-                                                                          Icons
-                                                                              .edit,
+                                                              SizedBox(
+                                                                  height: 40.h),
+                                                              InkWell(
+                                                                onTap:
+                                                                    () async {
+                                                                  controller
+                                                                      .changeEdit(
+                                                                    true,
+                                                                  );
+                                                                  Navigator.of(
+                                                                          context)
+                                                                      .pop();
+                                                                  await Navigator
+                                                                      .pushNamed(
+                                                                    context,
+                                                                    AppRoutes
+                                                                        .editThreadScreen,
+                                                                  ).then(
+                                                                    (value) {
+                                                                      threadProvider
+                                                                          .fetchThreadList(
+                                                                              threadProvider.selectedThreadId);
+                                                                    },
+                                                                  );
+                                                                },
+                                                                child:
+                                                                    Container(
+                                                                  height: 45.h,
+                                                                  width: double
+                                                                      .infinity,
+                                                                  decoration: BoxDecoration(
+                                                                      borderRadius:
+                                                                          BorderRadius.circular(100
+                                                                              .r),
+                                                                      border: Border.all(
                                                                           color: controller.isSelected == true
                                                                               ? AppColors.primary
-                                                                              : AppColors.blackBlue),
-                                                                      SizedBox(
-                                                                          width:
-                                                                              5.w),
-                                                                      BahamasTextWidget(
-                                                                          text:
-                                                                              "Edit",
-                                                                          color: controller.isSelected == true
-                                                                              ? AppColors
-                                                                                  .primary
-                                                                              : AppColors
-                                                                                  .blackBlue,
-                                                                          fontSize: 18
-                                                                              .sp,
-                                                                          fontWeight:
-                                                                              FontWeight.w700),
-                                                                    ],
+                                                                              : AppColors.transparent,
+                                                                          width: 1.w)),
+                                                                  child: Center(
+                                                                    child: Row(
+                                                                      crossAxisAlignment:
+                                                                          CrossAxisAlignment
+                                                                              .center,
+                                                                      mainAxisAlignment:
+                                                                          MainAxisAlignment
+                                                                              .center,
+                                                                      children: [
+                                                                        Icon(
+                                                                            Icons
+                                                                                .edit,
+                                                                            color: controller.isSelected == true
+                                                                                ? AppColors.primary
+                                                                                : AppColors.blackBlue),
+                                                                        SizedBox(
+                                                                            width:
+                                                                                5.w),
+                                                                        BahamasTextWidget(
+                                                                            text:
+                                                                                "Edit",
+                                                                            color: controller.isSelected == true
+                                                                                ? AppColors.primary
+                                                                                : AppColors.blackBlue,
+                                                                            fontSize: 18.sp,
+                                                                            fontWeight: FontWeight.w700),
+                                                                      ],
+                                                                    ),
                                                                   ),
                                                                 ),
                                                               ),
-                                                            ),
-                                                            SizedBox(
-                                                                height: 15.h),
-                                                            InkWell(
-                                                              onTap: () {
-                                                                controller
-                                                                    .changeEdit(
-                                                                        false);
-                                                                Navigator.of(
-                                                                        context)
-                                                                    .pop();
-                                                                showDialog(
-                                                                  context:
-                                                                      context,
-                                                                  builder:
-                                                                      (BuildContext
-                                                                          context) {
-                                                                    return AlertDialog(
-                                                                      contentPadding: EdgeInsets.symmetric(
-                                                                          vertical: 10
-                                                                              .h,
-                                                                          horizontal:
-                                                                              10.w),
-                                                                      backgroundColor:
-                                                                          AppColors
-                                                                              .white,
-                                                                      content:
-                                                                          SizedBox(
-                                                                        height:
-                                                                            250.h,
-                                                                        child:
-                                                                            Column(
-                                                                          crossAxisAlignment:
-                                                                              CrossAxisAlignment.center,
-                                                                          children: [
-                                                                            Row(
-                                                                              crossAxisAlignment: CrossAxisAlignment.start,
-                                                                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                                                              children: [
-                                                                                SizedBox(height: 30.h, width: 30.w),
-                                                                                Image.asset(AppAssets.iconDeleteCircle, height: 100.w, width: 100.w),
-                                                                                InkWell(
-                                                                                    onTap: () {
-                                                                                      Navigator.of(context).pop();
-                                                                                    },
-                                                                                    child: Image.asset(AppAssets.iconClear, height: 35.w, width: 35.w, fit: BoxFit.fill)),
-                                                                              ],
-                                                                            ),
-                                                                            SizedBox(height: 10.h),
-                                                                            BahamasTextWidget(
-                                                                              text: "Are you sure?",
-                                                                              fontSize: 20.sp,
-                                                                              fontWeight: FontWeight.w600,
-                                                                              color: AppColors.blackBlue,
-                                                                            ),
-                                                                            BahamasTextWidget(
-                                                                              text: "Are you sure you want to Delete this Thread?",
-                                                                              fontSize: 16.sp,
-                                                                              fontWeight: FontWeight.w400,
-                                                                              color: AppColors.grey,
-                                                                            ),
-                                                                            SizedBox(height: 15.h),
-                                                                            Padding(
-                                                                              padding: EdgeInsets.symmetric(horizontal: 45.w),
-                                                                              child: threadProvider.isLoading
-                                                                                  ? Center(
-                                                                                      child: CircularProgressIndicator(),
-                                                                                    )
-                                                                                  : BahamasButton(
-                                                                                      height: 40.h,
-                                                                                      textStyle: GoogleFonts.montserrat(fontSize: 14.sp, fontWeight: FontWeight.w700, color: AppColors.white),
-                                                                                      radius: BorderRadius.circular(50.r),
+                                                              SizedBox(
+                                                                  height: 15.h),
+                                                              InkWell(
+                                                                onTap: () {
+                                                                  controller
+                                                                      .changeEdit(
+                                                                          false);
+                                                                  Navigator.of(
+                                                                          context)
+                                                                      .pop();
+                                                                  showDialog(
+                                                                    context:
+                                                                        context,
+                                                                    builder:
+                                                                        (BuildContext
+                                                                            context) {
+                                                                      return AlertDialog(
+                                                                        contentPadding: EdgeInsets.symmetric(
+                                                                            vertical:
+                                                                                10.h,
+                                                                            horizontal: 10.w),
+                                                                        backgroundColor:
+                                                                            AppColors.white,
+                                                                        content:
+                                                                            SizedBox(
+                                                                          height:
+                                                                              250.h,
+                                                                          child:
+                                                                              Column(
+                                                                            crossAxisAlignment:
+                                                                                CrossAxisAlignment.center,
+                                                                            children: [
+                                                                              Row(
+                                                                                crossAxisAlignment: CrossAxisAlignment.start,
+                                                                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                                                                children: [
+                                                                                  SizedBox(height: 30.h, width: 30.w),
+                                                                                  Image.asset(AppAssets.iconDeleteCircle, height: 100.w, width: 100.w),
+                                                                                  InkWell(
                                                                                       onTap: () {
-                                                                                        threadProvider.deleteThread(threadDetails?.id ?? widget.threadId);
                                                                                         Navigator.of(context).pop();
                                                                                       },
-                                                                                      buttonText: 'Yes, Confirm',
-                                                                                    ),
-                                                                            ),
-                                                                          ],
+                                                                                      child: Image.asset(AppAssets.iconClear, height: 35.w, width: 35.w, fit: BoxFit.fill)),
+                                                                                ],
+                                                                              ),
+                                                                              SizedBox(height: 10.h),
+                                                                              BahamasTextWidget(
+                                                                                text: "Are you sure?",
+                                                                                fontSize: 20.sp,
+                                                                                fontWeight: FontWeight.w600,
+                                                                                color: AppColors.blackBlue,
+                                                                              ),
+                                                                              BahamasTextWidget(
+                                                                                text: "Are you sure you want to Delete this Thread?",
+                                                                                fontSize: 16.sp,
+                                                                                fontWeight: FontWeight.w400,
+                                                                                color: AppColors.grey,
+                                                                              ),
+                                                                              SizedBox(height: 15.h),
+                                                                              Padding(
+                                                                                padding: EdgeInsets.symmetric(horizontal: 45.w),
+                                                                                child: threadProvider.isLoading
+                                                                                    ? Center(
+                                                                                        child: CircularProgressIndicator(),
+                                                                                      )
+                                                                                    : BahamasButton(
+                                                                                        height: 40.h,
+                                                                                        textStyle: GoogleFonts.montserrat(fontSize: 14.sp, fontWeight: FontWeight.w700, color: AppColors.white),
+                                                                                        radius: BorderRadius.circular(50.r),
+                                                                                        onTap: () {
+                                                                                          threadProvider.deleteThread(threadDetails?.id ?? widget.threadId);
+                                                                                          Navigator.of(context).pop();
+                                                                                        },
+                                                                                        buttonText: 'Yes, Confirm',
+                                                                                      ),
+                                                                              ),
+                                                                            ],
+                                                                          ),
                                                                         ),
-                                                                      ),
-                                                                    );
-                                                                  },
-                                                                );
-                                                              },
-                                                              child: Container(
-                                                                height: 45.h,
-                                                                width: double
-                                                                    .infinity,
-                                                                decoration: BoxDecoration(
-                                                                    borderRadius:
-                                                                        BorderRadius.circular(100
-                                                                            .r),
-                                                                    border: Border.all(
-                                                                        color: controller.isSelected ==
-                                                                                false
-                                                                            ? AppColors
-                                                                                .primary
-                                                                            : AppColors
-                                                                                .transparent,
-                                                                        width: 1
-                                                                            .w)),
-                                                                child: Center(
-                                                                  child: Row(
-                                                                    crossAxisAlignment:
-                                                                        CrossAxisAlignment
-                                                                            .center,
-                                                                    mainAxisAlignment:
-                                                                        MainAxisAlignment
-                                                                            .center,
-                                                                    children: [
-                                                                      Image.asset(
-                                                                          AppAssets
-                                                                              .iconDelect,
+                                                                      );
+                                                                    },
+                                                                  );
+                                                                },
+                                                                child:
+                                                                    Container(
+                                                                  height: 45.h,
+                                                                  width: double
+                                                                      .infinity,
+                                                                  decoration: BoxDecoration(
+                                                                      borderRadius:
+                                                                          BorderRadius.circular(100
+                                                                              .r),
+                                                                      border: Border.all(
                                                                           color: controller.isSelected == false
-                                                                              ? AppColors
-                                                                                  .primary
-                                                                              : AppColors
-                                                                                  .blackBlue,
-                                                                          width: 20
-                                                                              .w,
-                                                                          height:
-                                                                              20.w),
-                                                                      SizedBox(
-                                                                          width:
-                                                                              8.w),
-                                                                      BahamasTextWidget(
-                                                                          text:
-                                                                              "Delete",
-                                                                          color: controller.isSelected == false
-                                                                              ? AppColors
-                                                                                  .primary
-                                                                              : AppColors
-                                                                                  .blackBlue,
-                                                                          fontSize: 18
-                                                                              .sp,
-                                                                          fontWeight:
-                                                                              FontWeight.w700),
-                                                                    ],
+                                                                              ? AppColors.primary
+                                                                              : AppColors.transparent,
+                                                                          width: 1.w)),
+                                                                  child: Center(
+                                                                    child: Row(
+                                                                      crossAxisAlignment:
+                                                                          CrossAxisAlignment
+                                                                              .center,
+                                                                      mainAxisAlignment:
+                                                                          MainAxisAlignment
+                                                                              .center,
+                                                                      children: [
+                                                                        Image.asset(
+                                                                            AppAssets
+                                                                                .iconDelect,
+                                                                            color: controller.isSelected == false
+                                                                                ? AppColors.primary
+                                                                                : AppColors.blackBlue,
+                                                                            width: 20.w,
+                                                                            height: 20.w),
+                                                                        SizedBox(
+                                                                            width:
+                                                                                8.w),
+                                                                        BahamasTextWidget(
+                                                                            text:
+                                                                                "Delete",
+                                                                            color: controller.isSelected == false
+                                                                                ? AppColors.primary
+                                                                                : AppColors.blackBlue,
+                                                                            fontSize: 18.sp,
+                                                                            fontWeight: FontWeight.w700),
+                                                                      ],
+                                                                    ),
                                                                   ),
                                                                 ),
                                                               ),
-                                                            ),
-                                                          ],
+                                                            ],
+                                                          ),
                                                         );
                                                       },
                                                     );

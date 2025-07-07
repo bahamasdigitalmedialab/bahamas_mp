@@ -217,7 +217,7 @@ class _SignupScreenState extends State<SignupScreen> {
                       //   inputFormatters: [LengthLimitingTextInputFormatter(25)],
                       //   validator: (value) {
                       //     RegExp regex =
-                      //     RegExp(r'^(?=.*?[A-Z])(?=.*?[a-z]).{8,}$');
+                      //     RegExp(r'^(?=.*?[A-Z])(?=.*?[a-z])(?=.*?[0-9])(?=.*[\W_]).{8,}$');
                       //     if (value!.isEmpty) {
                       //       return 'Please enter password';
                       //     } else {

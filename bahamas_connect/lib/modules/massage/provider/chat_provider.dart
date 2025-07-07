@@ -255,77 +255,28 @@ class ChatProvider with ChangeNotifier {
     await _service.markMessagesAsRead(chatId, currentUserId);
   }
 
-  List<ChatListItem> userChats = [];
-  Stream<List<ChatListItem>> getRealTimeChatList(String currentUserId) {
-    return FirebaseFirestore.instance
-        .collection('users')
-        .where('uid', isNotEqualTo: currentUserId)
-        .snapshots()
-        .asyncMap((snapshot) async {
-      List<ChatListItem> items = [];
-      int totalUnread = 0;
-      for (var doc in snapshot.docs) {
-        final userData = ChatUser.fromMap(doc.data(), doc.id);
-        final String chatId = generateChatId(currentUserId, userData.id);
-
-        final DocumentSnapshot chatSnapshot = await FirebaseFirestore.instance
+  getUserUnreadCount(String currentUser) async {
+    var users = await FirebaseFirestore.instance.collection('users').get();
+    int readcount = 0;
+    for (var user in users.docs) {
+      if (user.id == currentUser) {
+      } else {
+        var chatId = generateChatId(currentUser, user.id);
+        DocumentSnapshot chat = await FirebaseFirestore.instance
             .collection('chats')
             .doc(chatId)
             .get();
-
-        late Chat chatData;
-        if (chatSnapshot.exists) {
-          chatData = Chat.fromMap(
-              (chatSnapshot.data() as Map<String, dynamic>), chatSnapshot.id);
-        } else {
-          chatData = Chat(
-            id: chatId,
-            participants: [currentUserId, userData.id],
-            lastMessage: "",
-            perUserUnreadCount: {},
-            lastMessageTime: DateTime.now(),
-            archived: {},
-          );
+        if (chat.exists) {
+          readcount += int.tryParse((chat.data() as Map?)!['perUserUnreadCount']
+                      [currentUser]
+                  .toString()) ??
+              0;
+          notifyListeners();
         }
-        // final int currentUserUnreadCount = chatData.perUserUnreadCount[currentUserId] ?? 0;
-        // Skip archived chats unless user wants to see them
-        final isArchived = chatData.archived[currentUserId] ?? false;
-        if (_showArchived != isArchived) continue;
-
-        final int currentUserUnreadCount =
-            chatData.perUserUnreadCount[currentUserId] ?? 0;
-        totalUnread += currentUserUnreadCount;
-        items.add(ChatListItem(
-          userId: userData.id,
-          name: userData.name,
-          image: userData.image,
-          lastMessage: chatData.lastMessage,
-          currentUserUnreadCount: currentUserUnreadCount,
-          lastMessageTime: chatData.lastMessageTime,
-          isArchived: isArchived,
-          isOnline: userData.isOnline,
-          lastSeen: userData.lastActive,
-        ));
       }
-      notifyListeners();
-
-      // 🔍 Apply search filter
-      if (_searchQuery.isNotEmpty) {
-        final query = _searchQuery.toLowerCase();
-        items = items.where((item) {
-          final nameMatch = item.name.toLowerCase().contains(query);
-          final messageMatch =
-              item.lastMessage?.toLowerCase().contains(query) ?? false;
-          return nameMatch || messageMatch;
-        }).toList();
-      }
-      setTotalUnreadMessages(totalUnread);
-      // 📅 Sort by latest message
-      items.sort((a, b) => b.lastMessageTime.compareTo(a.lastMessageTime));
-      userChats = items;
-      notifyListeners();
-      return items;
-    });
+    }
+    _totalUnreadMessages = readcount;
+    notifyListeners();
   }
 
   Future<String> uploadImageToFirebase(XFile image) async {

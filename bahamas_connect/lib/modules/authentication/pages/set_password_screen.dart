@@ -28,8 +28,8 @@ class _SetPasswordScreenState extends State<SetPasswordScreen> {
       (timeStamp) {
         final provider =
             Provider.of<AuthenticationProvider>(context, listen: false);
-        provider.passwordController.clear();
-        provider.confirmPasswordController.clear();
+        provider.passwordController = TextEditingController();
+        provider.confirmPasswordController = TextEditingController();
       },
     );
     super.initState();
@@ -40,7 +40,7 @@ class _SetPasswordScreenState extends State<SetPasswordScreen> {
     // TODO: implement dispose
     final provider =
         Provider.of<AuthenticationProvider>(context, listen: false);
-    provider.clearPasswordController();
+    provider.clearController();
     super.dispose();
   }
 
@@ -110,8 +110,10 @@ class _SetPasswordScreenState extends State<SetPasswordScreen> {
                       obscureText: authProvider.isPasswordObscured,
                       validator: (value) {
                         RegExp regex = RegExp(
-                            r'^(?=.*?[A-Z])(?=.*?[a-z])(?=.*?[0-9]).{8,}$');
-                        if (value!.isEmpty) {
+                            r'^(?=.*?[A-Z])(?=.*?[a-z])(?=.*?[0-9])(?=.*[\W_]).{8,}$');
+                        if (value == null) {
+                          return null;
+                        } else if (value.isEmpty) {
                           return 'Please enter password';
                         } else {
                           if (!regex.hasMatch(value)) {
@@ -143,8 +145,10 @@ class _SetPasswordScreenState extends State<SetPasswordScreen> {
                       isPassword: true,
                       validator: (value) {
                         RegExp regex = RegExp(
-                            r'^(?=.*?[A-Z])(?=.*?[a-z])(?=.*?[0-9]).{8,}$');
-                        if (value!.isEmpty) {
+                            r'^(?=.*?[A-Z])(?=.*?[a-z])(?=.*?[0-9])(?=.*[\W_]).{8,}$');
+                        if (value == null) {
+                          return null;
+                        } else if (value.isEmpty) {
                           return 'Please enter password';
                         } else {
                           if (!regex.hasMatch(value)) {
@@ -178,7 +182,7 @@ class _SetPasswordScreenState extends State<SetPasswordScreen> {
                             height: 60,
                             radius: BorderRadius.circular(98),
                             width: MediaQuery.of(context).size.width,
-                            onTap: () {
+                            onTap: () async {
                               log(authProvider.passwordController.text);
                               log(authProvider.confirmPasswordController.text);
                               if (setPasswordFormKey.currentState?.validate() ??
@@ -191,11 +195,11 @@ class _SetPasswordScreenState extends State<SetPasswordScreen> {
                                   if (authProvider.userForValue == "SignUp") {
                                     log("use for ${authProvider.userForValue} and classed signUp Api");
 
-                                    authProvider.signUp();
+                                    await authProvider.signUp();
                                   } else if (authProvider.userForValue ==
                                       "ForgetPassword") {
                                     log("use for ${authProvider.userForValue} and classed set password");
-                                    authProvider.setPassword();
+                                    await authProvider.setPassword();
                                   }
                                   // else {
                                   //   authProvider.signUp();

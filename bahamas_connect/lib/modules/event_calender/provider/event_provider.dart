@@ -39,8 +39,7 @@ class EventProvider extends ChangeNotifier {
     log("this is lat and long $lat and $lng");
     final Uri mapUri = Platform.isIOS
         ? Uri.parse('http://maps.apple.com/?q=$lat,$lng')
-        : Uri.parse(
-            'https://www.google.com/maps/search/?api=1&query=$lat,$lng');
+        : Uri.parse('https://maps.google.com/?q=$lat,$lng');
 
     if (await canLaunchUrl(mapUri)) {
       await launchUrl(mapUri, mode: LaunchMode.externalApplication);
@@ -295,6 +294,7 @@ class EventProvider extends ChangeNotifier {
         TextCellValue(user['bio'] ?? ''),
       ]);
     }
+    excel.delete('Sheet1');
 
     final file = File(filePath)
       ..createSync(recursive: true)

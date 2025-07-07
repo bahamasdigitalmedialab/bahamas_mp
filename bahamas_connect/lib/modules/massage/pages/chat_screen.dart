@@ -568,15 +568,14 @@ class _ChatScreenState extends State<ChatScreen> {
                                         ),
                                       )
                                     : snapshot.data!.data()!['type'] == 'audio'
-                                        ? Expanded(
+                                        ? Expanded(child: Text('Audio File'))
+                                        : Expanded(
                                             child: Text(
-                                              'Audio File',
-                                              maxLines: 1,
+                                              snapshot.data!.data()!['message'],
+                                              maxLines: 2,
                                               overflow: TextOverflow.ellipsis,
                                             ),
                                           )
-                                        : Text(
-                                            snapshot.data!.data()!['message'])
                                 : SizedBox(),
                           ),
                           Spacer(),
@@ -1082,17 +1081,17 @@ class _ChatScreenState extends State<ChatScreen> {
                                                                           'audio'
                                                                       ? Expanded(
                                                                           child:
+                                                                              Text('Audio File'))
+                                                                      : Expanded(
+                                                                          child:
                                                                               Text(
-                                                                            'Audio File',
+                                                                            snapshot.data!.data()!['message'],
                                                                             maxLines:
-                                                                                1,
+                                                                                2,
                                                                             overflow:
                                                                                 TextOverflow.ellipsis,
                                                                           ),
                                                                         )
-                                                                      : Text(snapshot
-                                                                          .data!
-                                                                          .data()!['message'])
                                                               : SizedBox(),
                                                         ),
                                                         Spacer(),
@@ -1108,6 +1107,8 @@ class _ChatScreenState extends State<ChatScreen> {
                                                 ),
                                               TextField(
                                                 controller: _messageController,
+                                                minLines: 1,
+                                                maxLines: 5,
                                                 enabled:
                                                     _pendingMediaFile == null &&
                                                         _pickedImage == null &&
@@ -1321,6 +1322,7 @@ class _ChatScreenState extends State<ChatScreen> {
                   );
                 },
               ),
+              SizedBox(height: MediaQuery.of(context).padding.bottom)
             ],
           );
         },

@@ -20,13 +20,15 @@ class OnBoarding extends StatelessWidget {
           children: [
             Expanded(
               flex: 2,
-              child: Consumer<OnBoardingProvider>(builder: (context, onBoardingProvider, child) {
+              child: Consumer<OnBoardingProvider>(
+                  builder: (context, onBoardingProvider, child) {
                 return PageView.builder(
                     controller: onBoardingProvider.pageController,
                     itemCount: onBoardingProvider.onBoarding.length,
                     onPageChanged: onBoardingProvider.onPageChange,
                     itemBuilder: (context, pageIndex) {
-                      OnBoardingModel onBoardingData = onBoardingProvider.onBoarding[pageIndex];
+                      OnBoardingModel onBoardingData =
+                          onBoardingProvider.onBoarding[pageIndex];
                       return Column(
                         children: [
                           Stack(
@@ -54,9 +56,17 @@ class OnBoarding extends StatelessWidget {
                                           height: 30.h,
                                           width: 70.w,
                                           // padding: EdgeInsets.symmetric(horizontal: 19.w,vertical: 6.h),
-                                          decoration: BoxDecoration(borderRadius: BorderRadius.circular(30.r), color: AppColors.white.withOpacity(.3)),
+                                          decoration: BoxDecoration(
+                                              borderRadius:
+                                                  BorderRadius.circular(30.r),
+                                              color: AppColors.white
+                                                  .withOpacity(.3)),
                                           child: Center(
-                                            child: Text("Skip", style: GoogleFonts.montserrat(fontSize: 14.sp, fontWeight: FontWeight.w600, color: AppColors.white)),
+                                            child: Text("Skip",
+                                                style: GoogleFonts.montserrat(
+                                                    fontSize: 14.sp,
+                                                    fontWeight: FontWeight.w600,
+                                                    color: AppColors.white)),
                                           ),
                                         ),
                                       )
@@ -101,7 +111,8 @@ class OnBoarding extends StatelessWidget {
                 mainAxisSize: MainAxisSize.max,
                 children: [
                   const SizedBox(height: 20),
-                  Consumer<OnBoardingProvider>(builder: (context, onBoardingProvider, child) {
+                  Consumer<OnBoardingProvider>(
+                      builder: (context, onBoardingProvider, child) {
                     return Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
@@ -168,7 +179,7 @@ class OnBoarding extends StatelessWidget {
                       ],
                     );
                   }),
-                  const SizedBox(height: 40),
+                  SizedBox(height: MediaQuery.of(context).padding.bottom),
                 ],
               ),
             )

@@ -2,6 +2,7 @@ import 'package:bahamas_connect/components/bahamas_button.dart';
 import 'package:bahamas_connect/components/bahamas_text_widget.dart';
 import 'package:bahamas_connect/components/sizes_box.dart';
 import 'package:bahamas_connect/core/utils/app_assets.dart';
+import 'package:bahamas_connect/core/utils/utils.dart';
 import 'package:bahamas_connect/modules/authentication/provider/authentication_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -41,6 +42,7 @@ class _VerifyOtpScreenState extends State<VerifyOtpScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final _formKey = GlobalKey<FormState>();
     final defaultPinTheme = PinTheme(
       width: 80,
       height: 60,
@@ -76,7 +78,7 @@ class _VerifyOtpScreenState extends State<VerifyOtpScreen> {
       body: Consumer<AuthenticationProvider>(
           builder: (context, authProvider, child) {
         return Form(
-          // key: authProvider.signinFormKey,
+          key: _formKey,
           child: ListView(
             children: [
               Padding(
@@ -145,6 +147,15 @@ class _VerifyOtpScreenState extends State<VerifyOtpScreen> {
                       onTap: () {
                         // authProvider.otpController.selection = TextSelection.collapsed(offset: index);
                       },
+                      validator: (val) {
+                        if (val!.isEmpty) {
+                          return "Please enter pin";
+                        }
+                        if (val.length < 4) {
+                          return "Pin must be of 4 digits";
+                        }
+                        return null;
+                      },
                       preFilledWidget: Text("-"),
                       keyboardType: TextInputType.number,
                       controller: authProvider.otpController,
@@ -189,11 +200,14 @@ class _VerifyOtpScreenState extends State<VerifyOtpScreen> {
                             radius: BorderRadius.circular(98),
                             width: MediaQuery.of(context).size.width,
                             onTap: () {
-                              authProvider.verifyOtp();
-                              // Navigator.pushNamed(
-                              //   context,
-                              //   AppRoutes.setPassword,
-                              // );
+                              if (authProvider.otpController.text.isEmpty) {
+                                Utils.toastMessage("Please enter pin");
+                              }
+                              if (authProvider.otpController.text.length < 4) {
+                                Utils.toastMessage("Pin must be of 4 digits");
+                              } else {
+                                authProvider.verifyOtp();
+                              }
                             },
                             buttonText: "Verify",
                           ),

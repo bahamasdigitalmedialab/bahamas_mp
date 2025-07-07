@@ -21,20 +21,21 @@ import '../../authentication/biometric/biometric_config.dart';
 import '../../authentication/biometric/biometric_helper.dart';
 import '../../authentication/provider/authentication_provider.dart';
 
-
 class ProfileProvider with ChangeNotifier {
   ProfileModel? _profile;
   TimeOfDay selectedTime = const TimeOfDay(hour: 18, minute: 0); // 06:00 AM
   TimeOfDay workInSelected = const TimeOfDay(hour: 09, minute: 0); // 10:00 AM
-setInTime(String value){
-  workInController.text = value;
-  notifyListeners();
-}
-setOutTime(String value){
-  workOutController.text = value;
-  workOut = value;
-  notifyListeners();
-}
+  setInTime(String value) {
+    workInController.text = value;
+    notifyListeners();
+  }
+
+  setOutTime(String value) {
+    workOutController.text = value;
+    workOut = value;
+    notifyListeners();
+  }
+
   ProfileModel? get profile => _profile;
   String? _mpId;
 
@@ -45,16 +46,14 @@ setOutTime(String value){
   String workIn = "";
   String workOut = "";
   // String get workOutTime => workOut;
-  String profileImage  = "";
-
-
+  String profileImage = "";
 
   // late String originalBio;
   // late String originalWorkIn;
   // late String originalWorkOut;
   // late String originalMobileNumber;
   // late String originalCountryCode;
-  setProfileFields(){
+  setProfileFields() {
     // bioController.text = "";
     // originalBio = profile?.data.bio ?? "";
     // originalWorkIn = profile?.data.working_in ?? "";
@@ -62,18 +61,19 @@ setOutTime(String value){
     // originalMobileNumber = profile?.data.mobileNumber ?? "";
     // originalCountryCode = profile?.data.countryCode ?? "";
     bioController.text = _profile!.data.bio ?? "";
-fullNameCController.text = _profile?.data.name ?? "N/a";
-  emailController.text = _profile?.data.email ?? "N/a";
-  phoneNumberController.text = _profile?.data.mobileNumber ?? "";
-  workInController.text = _profile?.data.working_in ?? "";
-  countryCodeController.text =_profile?.data.countryCode  ?? "";
+    fullNameCController.text = _profile?.data.name ?? "N/a";
+    emailController.text = _profile?.data.email ?? "N/a";
+    phoneNumberController.text = _profile?.data.mobileNumber ?? "";
+    governmentID = _profile?.data.governmentID ?? "";
+    workInController.text = _profile?.data.working_in ?? "";
+    countryCodeController.text = _profile?.data.countryCode ?? "";
     workOutController.text = _profile?.data.working_out ?? "";
-  countryCode = _profile?.data.countryCode  ?? "";
-  // workIn = _profile?.data.working_in  ?? "";
-  // workOut = _profile?.data.working_out  ?? "";
-  profileImage = _profile?.data.image  ?? "";
-  notifyListeners();
-}
+    countryCode = _profile?.data.countryCode ?? "";
+    // workIn = _profile?.data.working_in  ?? "";
+    // workOut = _profile?.data.working_out  ?? "";
+    profileImage = _profile?.data.image ?? "";
+    notifyListeners();
+  }
 
   TextEditingController fullNameCController = TextEditingController();
   TextEditingController workInController = TextEditingController();
@@ -82,104 +82,88 @@ fullNameCController.text = _profile?.data.name ?? "N/a";
   TextEditingController emailController = TextEditingController();
   TextEditingController phoneNumberController = TextEditingController();
   TextEditingController countryCodeController = TextEditingController();
+  String? governmentID;
   String? areaName;
   List areaNameList = ["Jaipur", "Nagour", "Ajmer"];
-setCountryCode(String countryCode){
-  countryCodeController.text = countryCode;
-  notifyListeners();
-}
-
- bool _isLoading = false;
- bool get isLoading => _isLoading;
-setLoading(bool value){
-  _isLoading = value;
-  notifyListeners();
-}
-  Future<void> updateProfile(BuildContext context) async{
-    final Map<String, dynamic> updateData = {};
-    // setProfileFields();
-    if(fullNameCController.text.isEmpty){
-      Utils.toastMessage("please Enter Your Full Name");
-
-    }
-    else if(emailController.text.isEmpty){
-      Utils.toastMessage("please Enter Your Email");
-
-    }
-    else if(bioController.text.isEmpty){
-      Utils.toastMessage("please Enter Bio");
-
-    }
-    else if(countryCodeController.text.isEmpty) {
-    Utils.toastMessage("please Select Your Country Code");
+  setCountryCode(String countryCode) {
+    countryCodeController.text = countryCode;
+    notifyListeners();
   }
 
-    else if(phoneNumberController.text.isEmpty){
-    Utils.toastMessage("please Enter Your Mobile Number");
+  bool _isLoading = false;
+  bool get isLoading => _isLoading;
+  setLoading(bool value) {
+    _isLoading = value;
+    notifyListeners();
+  }
 
-  }  else if(workInController.text.isEmpty){
-    Utils.toastMessage("please Select WorkIn Time");
-
-  } else if(workInController.text.isEmpty){
-    Utils.toastMessage("please Select WorkOut Time");
-
-  } else {
+  Future<void> updateProfile(BuildContext context) async {
+    final Map<String, dynamic> updateData = {};
+    // setProfileFields();
+    if (fullNameCController.text.isEmpty) {
+      Utils.toastMessage("please Enter Your Full Name");
+    } else if (emailController.text.isEmpty) {
+      Utils.toastMessage("please Enter Your Email");
+    } else if (bioController.text.isEmpty) {
+      Utils.toastMessage("please Enter Bio");
+    } else if (countryCodeController.text.isEmpty) {
+      Utils.toastMessage("please Select Your Country Code");
+    } else if (phoneNumberController.text.isEmpty) {
+      Utils.toastMessage("please Enter Your Mobile Number");
+    } else if (workInController.text.isEmpty) {
+      Utils.toastMessage("please Select WorkIn Time");
+    } else if (workOutController.text.isEmpty) {
+      Utils.toastMessage("please Select WorkOut Time");
+    } else {
       setLoading(true);
       Map<String, dynamic> data = {
-        "bio" : bioController.text.trim(),
+        "bio": bioController.text.trim(),
         "working_in": workInController.text.trim(),
-        "working_out" : workOutController.text.trim(),
-        "mobile_number" : phoneNumberController.text.trim(),
+        "working_out": workOutController.text.trim(),
+        "mobile_number": phoneNumberController.text.trim(),
         "country_code": countryCodeController.text,
-
       };
       final result = await ProfileRepo().updateProfile(data);
-      if(result != null && result.status){
+      if (result != null && result.status) {
         setLoading(false);
         Utils.greentoastMessage("Profile Updated Successfully");
         fetchProfile();
         notifyListeners();
         Navigator.pop(context);
-
-      }
-      else {
+      } else {
         Utils.toastMessage("error updating Profile");
         // setLoading(false);
         setLoading(false);
-
-
       }
       notifyListeners();
     }
-
-
-
   }
-  Future<void> updateProfileImage(String imageUrl) async{
-      setLoading(true);
-      Map<String, dynamic> data = {
-        "image" : imageUrl,
-      };
-      final result = await ProfileRepo().updateProfile(data);
-      if(result != null && result.status){
-        setLoading(false);
-        Utils.greentoastMessage("Profile Image Updated Successfully");
-        // Navigator.pop(navKey.currentContext!);
-        fetchProfile();
-        notifyListeners();
-      }
-      else {
-        Utils.toastMessage("error updating Profile Image");
-        // setLoading(false);
-        setLoading(false);
-      }
+
+  Future<void> updateProfileImage(String imageUrl) async {
+    setLoading(true);
+    Map<String, dynamic> data = {
+      "image": imageUrl,
+    };
+    final result = await ProfileRepo().updateProfile(data);
+    if (result != null && result.status) {
+      setLoading(false);
+      Utils.greentoastMessage("Profile Image Updated Successfully");
+      // Navigator.pop(navKey.currentContext!);
+      fetchProfile();
       notifyListeners();
-
+    } else {
+      Utils.toastMessage("error updating Profile Image");
+      // setLoading(false);
+      setLoading(false);
+    }
+    notifyListeners();
   }
- void selectArea(String area) {
+
+  void selectArea(String area) {
     areaName = area;
     notifyListeners();
   }
+
   bool isNotification = true;
   void updateNotification(bool notificationStatus) {
     isNotification = notificationStatus;
@@ -211,7 +195,7 @@ setLoading(bool value){
       ));
 
       // Add the 'type' field (if needed)
-      request.fields['type'] = 'image';      // Send request
+      request.fields['type'] = 'image'; // Send request
       final response = await request.send();
       final responseData = await response.stream.bytesToString();
       if (response.statusCode == 200) {
@@ -220,13 +204,13 @@ setLoading(bool value){
         final String? imageUrl = (jsonRes['result'] as List).isNotEmpty
             ? jsonRes['result'][0]
             : null;
-        log("this is log ${response.statusCode.toString() } $imageUrl");
+        log("this is log ${response.statusCode.toString()} $imageUrl");
         if (jsonRes['status'] == true && imageUrl != null) {
           // ✅ Update the provider with the uploaded image URL
           // context.read<AuthenticationProvider>().setUploadedImageUrl(imageUrl);
-       sp?.putString(LocalConfig.profileImage, imageUrl);
-         final profileImage =  sp?.getString(LocalConfig.profileImage);
-       updateProfileImage(profileImage);
+          sp?.putString(LocalConfig.profileImage, imageUrl);
+          final profileImage = sp?.getString(LocalConfig.profileImage);
+          updateProfileImage(profileImage);
 
 // authProvider.setUploadedImageUrl(imageUrl);
           return ApiResponse.fromJson({
@@ -254,7 +238,6 @@ setLoading(bool value){
     }
   }
 
-
   Future<void> getImageGallery(BuildContext context) async {
     // Navigator.of(context).pop();
     final ImagePicker picker = ImagePicker();
@@ -268,6 +251,7 @@ setLoading(bool value){
       notifyListeners();
     }
   }
+
   Future<void> getImageCamera(BuildContext context) async {
     // Navigator.of(context).pop();
     final ImagePicker picker = ImagePicker();
@@ -292,37 +276,37 @@ setLoading(bool value){
       notifyListeners();
     }
   }
+
   void clearImage() {
     imagePath = null;
     notifyListeners();
   }
+
   Future<void> fetchProfile() async {
     final result = await NetworkApiService().fetchProfileData();
     log("fetchprofile provider ==> $result");
     if (result != null && result.status) {
       _profile = result;
-      sp?.putString(LocalConfig.mpId , result.data.id);
+      sp?.putString(LocalConfig.mpId, result.data.id);
       log('This is Mp\'s id ${result.data.id}');
 
       notifyListeners();
     }
-
-
   }
+
   Future<bool> validateJWT() async {
     final result = await NetworkApiService().fetchProfileData();
-log("profile JWT token provider ==> ${result?.message}");
+    log("profile JWT token provider ==> ${result?.message}");
     if (result != null && result.message == "JWT_EXPIRED") {
       log("JWT Token Expired");
-
 
       Navigator.pushNamedAndRemoveUntil(
         navKey.currentState!.context,
         // navKey.currentContext!,
         AppRoutes.signin,
-            (route) => false,
+        (route) => false,
       );
-    }else if(result != null && result.message == "ProfileGet"){
+    } else if (result != null && result.message == "ProfileGet") {
       log("JWT Token validated && ${result.status}");
 // return true;
       // return false;
@@ -331,7 +315,7 @@ log("profile JWT token provider ==> ${result?.message}");
         navKey.currentState!.context,
         // navKey.currentContext!,
         AppRoutes.dashboard,
-            (route) => false,
+        (route) => false,
       );
     }
     return true;

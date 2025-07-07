@@ -30,13 +30,20 @@ class _IssuesReportedScreenState extends State<IssuesReportedScreen> {
 
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) async {
-      final issueReportProvider = Provider.of<IssueReportProvider>(context, listen: false);
+      final issueReportProvider =
+          Provider.of<IssueReportProvider>(context, listen: false);
       await issueReportProvider.fetchIssueReports(context);
     });
   }
+
   void showFilterDialog(BuildContext context) {
-    final List<String> categories = ["All","Received", "In Progress", "Resolved"];
-final provider = Provider.of<IssueReportProvider>(context, listen: false);
+    final List<String> categories = [
+      "All",
+      "Received",
+      "In Progress",
+      "Resolved"
+    ];
+    final provider = Provider.of<IssueReportProvider>(context, listen: false);
     String? selectedCategory;
 
     DateTime selectedDate = DateTime.now();
@@ -50,7 +57,7 @@ final provider = Provider.of<IssueReportProvider>(context, listen: false);
           borderRadius: BorderRadius.circular(16),
           child: Consumer<IssueReportProvider>(
             builder: (context, issueReportProvider, child) {
-              return  SizedBox(
+              return SizedBox(
                 width: screenWidth * 0.9,
                 child: Container(
                   decoration: BoxDecoration(
@@ -82,9 +89,9 @@ final provider = Provider.of<IssueReportProvider>(context, listen: false);
                       Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 15),
                         child: Column(
-
                           children: [
-                            BahamasTextWidget(text: "Filter Reports",
+                            BahamasTextWidget(
+                              text: "Filter Reports",
                               fontWeight: FontWeight.w600,
                               fontSize: 20,
                             ),
@@ -134,7 +141,8 @@ final provider = Provider.of<IssueReportProvider>(context, listen: false);
                                   children: categories.map<Widget>((category) {
                                     return FilterChip(
                                       label: Text(category),
-                                      selected: provider.selectedCategory == category,
+                                      selected:
+                                          provider.selectedCategory == category,
                                       // selected: selectedCategory == category,
                                       onSelected: (bool selected) {
                                         log('clicked');
@@ -180,12 +188,11 @@ final provider = Provider.of<IssueReportProvider>(context, listen: false);
                             ),
                             const SizedBox(height: 24),
                             BahamasButton(
-
                               radius: BorderRadius.circular(98),
-                              onTap:() {
+                              onTap: () {
                                 issueReportProvider.filterReports();
                                 Navigator.pop(context);
-                                },
+                              },
                               buttonText: "Apply Filter",
                             ),
                             hSizedBox2,
@@ -197,11 +204,9 @@ final provider = Provider.of<IssueReportProvider>(context, listen: false);
                 ),
               );
             },
-
           ),
         ),
       ),
-
     );
   }
 
@@ -209,90 +214,119 @@ final provider = Provider.of<IssueReportProvider>(context, listen: false);
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: CommonAppbar(title: "Issues Reported"),
-      body: Consumer<IssueReportProvider>(builder: (context, issueReportProvider, child) {
-        final issueReport = issueReportProvider.filteredIssueReportModel?.data.docs ?? [];
-       return issueReportProvider.isLoading ? SizedBox(
-         height: MediaQuery.of(context).size.height * 0.8,
-           child: Center(child: CircularProgressIndicator())):Padding(
-         padding: const EdgeInsets.all(15.0),
-         child: Column(
-           children: [
-             Row(
-               children: [
-                 Expanded(
-                   child: BahamasTextFormField(
-                     onChanged: (value) {
-                       issueReportProvider.filterIssues(value);
-                     },
-                     controller: issueReportProvider.queryController,
-                     isValidator: false,
-                     prefixIcon: Icon(Icons.search),
-                     suffixIcon: issueReportProvider.queryController.text != '' ? InkWell(
-                         onTap: () {
-                           issueReportProvider.queryController.clear();
-                           issueReportProvider.filterIssues("");
-                           FocusManager.instance.primaryFocus?.unfocus();
-                         },
-                         child: Icon(Icons.cancel_outlined)) : SizedBox(),
-                     hintText: "Search by title, Status, or description",
-                   ),
-                 ),
-                 wSizedBox1,
-                 InkWell(
-                   onTap: () {
-                     showFilterDialog(context);
-                   },
-                   child: Container(
-                     height: 48,
-                     width: 48,
-                     decoration: BoxDecoration(
-                       color: AppColors.primary,
-                       shape: BoxShape.circle,
-                     ),
-                     padding: EdgeInsets.all(15),
-                     child: Image.asset(AppAssets.filterIcon),
-                   ),
-                 ),
-               ],
-             ),
-             hSizedBox1,
-             Expanded(
-               child: RefreshIndicator(
-                 onRefresh: () async {
-                   await issueReportProvider.fetchIssueReports(context);
-                 },
-                 child: issueReportProvider.isLoading ? Center(child: CircularProgressIndicator()):
-                 issueReportProvider.filteredIssueReportModel == null ||
-                     issueReport.isEmpty
-                     ? Center(child: Text("No issues found"))
-                     :
-                 issueReport.isEmpty ? Center(child: CircularProgressIndicator(),): ListView.builder( itemCount:  issueReport.length,
-                   itemBuilder: (context, index) {
-                     final issueData = issueReportProvider
-                         .filteredIssueReportModel!.data.docs?[index];
-                   DateTime parsed = DateTime.parse(issueData!.dateReported);
-                   String formattedTime = DateFormat('d MMM, yyyy hh:mm a').format(parsed.toLocal());
-                     final date = changeDateFormatHs(parsed.toString());
-                   log(formattedTime);
-                   return   IssuesReportedWidget(status: issueData.status,
-                     title: issueData.title,
-                     id: issueData.id,
-                     issueId: issueData.titleId,dateTime: formattedTime,);
-                 },),
-               ),
-             ),
-             // IssuesReportedWidget(status: "Resolved"),
-             // IssuesReportedWidget(status: ""),
-             // IssuesReportedWidget(status: "Resolved"),
-             // IssuesReportedWidget(status: "In Progress"),
-             // IssuesReportedWidget(status: ""),
-             // IssuesReportedWidget(status: ""),
-             // IssuesReportedWidget(status: "In Progress"),
-           ],
-         ),
-       );
-      },),
-
+      body: Consumer<IssueReportProvider>(
+        builder: (context, issueReportProvider, child) {
+          final issueReport =
+              issueReportProvider.filteredIssueReportModel?.data.docs ?? [];
+          return issueReportProvider.isLoading
+              ? SizedBox(
+                  height: MediaQuery.of(context).size.height * 0.8,
+                  child: Center(child: CircularProgressIndicator()))
+              : Padding(
+                  padding: const EdgeInsets.all(15.0),
+                  child: Column(
+                    children: [
+                      Row(
+                        children: [
+                          Expanded(
+                            child: BahamasTextFormField(
+                              onChanged: (value) {
+                                issueReportProvider.filterIssues(value);
+                              },
+                              controller: issueReportProvider.queryController,
+                              isValidator: false,
+                              prefixIcon: Icon(Icons.search),
+                              suffixIcon:
+                                  issueReportProvider.queryController.text != ''
+                                      ? InkWell(
+                                          onTap: () {
+                                            issueReportProvider.queryController
+                                                .clear();
+                                            issueReportProvider
+                                                .filterIssues("");
+                                            FocusManager.instance.primaryFocus
+                                                ?.unfocus();
+                                          },
+                                          child: Icon(Icons.cancel_outlined))
+                                      : SizedBox(),
+                              hintText:
+                                  "Search by title, Status, or description",
+                            ),
+                          ),
+                          wSizedBox1,
+                          InkWell(
+                            onTap: () {
+                              showFilterDialog(context);
+                            },
+                            child: Container(
+                              height: 48,
+                              width: 48,
+                              decoration: BoxDecoration(
+                                color: AppColors.primary,
+                                shape: BoxShape.circle,
+                              ),
+                              padding: EdgeInsets.all(15),
+                              child: Image.asset(AppAssets.filterIcon),
+                            ),
+                          ),
+                        ],
+                      ),
+                      hSizedBox1,
+                      Expanded(
+                        child: RefreshIndicator(
+                          onRefresh: () async {
+                            await issueReportProvider
+                                .fetchIssueReports(context);
+                          },
+                          child: issueReportProvider.isLoading
+                              ? Center(child: CircularProgressIndicator())
+                              : issueReportProvider.filteredIssueReportModel ==
+                                          null ||
+                                      issueReport.isEmpty
+                                  ? Center(child: Text("No issues found"))
+                                  : issueReport.isEmpty
+                                      ? Center(
+                                          child: CircularProgressIndicator(),
+                                        )
+                                      : ListView.builder(
+                                          itemCount: issueReport.length,
+                                          itemBuilder: (context, index) {
+                                            final issueData =
+                                                issueReportProvider
+                                                    .filteredIssueReportModel!
+                                                    .data
+                                                    .docs?[index];
+                                            DateTime parsed = DateTime.parse(
+                                                issueData!.dateReported);
+                                            String formattedTime = DateFormat(
+                                                    'd MMM, yyyy hh:mm a')
+                                                .format(parsed.toLocal());
+                                            final date = changeDateFormatHs(
+                                                parsed.toString());
+                                            log(formattedTime);
+                                            return IssuesReportedWidget(
+                                              status: issueData.status,
+                                              title: issueData.title,
+                                              id: issueData.id,
+                                              issueId: issueData.titleId,
+                                              dateTime: formattedTime,
+                                            );
+                                          },
+                                        ),
+                        ),
+                      ),
+                      // IssuesReportedWidget(status: "Resolved"),
+                      // IssuesReportedWidget(status: ""),
+                      // IssuesReportedWidget(status: "Resolved"),
+                      // IssuesReportedWidget(status: "In Progress"),
+                      // IssuesReportedWidget(status: ""),
+                      // IssuesReportedWidget(status: ""),
+                      // IssuesReportedWidget(status: "In Progress"),
+                    ],
+                  ),
+                );
+        },
+      ),
     );
   }
 }

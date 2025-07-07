@@ -443,6 +443,7 @@ class MessageScreen extends StatelessWidget {
                           stream: FirebaseFirestore.instance
                               .collection('chats')
                               .where('participants', arrayContains: userId)
+                              .orderBy('lastMessageTime', descending: true)
                               .snapshots(),
                           builder: (context, snapshot) => (!snapshot.hasData)
                               ? Column(
@@ -544,7 +545,7 @@ class MessageScreen extends StatelessWidget {
 
                                         return StreamBuilder(
                                             stream: FirebaseFirestore.instance
-                                                .collection('chats')
+                                                .collection("chats")
                                                 .doc(
                                                     switch (value.filterQuery) {
                                                   ('read') => snapshot

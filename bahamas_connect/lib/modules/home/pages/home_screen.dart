@@ -30,7 +30,8 @@ import '../../issues/widget/issues_reported_widgets.dart';
 import '../../notification/providers/notification_provider.dart';
 
 class HomeScreen extends StatefulWidget {
-  const HomeScreen({super.key});
+  const HomeScreen({required this.location, super.key});
+  final String location;
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -39,12 +40,12 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   final GlobalKey<ScaffoldState> _key = GlobalKey();
   final userId = sp?.getString("userId");
-  String userLocation = '';
+
   @override
   void initState() {
     // TODO: implement initState
     final chatprovider = Provider.of<ChatProvider>(context, listen: false);
-    chatprovider.getRealTimeChatList(userId);
+    chatprovider.getUserUnreadCount(userId);
 // WidgetsBinding.instance.addPostFrameCallback((_) async {
     //
     //   final profileProvider = Provider.of<ProfileProvider>(context, listen: false);
@@ -60,28 +61,6 @@ class _HomeScreenState extends State<HomeScreen> {
     //
     // });
     WidgetsBinding.instance.addPostFrameCallback((_) async {
-      bool serviceEnabled;
-      currentLocation.LocationData locationData;
-
-      serviceEnabled = await currentLocation.Location().serviceEnabled();
-      if (!serviceEnabled) {
-        serviceEnabled = await currentLocation.Location().requestService();
-        if (!serviceEnabled) {
-          return;
-        }
-      }
-
-      locationData = await currentLocation.Location().getLocation();
-      var place =
-          locationData.latitude == null || locationData.longitude == null
-              ? []
-              : await placemarkFromCoordinates(
-                  locationData.latitude!, locationData.longitude!);
-      setState(() {
-        userLocation = place.isEmpty
-            ? 'N/a'
-            : '${place.first.locality!}, ${place.first.country!}';
-      });
       final provider =
           Provider.of<NotificationProvider>(context, listen: false);
       provider.fetchNotifications();
@@ -229,7 +208,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         size: 15,
                       ),
                       BahamasTextWidget(
-                        text: userLocation,
+                        text: widget.location,
                         // profile?.currentLocation.Location() ?? "N/a",
                         fontSize: 10,
                         fontWeight: FontWeight.w600,

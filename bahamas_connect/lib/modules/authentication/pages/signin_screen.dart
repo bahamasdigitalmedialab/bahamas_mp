@@ -161,14 +161,20 @@ class _SigninScreenState extends State<SigninScreen> {
                           onVisibilityIconTap: () {
                             loginProvider.togglePasswordVisibility();
                           },
-                          validator: (val) {
-                            if (val!.isEmpty) {
-                              return "Please enter password";
+                          validator: (value) {
+                            RegExp regex = RegExp(
+                                r'^(?=.*?[A-Z])(?=.*?[a-z])(?=.*?[0-9])(?=.*[\W_]).{8,}$');
+                            if (value == null) {
+                              return null;
+                            } else if (value.isEmpty) {
+                              return 'Please enter password';
+                            } else {
+                              if (!regex.hasMatch(value)) {
+                                return 'Password must contain at least 1 upper case, 1 lower case, 1 special character, 1 number and of minimum 8 Character';
+                              } else {
+                                return null;
+                              }
                             }
-                            if (val.length < 7) {
-                              return "Password must be at least 8 characters";
-                            }
-                            return null;
                           },
                           prefixIcon: Container(
                             padding: EdgeInsets.symmetric(vertical: 14),

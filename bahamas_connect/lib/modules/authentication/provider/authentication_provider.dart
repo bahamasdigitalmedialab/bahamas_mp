@@ -22,12 +22,12 @@ class AuthenticationProvider extends ChangeNotifier {
   bool tcPP = false;
 
   TextEditingController nameController = TextEditingController();
-  final emailController = TextEditingController();
-  final otpController = TextEditingController();
-  final passwordController = TextEditingController();
-  final confirmPasswordController = TextEditingController();
-  final uploadImageController = TextEditingController();
-  final constituencyController = TextEditingController();
+  TextEditingController emailController = TextEditingController();
+  TextEditingController otpController = TextEditingController();
+  TextEditingController passwordController = TextEditingController();
+  TextEditingController confirmPasswordController = TextEditingController();
+  TextEditingController uploadImageController = TextEditingController();
+  TextEditingController constituencyController = TextEditingController();
   // Map<String, String> headers = {
   //   "Content-Type": "application/json",
   //   "Authorization": 'Bearer ' ?? "",
@@ -38,20 +38,20 @@ class AuthenticationProvider extends ChangeNotifier {
   String uploadedImageUrl = "";
   clearController() {
     setLoading(false);
-    nameController.clear();
-    emailController.clear();
-    otpController.clear();
-    passwordController.clear();
-    passwordController.clear();
-    uploadImageController.clear();
-    constituencyController.clear();
+    nameController = TextEditingController();
+    emailController = TextEditingController();
+    otpController = TextEditingController();
+    passwordController = TextEditingController();
+    confirmPasswordController = TextEditingController();
+    uploadImageController = TextEditingController();
+    constituencyController = TextEditingController();
     tcPP = false;
     notifyListeners();
   }
 
   clearPasswordController() {
-    passwordController.clear();
-    confirmPasswordController.clear();
+    passwordController = TextEditingController();
+    confirmPasswordController = TextEditingController();
     notifyListeners();
   }
   // String? get uploadedImageUrl => uploadedImageUrl;
@@ -388,6 +388,8 @@ class AuthenticationProvider extends ChangeNotifier {
       final response = await authRepo.setPassword(email, password);
 
       if (response.status) {
+        setLoading(false);
+        notifyListeners();
         if (isRegister) {
           Navigator.popAndPushNamed(
             navKey.currentContext!,
@@ -428,16 +430,20 @@ class AuthenticationProvider extends ChangeNotifier {
         // _showErrorDialog(context, "Else Login Failed", response.message);
       }
     } catch (e) {
-      CustomSnackbar.redShowSnackBar("Catch Error", e.toString());
-      // _showErrorDialog(context, "Catch Error", e.toString());
-    } finally {
-      emailController.clear();
-      confirmPasswordController.clear();
-      passwordController.clear();
-      otpController.clear();
       setLoading(false);
       notifyListeners();
+      CustomSnackbar.redShowSnackBar("Catch Error", e.toString());
+      // _showErrorDialog(context, "Catch Error", e.toString());
     }
+    //finally {
+    //   // clearController();
+    //   emailController = TextEditingController();
+    //   confirmPasswordController = TextEditingController();
+    //   passwordController = TextEditingController();
+    //   otpController = TextEditingController();
+    //   setLoading(false);
+    //   notifyListeners();
+    // }
   }
 
 //login
