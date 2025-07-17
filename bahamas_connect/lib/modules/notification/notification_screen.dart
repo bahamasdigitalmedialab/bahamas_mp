@@ -167,7 +167,7 @@ class _NotificationScreenState extends State<NotificationScreen> {
                     padding:
                         EdgeInsets.symmetric(horizontal: 15.w, vertical: 10.h),
                     itemBuilder: (context, index) {
-                      var daysName = daysList[index];
+                      // var daysName = daysList[index];
                       final group = groups[index];
                       final items = group.notifications;
                       return Padding(
