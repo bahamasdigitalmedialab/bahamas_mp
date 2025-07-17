@@ -33,6 +33,12 @@ class EventProvider extends ChangeNotifier {
   final eventTitleController = TextEditingController();
   final venueController = TextEditingController();
   final eventDateController = TextEditingController();
+
+  bool isLive = false;
+  setIsLive(){
+    isLive = !isLive;
+    notifyListeners();
+  }
   void openMapLocation(double lat, double lng) async {
     // final latu = double.parse(lat);
     // final logi = double.parse(lng);
@@ -205,9 +211,15 @@ class EventProvider extends ChangeNotifier {
     final description = descriptionController.text;
     final Map<String, dynamic>data = {
       "title": title,
+      // if(isLive)
+      //   "is_live" : true,
+      // if(!isLive)
       "venue": venue,
+      // if(!isLive)
       "lat": venue,
+      // if(!isLive)
       "latitude": latitude,
+      // if(!isLive)
       "longitude": longitude,
       "constituency_id": constituencyId,
       "category_id": categoryId,

@@ -199,7 +199,9 @@ class _EventCalenderScreenState extends State<EventCalenderScreen>
                               ? null
                               : eventData.image?.first,
                           eventType: eventData.category?.name ?? "MP’s Public Appearance",
-                          isRsvp: eventData.isRsvp ? true : false,
+                          isCompleted: eventData.status == "Completed" ? true : false,
+
+                          isRsvp: eventData.isRsvp, //? true : false
                           isLive: eventData.isLive,
                         );
                       },
@@ -225,8 +227,8 @@ class _EventCalenderScreenState extends State<EventCalenderScreen>
                                 ? eventData.image?.first
                                 : "N/a",
                             eventType: eventData.category?.name ?? "MP’s Public Appearance",
-
-                            isRsvp: eventData.isRsvp ? true : false,
+                            isCompleted: eventData.status == "Completed" ? true : false,
+                            isRsvp: eventData.isRsvp, //? true : false,
                             isLive: eventData.isLive
                             // isLive: eventData.isLive
                             // isLive: eventData.i,
@@ -475,7 +477,9 @@ class _EventCalenderScreenState extends State<EventCalenderScreen>
                         ],
                       ),
                     ),
-                  if (isLive ?? false) SizedBox(width: 12),
+                  if (isRsvp ?? false) SizedBox(width: 12),
+                  if (isRsvp ?? false)
+
                   Expanded(
                     child: BahamasButton(
                       height: 35,

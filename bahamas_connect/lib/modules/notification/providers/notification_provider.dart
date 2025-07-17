@@ -49,6 +49,8 @@ setLoading(true);
 
     if (response != null && response.status == 200) {
       setLoading(false);
+      fetchNotifications();
+
       Utils.greentoastMessage(response.message ?? "All Notification Read Successfully");
       log("Successfully Read Notifications => Response Result => ${response.status} & Response Status => ${response.statusText}");
     } else {

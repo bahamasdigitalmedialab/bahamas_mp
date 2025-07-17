@@ -366,7 +366,7 @@ class _IssueDetailedScreenState extends State<IssueDetailedScreen> {
                                   ),
                                   wSizedBox1,
                                   BahamasTextWidget(
-                                    text: issueData?.reportedBy?.name ?? "",
+                                    text: issueData?.isAnonymous ? "Anonymous":issueData?.reportedBy?.name ?? "",
                                     fontSize: 14,
                                     fontWeight: FontWeight.w700,
                                   )

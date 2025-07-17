@@ -2,6 +2,7 @@ import 'dart:developer';
 import 'dart:io';
 import 'package:bahamas_connect/components/Common_appbar.dart';
 import 'package:bahamas_connect/components/bahamas_button.dart';
+import 'package:bahamas_connect/components/bahamas_dropdown.dart';
 import 'package:bahamas_connect/components/bahamas_text_field.dart';
 import 'package:bahamas_connect/components/bahamas_text_widget.dart';
 import 'package:bahamas_connect/components/sizes_box.dart';
@@ -44,10 +45,10 @@ class _CreateNewEventScreenState extends State<CreateNewEventScreen> {
     );
     super.initState();
   }
-
   @override
   Widget build(BuildContext context) {
     final GlobalKey<FormState> formKeyEvent = GlobalKey<FormState>();
+String isLive = "No";
     return Scaffold(
       appBar: CommonAppbar(title: 'Create new event'),
       body: Consumer<EventProvider>(
@@ -124,7 +125,52 @@ class _CreateNewEventScreenState extends State<CreateNewEventScreen> {
                       label: "Event Title",
                       hintText: "Enter Event Title",
                     ),
-                    BahamasTextFormField(
+                    SizedBox(height: 10.h),
+                    // Row(mainAxisAlignment: MainAxisAlignment.start,
+                    //   children: [
+                    //     Checkbox(
+                    //       shape: RoundedRectangleBorder(
+                    //         borderRadius: BorderRadius.circular(4.0),
+                    //       ),
+                    //       side: BorderSide(
+                    //         color: Color(0XFFE07819),
+                    //         width: 1.5,
+                    //       ),
+                    //       activeColor: Color(0XFFE07819),
+                    //       value: eventProvider.isLive,
+                    //       onChanged: (bool? value) {
+                    //         eventProvider.setIsLive();
+                    //       },
+                    //       materialTapTargetSize:
+                    //       MaterialTapTargetSize.shrinkWrap,
+                    //     ),
+                    //     Expanded(
+                    //       child: RichText(
+                    //           text: TextSpan(children: [
+                    //             TextSpan(
+                    //                 text: "Is Event Live",
+                    //                 style: GoogleFonts.cairo(
+                    //                     fontSize: 16,
+                    //                     fontWeight: FontWeight.w400,
+                    //                     color: AppColors.black,
+                    //                     height: 1.5)),
+                    //           ])),
+                    //     ),
+                    //   ],
+                    // ),
+
+// BahamasDropDown(
+//     label: BahamasTextWidget(text: "Is Event Live",   fontSize: 14,
+//     fontWeight: FontWeight.w600,
+//     color: AppColors.blackBlue,),
+//     initialItem: "Yes",
+//     hintText: "Select Your Option",
+//     items: ["Yes", "No"], onChanged: (p0) {
+//
+//                     // isLive = p0!;
+//                     },),
+// if(!eventProvider.isLive)
+               BahamasTextFormField(
                       readOnly: true,
                       controller: eventProvider.venueController,
                       label: "Place or Venue",

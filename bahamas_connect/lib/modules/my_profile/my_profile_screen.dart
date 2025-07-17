@@ -248,14 +248,18 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
                       controller: profileProvider.fullNameCController,
                       label: "Full Name",
                       hintText: "Enter Your Name",
-                      inputFormatters: [LengthLimitingTextInputFormatter(15)],
+                      inputFormatters: [LengthLimitingTextInputFormatter(15),
+                        FilteringTextInputFormatter.allow(RegExp(r'[a-zA-Z ]')),
+
+                      ],
                     ),
                     BahamasTextFormField(
                       controller: profileProvider.emailController,
                       label: "Email Address",
                       hintText: "Enter Your Email",
                       readOnly: true,
-                      inputFormatters: [LengthLimitingTextInputFormatter(15)],
+                      inputFormatters: [LengthLimitingTextInputFormatter(15),
+                      ],
                     ),
                     BahamasTextFormField(
                       autoValidateMode: AutovalidateMode.disabled,

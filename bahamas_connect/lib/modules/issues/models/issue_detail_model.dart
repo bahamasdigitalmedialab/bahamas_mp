@@ -37,6 +37,7 @@ class IssueDetail {
   Logs? logs;
   String? status;
   bool? isDelete;
+  dynamic isAnonymous;
   List<String>? media;
   List<String>? attachments;
   String? sId;
@@ -54,6 +55,7 @@ class IssueDetail {
         this.logs,
         this.status,
         this.isDelete,
+        this.isAnonymous,
         this.media,
         this.attachments,
         this.sId,
@@ -73,6 +75,7 @@ class IssueDetail {
     logs = json['logs'] != null ? Logs.fromJson(json['logs']) : null;
     status = json['status'];
     isDelete = json['is_delete'];
+    isAnonymous = json['is_anonymous'];
     media = json['media'] != null ? json['media'].cast<String>() : null;
     attachments = json['attachments'].cast<String>();
     sId = json['_id'];
@@ -96,6 +99,7 @@ class IssueDetail {
     }
     data['status'] = this.status;
     data['is_delete'] = this.isDelete;
+    data['is_anonymous'] = this.isAnonymous;
     data['media'] = this.media;
     data['attachments'] = this.attachments;
     data['_id'] = this.sId;

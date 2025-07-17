@@ -108,6 +108,7 @@ class IssueReport {
   final String titleId;
   final String updatedAt;
   final bool isDelete;
+  final bool isAnonymous;
 
   IssueReport({
     required this.id,
@@ -124,6 +125,7 @@ class IssueReport {
     required this.titleId,
     required this.updatedAt,
     required this.isDelete,
+    required this.isAnonymous,
   });
 
   factory IssueReport.fromJson(Map<String, dynamic> json) {
@@ -144,6 +146,7 @@ class IssueReport {
       titleId: json['title_id'],
       updatedAt: json['updated_at'],
       isDelete: json['is_delete'],
+      isAnonymous: json['is_anonymous'],
     );
   }
 
@@ -165,6 +168,7 @@ class IssueReport {
       'title_id': titleId,
       'updated_at': updatedAt,
       'is_delete': isDelete,
+      'is_anonymous': isAnonymous,
     };
   }
 }

@@ -20,6 +20,7 @@ class AppColors {
   static const shadow = Color(0x33000000);
   static const brown = Color(0xFF555555);
   static const lightBlue = Color(0xFFEAF7FB);
+  static const light2Blue = Color(0xFFE1F9FF);
   static const yellow = Color(0xFFFFC72C);
   static const yellowLight = Color(0xFFFEF6DB);
   static const green = Color(0xFF2C8B00);

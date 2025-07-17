@@ -165,7 +165,7 @@ class _NotificationScreenState extends State<NotificationScreen> {
                     physics: NeverScrollableScrollPhysics(),
                     itemCount: groups.length,
                     padding:
-                        EdgeInsets.symmetric(horizontal: 15.w, vertical: 10.h),
+                        EdgeInsets.symmetric( vertical: 10.h),
                     itemBuilder: (context, index) {
                       // var daysName = daysList[index];
                       final group = groups[index];
@@ -213,44 +213,50 @@ class _NotificationScreenState extends State<NotificationScreen> {
                                     child: InkWell(
                                       onTap: () => provider.readNotification(
                                           notificationId: noti.id),
-                                      child: ListTile(
-                                        contentPadding: EdgeInsets.zero,
-                                        leading: Image.asset(
-                                            AppAssets.iconTemple,
-                                            height: 40.w,
-                                            width: 40.w),
-                                        title: BahamasTextWidget(
-                                          text: noti.title,
-                                          fontSize: 16.sp,
-                                          textAlign: TextAlign.start,
-                                          fontWeight: FontWeight.w600,
-                                          color: AppColors.black2424,
-                                        ),
-                                        subtitle: Column(
-                                          crossAxisAlignment:
-                                              CrossAxisAlignment.start,
-                                          children: [
-                                            BahamasTextWidget(
-                                              text: noti.message,
-                                              fontSize: 11.sp,
-                                              textAlign: TextAlign.start,
-                                              maxLines: 2,
-                                              overflow: TextOverflow.ellipsis,
-                                              fontWeight: FontWeight.w400,
-                                              color: AppColors.black2424,
-                                            ),
-                                            SizedBox(height: 5.h),
-                                            Align(
-                                              alignment: Alignment.centerRight,
-                                              child: BahamasTextWidget(
-                                                text: changeDateFormat(
-                                                    noti.startDate),
+                                      child: Container(
+                                        margin: EdgeInsets.only(bottom: 5),
+                                        padding: EdgeInsets.symmetric(horizontal: 15.w,),
+                                        color: noti.isRead ?  AppColors.white:AppColors.light2Blue ,
+                                        child: ListTile(
+
+                                          contentPadding: EdgeInsets.zero,
+                                          leading: Image.asset(
+                                              AppAssets.iconTemple,
+                                              height: 40.w,
+                                              width: 40.w),
+                                          title: BahamasTextWidget(
+                                            text: noti.title,
+                                            fontSize: 16.sp,
+                                            textAlign: TextAlign.start,
+                                            fontWeight: FontWeight.w600,
+                                            color: AppColors.black2424,
+                                          ),
+                                          subtitle: Column(
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.start,
+                                            children: [
+                                              BahamasTextWidget(
+                                                text: noti.message,
                                                 fontSize: 11.sp,
+                                                textAlign: TextAlign.start,
+                                                maxLines: 2,
+                                                overflow: TextOverflow.ellipsis,
                                                 fontWeight: FontWeight.w400,
-                                                color: AppColors.black4848,
+                                                color: AppColors.black2424,
                                               ),
-                                            ),
-                                          ],
+                                              SizedBox(height: 5.h),
+                                              Align(
+                                                alignment: Alignment.centerRight,
+                                                child: BahamasTextWidget(
+                                                  text: changeDateFormat(
+                                                      noti.startDate),
+                                                  fontSize: 11.sp,
+                                                  fontWeight: FontWeight.w400,
+                                                  color: AppColors.black4848,
+                                                ),
+                                              ),
+                                            ],
+                                          ),
                                         ),
                                       ),
                                     ),
