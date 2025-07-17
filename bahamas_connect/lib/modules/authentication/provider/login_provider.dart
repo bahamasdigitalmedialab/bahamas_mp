@@ -1,4 +1,5 @@
 import 'dart:developer';
+import 'dart:io';
 
 import 'package:bahamas_connect/modules/authentication/biometric/biometric_config.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -44,17 +45,13 @@ class LoginProvider extends ChangeNotifier {
     log("tcPP:$tcPP");
     notifyListeners();
   }
-
   bool? isremembered = false;
-
   bool? isRememberMeChecked = sp?.getBool(LocalConfig.isRememberMeChecked);
   void toggleRememberMe(bool value) {
     sp?.putBool(LocalConfig.isRememberMeChecked, value);
     notifyListeners();
   }
-
   late List<String> _userRoles = [];
-
   List<String> get userRoles => _userRoles;
   setUserRoles(List<String> value) {
     _userRoles = value;
@@ -94,12 +91,19 @@ class LoginProvider extends ChangeNotifier {
       'name': user.name,
       'email': user.email,
       'image': user.image,
+      'type': user.type,
       'fcmToken': fcmToken,
-      'isOnline': true,
+      'isOnline': false,
       'lastActive': FieldValue.serverTimestamp(),
     });
   }
-
+  platformType() {
+    if(Platform.isAndroid){
+      return "android";
+    }else if(Platform.isIOS){
+      return "ios";
+    }
+  }
   Future<void> login(BuildContext context) async {
     final prefs = await SharedPreferences.getInstance();
     final bool? isBiomatric = prefs.getBool(BiometricConfig.isBiometricEnabled);
@@ -109,11 +113,16 @@ class LoginProvider extends ChangeNotifier {
     final AuthRepository authRepo = AuthRepository();
     final email = emailController.text;
     final password = passwordController.text;
-// log(fcmtoken);
+    final plateform = platformType();
     try {
       log("$email $password");
-      final response = await authRepo.login(email, password);
-
+      final Map<String, dynamic> data = {
+        "email": email,
+        "password": password,
+        "device_token" : fcmtoken,
+        "device_type" : plateform
+      };
+      final response = await authRepo.login(data);
       if (response.status) {
         log("${response.token} in login provider");
         sp?.putString(LocalConfig.token, response.token ?? "");
@@ -138,9 +147,7 @@ class LoginProvider extends ChangeNotifier {
           // CustomSnackbar.redShowSnackBar("Account Approval", "Your Account Approval is Denied");
         } else if (response.user?.approveStatus == "approve") {
           // CustomSnackbar.redShowSnackBar("Account Approval", "Your Account is Approved");
-
           log("account Approval ==> Account is Approved");
-
           setUserRoles(response.user!.roles);
           Future<void> saveStringList(List<String> list) async {
             SharedPreferences prefs = await SharedPreferences.getInstance();
@@ -172,15 +179,12 @@ class LoginProvider extends ChangeNotifier {
         // Show error dialog
         Utils.toastMessage(response.message);
         // CustomSnackbar.redShowSnackBar("Error", response.message);
-
         // _showErrorDialog(context, "Else Login Failed", response.message);
       }
     } catch (e, stacked) {
       log("this stacked error ==> $stacked");
       Utils.toastMessage(e.toString());
-
       // CustomSnackbar.redShowSnackBar("Catch Error", e.toString());
-
       // _showErrorDialog(context, "Catch Error", e.toString());
     } finally {
       setLoading(false);

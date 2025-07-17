@@ -90,7 +90,7 @@ final String id;
                             EdgeInsets.symmetric(vertical: 2, horizontal: 10),
                         decoration: BoxDecoration(
                           color: status == "Resolved"
-                              ? AppColors.green
+                              ? Color(0xffffffff7ED954)
                               : status == "In Progress"
                                   ? AppColors.yellow
                                   : AppColors.yellow,
@@ -105,7 +105,7 @@ final String id;
                           fontSize: 10,
                           fontWeight: FontWeight.w700,
                           color: status == "Resolved"
-                              ? AppColors.white
+                              ? AppColors.black
                               : AppColors.black,
                         ),
                       )

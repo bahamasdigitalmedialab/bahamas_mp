@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:developer';
 import 'dart:io';
 
@@ -7,10 +8,13 @@ import 'package:bahamas_connect/main.dart';
 import 'package:bahamas_connect/modules/polls_and_surveys/models/poll_average_model.dart';
 import 'package:excel/excel.dart';
 import 'package:flutter/material.dart';
+import 'package:http/http.dart' as http;
 import 'package:open_file/open_file.dart';
 import 'package:path/path.dart';
 import 'package:path_provider/path_provider.dart';
+import '../../../core/services/local/local_config.dart';
 import '../../../core/services/network/networkapiServices.dart';
+import '../../../core/utils/api_constants.dart';
 import '../../../core/utils/utils.dart';
 import '../models/pollsSurveyQuestion_model.dart';
 import '../models/polls_and_surveys_model.dart';
@@ -436,6 +440,114 @@ class PollsAndSurveysProvider with ChangeNotifier {
     "exeTime": 13
   };
 
+  // bool buttonLoading = false;
+  // setButtonLoading(bool value){
+  //   buttonLoading = value;
+  //   notifyListeners();
+  // }
+
+  Future<void> generateSurveyExcelFromApi(String eventId) async {
+    String url = BhamasaApiConstant.pollResultApi + eventId;
+
+    try {
+      final token = sp?.getString(LocalConfig.token);
+      final response = await http.get(
+        Uri.parse(url),
+        headers: {
+          'Content-Type': 'application/json',
+          "Authorization": "Bearer $token",
+
+          // Add auth headers here if required
+          // 'Authorization': 'Bearer YOUR_TOKEN',
+        },
+      );
+
+      if (response.statusCode == 200) {
+        final responseData = json.decode(response.body);
+
+        if (responseData['status'] == 200 && responseData['data'] != null) {
+          log("generate excel called");
+
+          final excel = Excel.createExcel();
+          excel.delete('Sheet1'); // remove default sheet
+          final sheet = excel['SurveyData'];
+
+          // Add headers
+          sheet.appendRow([
+            TextCellValue('Question ID'),
+            TextCellValue('Question Text'),
+            TextCellValue('Type'),
+            TextCellValue('Option'),
+            TextCellValue('Percentage'),
+            TextCellValue('Total Responses'),
+          ]);
+
+          final data = responseData['data'] as Map<String, dynamic>;
+
+          data.forEach((questionId, question) {
+            final questionText = question['question_text'];
+            final type = question['type'];
+            final totalResponses = question['total_responses'];
+            final options = question['options'] as Map<String, dynamic>;
+
+            options.forEach((option, percentage) {
+              sheet.appendRow([
+                TextCellValue(questionId),
+                TextCellValue(questionText),
+                TextCellValue(type),
+                TextCellValue(option),
+                TextCellValue(percentage.toString()),
+                TextCellValue(totalResponses.toString()),
+              ]);
+            });
+          });
+
+          final dir = await getApplicationDocumentsDirectory();
+          final filePath = '${dir.path}/survey_report_${DateTime.now().millisecondsSinceEpoch}.xlsx';
+
+          final fileBytes = excel.encode();
+
+          if (fileBytes != null) {
+            final file = File(filePath)
+              ..createSync(recursive: true)
+              ..writeAsBytesSync(fileBytes);
+
+            log("Excel saved at: $filePath");
+
+            ScaffoldMessenger.of(navKey.currentContext!).showSnackBar(
+              SnackBar(
+                content: Text("Excel file saved successfully"),
+                action: SnackBarAction(
+                  label: "Open",
+                  onPressed: () {
+                    OpenFile.open(filePath);
+                  },
+                ),
+                duration: Duration(seconds: 5),
+              ),
+            );
+          } else {
+            throw Exception("Failed to encode Excel.");
+          }
+        } else {
+          log("Invalid API data structure.");
+          ScaffoldMessenger.of(navKey.currentContext!).showSnackBar(
+            SnackBar(content: Text("No data available to export.")),
+          );
+        }
+      } else {
+        log("API call failed with status: ${response.statusCode}");
+        ScaffoldMessenger.of(navKey.currentContext!).showSnackBar(
+          SnackBar(content: Text("Failed to fetch survey data")),
+        );
+      }
+    } catch (e) {
+      log("Exception during Excel generation: $e");
+      ScaffoldMessenger.of(navKey.currentContext!).showSnackBar(
+        SnackBar(content: Text("Something went wrong. Try again.")),
+      );
+    }
+  }
   Future<void> generateExcelFromJson() async {
     log("generate excel called");
 
@@ -454,6 +566,7 @@ class PollsAndSurveysProvider with ChangeNotifier {
 
     final data = response['data'] as Map<String, dynamic>;
 
+    // final data = docs['data'];
     data.forEach((questionId, question) {
       final questionText = question['question_text'];
       final type = question['type'];
@@ -474,7 +587,7 @@ class PollsAndSurveysProvider with ChangeNotifier {
 
     // Save Excel file
     final dir = await getApplicationDocumentsDirectory();
-    final filePath = '${dir.path}/survey_report.xlsx';
+    final filePath = '${dir.path}/survey_report${DateTime.now().microsecond}.xlsx';
 
     final fileBytes = excel.encode();
 
@@ -602,13 +715,17 @@ class PollsAndSurveysProvider with ChangeNotifier {
   }
 
   Future<void> fetchPolls() async {
+    updateQueType('All');
+
     setLoading(true);
     isSingleQue == "All";
     notifyListeners();
     final result = await PollsRepository().fetchPollsAndSurveysList("Polls");
+    log("fetch polls status code : ${result?.status}");
     if (result != null && result.status == 200) {
       _pollsModel = result.data;
-      _filteredPolls = _pollsModel;
+      // _filteredPolls = _pollsModel;
+      _filteredPolls = result.data;
       setLoading(false);
       notifyListeners();
     } else {
@@ -617,7 +734,6 @@ class PollsAndSurveysProvider with ChangeNotifier {
     }
     notifyListeners();
   }
-
   Future<void> fetchSurveys() async {
     setLoading(true);
     isSingleQue == "All";
@@ -634,7 +750,6 @@ class PollsAndSurveysProvider with ChangeNotifier {
     }
     notifyListeners();
   }
-
   Future<void> submitQnaResponse(String pollSurveyId) async {
     setButtonLoading(true);
     getGroupedAns();

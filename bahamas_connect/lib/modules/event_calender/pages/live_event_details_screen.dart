@@ -75,6 +75,7 @@ class _LiveEventDetailsScreenState extends State<LiveEventDetailsScreen> {
                                         width: double.infinity,
                                         fit: BoxFit.cover,
                                       )),
+                                  eventDetail.category == null ? SizedBox.shrink():
                                   Positioned(
                                     top: 10,
                                     left: 10,
@@ -87,14 +88,32 @@ class _LiveEventDetailsScreenState extends State<LiveEventDetailsScreen> {
                                       ),
                                       child: BahamasTextWidget(
                                         textAlign: TextAlign.left,
-                                        text: 'General Event',
+                                        text: eventDetail.category,
                                         color: AppColors.white,
                                         fontSize: 12,
                                         fontWeight: FontWeight.bold,
                                       ),
                                     ),
                                   ),
-
+                                  // Positioned(
+                                  //   top: 10,
+                                  //   left: 10,
+                                  //   child: Container(
+                                  //     padding: EdgeInsets.symmetric(
+                                  //         horizontal: 8, vertical: 4),
+                                  //     decoration: BoxDecoration(
+                                  //       color: AppColors.green,
+                                  //       borderRadius: BorderRadius.circular(4),
+                                  //     ),
+                                  //     child: BahamasTextWidget(
+                                  //       textAlign: TextAlign.left,
+                                  //       text: 'General Event',
+                                  //       color: AppColors.white,
+                                  //       fontSize: 12,
+                                  //       fontWeight: FontWeight.bold,
+                                  //     ),
+                                  //   ),
+                                  // ),
                                   Positioned(
                                     bottom: 5,
                                     child: Padding(

@@ -9,6 +9,8 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
+import '../../../core/utils/app_date_time_formatter.dart';
+
 class AccessForumsScreen extends StatefulWidget {
   const AccessForumsScreen({super.key});
 
@@ -82,7 +84,7 @@ accessForumsProvider.queryController.clear();
                    return AccessForumsWidget(
                      id: forumdata!.id,
                      image: forumdata.image,
-                     time: forumdata.lastCheckedAt==null   ? "No Data":dateformator(forumdata.lastCheckedAt ),
+                     time: forumdata.lastCheckedAt==null   ? "No Data":changeDateFormatLocalHr(forumdata.lastCheckedAt ),
                      newThreadsNumber: "${forumdata.newThreadCount}",
                      commentsNumber:"${forumdata.totalComments}" ,
                      membersNumber: "${forumdata.totalMembers}",

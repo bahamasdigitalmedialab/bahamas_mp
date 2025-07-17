@@ -7,6 +7,7 @@ class AppAssets {
   static const String mailIcon = 'assets/icons/mail-icon.png';
   static const String lockIcon = 'assets/icons/lock-icon.png';
   static const String homeIcon = 'assets/icons/home-icon.png';
+  static const String checkIcon = 'assets/icons/checkIcon.png';
   static const String teamIcon = 'assets/icons/team-icon.png';
   static const String messageIcon = 'assets/icons/message-icon.png';
   static const String bellIcon = 'assets/icons/bell.png';

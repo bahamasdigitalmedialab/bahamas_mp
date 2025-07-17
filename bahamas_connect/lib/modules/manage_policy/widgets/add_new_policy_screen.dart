@@ -134,7 +134,7 @@ class _AddNewPolicyScreenState extends State<AddNewPolicyScreen> {
                               }
                               return null;
                             },
-                            controller: policyProvider.contentController,
+                            controller: policyProvider.policyContentController,
                             contentPadding: EdgeInsets.symmetric(
                                 horizontal: 10.w, vertical: 7.h),
                           ),
@@ -149,12 +149,12 @@ class _AddNewPolicyScreenState extends State<AddNewPolicyScreen> {
                               SizedBox(width: 15.w),
                               InkWell(
                                 onTap: () {
-                                  policyProvider.contentController
+                                  policyProvider.policyContentController
                                     ..text += "#"
                                     ..selection = TextSelection.fromPosition(
                                       TextPosition(
                                           offset: policyProvider
-                                              .contentController.text.length),
+                                              .policyContentController.text.length),
                                     );
                                 },
                                 child: Image.asset(AppAssets.iconHess,

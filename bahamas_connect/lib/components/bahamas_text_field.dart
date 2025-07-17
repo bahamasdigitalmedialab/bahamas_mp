@@ -110,7 +110,7 @@ class BahamasTextFormField extends StatelessWidget {
         }
       },
       child: Container(
-        padding: EdgeInsets.only(bottom: 5),
+        // padding: EdgeInsets.only(bottom: 5),
         decoration: BoxDecoration(
             color: AppColors.transparent,
             borderRadius: BorderRadius.only(

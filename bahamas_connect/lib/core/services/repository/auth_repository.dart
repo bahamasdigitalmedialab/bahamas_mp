@@ -18,9 +18,9 @@ class AuthRepository {
   final authProvider = AuthenticationProvider();
 // dynamic data, dynamic headers
   //Login
-  Future<AuthResponse> login(String email, String password) async {
+  Future<AuthResponse> login(dynamic data) async {
     final url = BhamasaApiConstant.login;
-    final Map<String, dynamic> data = {"email": email, "password": password};
+    // final Map<String, dynamic> data = {"email": email, "password": password};
 
     final response = await http.post(
       Uri.parse(url),
@@ -94,7 +94,9 @@ class AuthRepository {
     if (response.statusCode == 200) {
       return AuthResponse.fromJson(jsonDecode(response.body));
     } else {
-      throw Exception("Failed to send OTP");
+      return AuthResponse.fromJson(jsonDecode(response.body));
+
+      // throw Exception("Failed to send OTP");
     }
   }
 
@@ -160,13 +162,15 @@ class AuthRepository {
           // ✅ Update the provider with the uploaded image URL
           // context.read<AuthenticationProvider>().setUploadedImageUrl(imageUrl);
           sp?.putString(LocalConfig.uploadGovernmentID, imageUrl);
-
+authProvider.setimageurl(imageUrl);
           authProvider.setUploadedImageUrl(imageUrl);
           authProvider.uploadImageController.text = imageUrl;
+
           return ApiResponse.fromJson({
             'status': true,
             'message': jsonRes['message'] ?? 'Image updated successfully',
           });
+
         } else {
           return ApiResponse.fromJson({
             'status': false,

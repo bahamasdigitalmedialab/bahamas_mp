@@ -50,6 +50,8 @@ class EventProvider extends ChangeNotifier {
 
   EventListModel? _eventListModel;
   EventListModel? get eventListModel => _eventListModel;
+  EventListModel? _upEventListModel;
+  EventListModel? get upEventListModel => _upEventListModel;
   EventDetailModel? _eventDetailModel;
   EventDetailModel? get eventDetailModel => _eventDetailModel;
   AttendeeListModel? _attendeeList;
@@ -68,9 +70,9 @@ class EventProvider extends ChangeNotifier {
     return _categories.map((constituency) => constituency.name).toList();
   }
 
-  String startEndDateTime = "";
   String eventDate = "";
-  String eventTime = "";
+  String eventStartTime = "";
+  String eventEndTime = "";
   String category = "";
   String categoryId = "";
   String venue = "";
@@ -82,6 +84,7 @@ class EventProvider extends ChangeNotifier {
   bool get isLoading => _isLoading;
 
   File? imageFile;
+
   void clearFormData() {
     log("clearing form data");
     category = "";
@@ -90,7 +93,9 @@ class EventProvider extends ChangeNotifier {
     venue = "";
     venueController.clear();
     eventDateController.clear();
-    startEndDateTime = "";
+    eventStartTime = "";
+    eventEndTime == "";
+    eventDate == "";
     descriptionController.clear();
     imageFile = null;
 
@@ -99,11 +104,11 @@ class EventProvider extends ChangeNotifier {
   }
 
   void setStartEndDate(String value, String date, String time) {
-    startEndDateTime = value;
-    eventDate = date;
-    eventTime = time;
+    eventDate = value;
+    eventStartTime = date;
+    eventEndTime = time;
 // eventDateController.text ="$value $date $time";
-    eventDateController.text = value;
+    eventDateController.text = "${changeDateYMD(value)}  $date-$time";
     notifyListeners();
   }
 
@@ -193,16 +198,35 @@ class EventProvider extends ChangeNotifier {
     final eventRepo = EventRepository();
     final prefs = await SharedPreferences.getInstance();
     final title = eventTitleController.text;
+    final imageUrl = sp?.getString(LocalConfig.uploadedImage);
+
+    final constituencyId = sp?.getString(LocalConfig.constituencyId);
+
     final description = descriptionController.text;
+    final Map<String, dynamic>data = {
+      "title": title,
+      "venue": venue,
+      "lat": venue,
+      "latitude": latitude,
+      "longitude": longitude,
+      "constituency_id": constituencyId,
+      "category_id": categoryId,
+      "date": eventDate,
+      "time": eventStartTime,
+      "end_time": eventEndTime,
+      "description": description,
+      "image": imageUrl,
+    };
     final response = await eventRepo.createEvent(
-      title,
-      venue,
-      latitude,
-      longitude,
-      categoryId,
-      eventTime,
-      eventDate,
-      description,
+      data
+      // title,
+      // venue,
+      // latitude,
+      // longitude,
+      // categoryId,
+      // eventStartTime,
+      // eventDate,
+      // description,
     );
     log("response in provider ==> ${response?.status} and status ${response?.statusText}");
     if (response?.status == 201 && response?.statusText == "SUCCESS") {
@@ -261,13 +285,13 @@ class EventProvider extends ChangeNotifier {
 
   Future<void> exportRSVPToExcel(List<Map<String, dynamic>> docs) async {
     final dir = await getApplicationDocumentsDirectory();
-    final filePath = "${dir.path}/rsvp_list.xlsx";
+    final filePath = "${dir.path}/rsvp_list${DateTime.now().microsecond}.xlsx";
     log('this is directory $dir $filePath');
     // final permission = await Permission.storage.request();
     // if (!permission.isGranted) return;
 
     final excel = Excel.createExcel();
-    final sheet = excel['RSVP List'];
+    final sheet = excel['RSVP List${DateTime.now().microsecond}'];
 
     // Add header row
     sheet.appendRow([
@@ -319,36 +343,34 @@ class EventProvider extends ChangeNotifier {
   }
 
   Future<void> getFeedbackListAndExportToExcel(String eventId) async {
-    String url =
-        'http://103.189.173.7:7200/api/mp/event/feedback-list/$eventId'; // 🔁 Replace with your real API
+    String url =BhamasaApiConstant.getFeedBackList + eventId;
+    // String url =
+    //     'http://103.189.173.7:7200/api/mp/event/feedback-list/$eventId'; // 🔁 Replace with your real API
     final headers = {
       "Content-Type": "application/json",
       "Authorization": "Bearer ${sp?.getString(LocalConfig.token)?.trim()}",
     };
-
     try {
       // final permission = await Permission.storage.request();
       // if (permission.isGranted == false) {
       //   print('Permission denied');
       //   return;
       // }
-
       final response = await http.get(Uri.parse(url), headers: headers);
-
       if (response.statusCode == 200) {
         final jsonData = json.decode(response.body);
         final List<dynamic> docs = jsonData['data']['list']['docs'];
 
         final excel = Excel.createExcel();
-        final sheet = excel['Feedback List'];
+        final sheet = excel['FeedbackList${DateTime.now().microsecond}'];
 
         // Header
         sheet.appendRow([
           TextCellValue('S.No'),
           TextCellValue('Name'),
-          TextCellValue('Mobile'),
+          // TextCellValue('Mobile'),
+          TextCellValue('User Id'),
           TextCellValue('Email'),
-          TextCellValue('Bio'),
           TextCellValue('Event Title'),
           TextCellValue('Venue'),
           TextCellValue('Date'),
@@ -366,31 +388,28 @@ class EventProvider extends ChangeNotifier {
             final answer = a['answer'];
             return answer is List ? answer.join(", ") : answer.toString();
           }).join(" | ");
-
           sheet.appendRow([
             TextCellValue('${i + 1}'),
             TextCellValue(user['name'] ?? ''),
-            TextCellValue(
-                '${user['country_code'] ?? ''} ${user['mobile_number'] ?? ''}'),
+            // TextCellValue(
+            //     '${user['country_code'] ?? ''} ${user['mobile_number'] ?? ''}'),
+            TextCellValue(user['_id'] ?? ''),
             TextCellValue(user['email'] ?? ''),
-            TextCellValue(user['bio'] ?? ''),
             TextCellValue(event['title'] ?? ''),
             TextCellValue(event['venue'] ?? ''),
             TextCellValue(event['date'] ?? ''),
             TextCellValue(answersSummary),
           ]);
         }
-
         final dir = await getExternalStorageDirectory();
-        final filePath = '${dir!.path}/feedback_list.xlsx';
+        final filePath = '${dir!.path}/feedback_list${DateTime.now().microsecond}.xlsx';
         final file = File(filePath)
           ..createSync(recursive: true)
           ..writeAsBytesSync(excel.save()!);
         if (filePath.isNotEmpty) {
           print('✅ Feedback Excel saved at: $filePath');
-
           Utils.actionSnackBar(
-              "file Downloaded",
+              "Excel File Downloaded",
               SnackBarAction(
                 label: "Open",
                 onPressed: () {
@@ -412,20 +431,21 @@ class EventProvider extends ChangeNotifier {
     buttonLoading = value;
     notifyListeners();
   }
-
   void fetchAndExportRSVP(String eventId) async {
     final rsvpList = await getRSVPList(eventId);
     if (rsvpList.isNotEmpty) {
       await exportRSVPToExcel(rsvpList);
     } else {
+
       print('No data found or failed to fetch RSVP list');
+      await exportRSVPToExcel(rsvpList);
     }
   }
 
   Future<List<Map<String, dynamic>>> getRSVPList(String eventId) async {
-    // String url = 'http://103.189.173.7:7200/api/mp/event/RSVP-list/$eventId'; // Replace with your real API
-    String url =
-        'http://103.189.173.7:7200/api/mp/event/RSVP-list/6853f7a821f09a91a1a40827'; // Replace with your real API
+    String url = BhamasaApiConstant.getRsvpList + eventId; // Replace with your real API
+    // String url =
+    //     'http://103.189.173.7:7200/api/mp/event/RSVP-list/6853f7a821f09a91a1a40827'; // Replace with your real API
     final headers = {
       "Content-Type": "application/json",
       "Authorization": "Bearer ${sp?.getString(LocalConfig.token)?.trim()}",
@@ -433,7 +453,6 @@ class EventProvider extends ChangeNotifier {
     setbuttonLoading(true);
     try {
       final response = await http.get(Uri.parse(url), headers: headers);
-
       if (response.statusCode == 200) {
         final Map<String, dynamic> data = json.decode(response.body);
         final List<dynamic> docs = data['data']['list']['docs'];
@@ -499,7 +518,6 @@ class EventProvider extends ChangeNotifier {
     eventLoading = value;
     notifyListeners();
   }
-
   Future<void> fetchEventByDate(String date) async {
     final eventRepo = EventRepository();
     final prefs = await SharedPreferences.getInstance();
@@ -517,13 +535,40 @@ class EventProvider extends ChangeNotifier {
     setLoading(false);
     notifyListeners();
   }
+  Future<void> fetchUpEventByDate(String date) async {
+    final eventRepo = EventRepository();
+    final prefs = await SharedPreferences.getInstance();
+    final TodayDate = changeDateYMD(DateTime.now().toString());
 
+// final date = changeDateYMD(DateTime.now().toString());
+    setLoading(true);
+    notifyListeners();
+    if(date == TodayDate) {
+      final response = await eventRepo.fetchEventList("filter=Upcoming");
+      if (response?.status == 200) {
+        setLoading(false);
+_upEventListModel = response;
+        notifyListeners();
+      }
+    }else {
+      final response = await eventRepo.fetchEventList("date=$date");
+      log("response in provider ==> ${response?.status}");
+      if (response?.status == 200) {
+        setLoading(false);
+        _upEventListModel = response;
+        notifyListeners();
+      }
+    }
+
+
+    setLoading(false);
+    notifyListeners();
+  }
   Future<void> fetchUpcomingEvent() async {
     final eventRepo = EventRepository();
     setLoading(true);
     notifyListeners();
-
-    final response = await eventRepo.fetchEventList("");
+    final response = await eventRepo.fetchEventList("filter=Upcoming");
     log("response in provider ==> ${response?.status}");
     if (response?.status == 200) {
       _upcomingEventList = response;
@@ -539,7 +584,7 @@ class EventProvider extends ChangeNotifier {
     setLoading(true);
     notifyListeners();
 
-    final response = await eventRepo.fetchEventList("filter=completed");
+    final response = await eventRepo.fetchEventList("filter=Completed");
     log("response in completed event provider ==> ${response?.status}");
     if (response?.status == 200) {
       _completedEventList = response;

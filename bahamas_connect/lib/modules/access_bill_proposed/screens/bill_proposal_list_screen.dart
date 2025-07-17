@@ -6,6 +6,8 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../../components/Common_appbar.dart';
+import '../../../core/services/local/local_config.dart';
+import '../../../main.dart';
 import '../../issues/widget/issues_reported_widgets.dart';
 import '../providers/bill_provider.dart';
 import '../widgets/proposal_widget.dart';
@@ -17,8 +19,10 @@ class BillProposalListScreen extends StatefulWidget {
 }
 
 class _BillProposalListScreenState extends State<BillProposalListScreen> {
+  final roles = sp?.getStringList(LocalConfig.roles);
   @override
   void initState() {
+
     // TODO: implement initState
     final billProvider = Provider.of<BillProposalsProvider>(context, listen: false);
     billProvider.billProposalList();

@@ -249,7 +249,7 @@ pollsAndSurveysProvider.fetchPollResult(widget.pollSurveyId);
                   InkWell(
                     onTap: () {
                       log("tap");
-                      pollsAndSurveysProvider.generateExcelFromJson();
+                      pollsAndSurveysProvider.generateSurveyExcelFromApi(widget.pollSurveyId);
                     },
                     child: Container(
                       height: 55.h,

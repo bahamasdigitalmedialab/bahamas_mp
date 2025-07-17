@@ -27,13 +27,13 @@ class _SurveyQuestionScreenState extends State<SurveyQuestionScreen> {
   @override
   void initState() {
     // TODO: implement initState
-    super.initState();
     final pollSurveyProvider = Provider.of<PollsAndSurveysProvider>(context, listen: false);
     pollSurveyProvider.fetchPollSurveyQuestion(widget.pollSurveyId);
     pollSurveyProvider.resetQuestionIndex();
     pollSurveyProvider.singleSelectAnswers.clear();
     pollSurveyProvider.multiSelectAnswers.clear();
     pollSurveyProvider.textAnswers.clear();
+    super.initState();
 
 
   }
@@ -90,7 +90,7 @@ class _SurveyQuestionScreenState extends State<SurveyQuestionScreen> {
                       },
                       child: Icon(Icons.arrow_back_ios_new_rounded,size: 21,color: AppColors.black)),
                   SizedBox(width: 10.w),
-                  Stack(
+                  questionLength == null ? SizedBox.shrink() :  Stack(
                     children: [
                       Container(
                         height: 12.h,

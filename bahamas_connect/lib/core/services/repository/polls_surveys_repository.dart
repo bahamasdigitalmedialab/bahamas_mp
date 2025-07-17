@@ -5,11 +5,14 @@ import 'package:bahamas_connect/modules/polls_and_surveys/models/poll_average_mo
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../../main.dart';
 import '../../../modules/polls_and_surveys/models/pollsSurveyQuestion_model.dart';
 import '../../../modules/polls_and_surveys/models/polls_and_surveys_model.dart';
+import '../../routes/routes.dart';
 import '../../utils/api_constants.dart';
 import '../../utils/utils.dart';
 import '../local/local_config.dart';
+import 'package:flutter/material.dart';
 class PollsRepository {
 
   //fetch list
@@ -18,6 +21,7 @@ class PollsRepository {
 
     final sp = await SharedPreferences.getInstance();
     final token = sp.getString(LocalConfig.token);
+
 
     if (token == null || token.isEmpty) {
       Utils.toastMessage("Authentication token not found");
@@ -32,8 +36,18 @@ class PollsRepository {
     try {
       final response = await http.get(url, headers: headers);
       final jsonResponse = jsonDecode(response.body);
-
-      if (response.statusCode == 200 && jsonResponse['statusText'] == "SUCCESS") {
+      log("fetch polls status Text : ${jsonResponse['statusText']}");
+      final message = jsonResponse["message"];
+      if (message == "ACCOUNT_INACTIVE") {
+        Utils.toastMessage("Incative Account - Please Login Again");
+        Navigator.pushNamedAndRemoveUntil(
+          navKey.currentContext!,
+          AppRoutes.signin,
+              (route) => false,
+        );
+        // Return early if needed
+      } else
+      if (jsonResponse['statusText'] == "SUCCESS") {
         return PollsAndSurveysModel.fromJson(jsonResponse);
       } else {
         Utils.toastMessage(jsonResponse['message'] ?? "Failed to load polls & surveys");
@@ -42,7 +56,7 @@ class PollsRepository {
     } catch (e, stack) {
       print("Error fetching polls & surveys: $e");
       print("Error fetching polls & surveys: $stack");
-      Utils.toastMessage("An error occurred while loading polls & surveys");
+      // Utils.toastMessage("An error occurred while loading polls & surveys");
       return null;
     }
   }
@@ -68,7 +82,16 @@ class PollsRepository {
       log("this is final url for edit polls ==> $url");
       final response = await http.post(url, headers: headers, body:jsonEncode(data));
       final jsonResponse = jsonDecode(response.body);
-
+      final message = jsonResponse["message"];
+      if (message == "ACCOUNT_INACTIVE") {
+        Utils.toastMessage("Incative Account - Please Login Again");
+        Navigator.pushNamedAndRemoveUntil(
+          navKey.currentContext!,
+          AppRoutes.signin,
+              (route) => false,
+        );
+        // Return early if needed
+      } else
       if (response.statusCode == 200 && jsonResponse['statusText'] == "SUCCESS") {
         return PollsResponse.fromJson(jsonResponse);
       } else {
@@ -101,7 +124,16 @@ class PollsRepository {
       log("this is final url for create poll ==> $url");
       final response = await http.post(url, headers: headers, body:jsonEncode(data));
       final jsonResponse = jsonDecode(response.body);
-
+      final message = jsonResponse["message"];
+      if (message == "ACCOUNT_INACTIVE") {
+        Utils.toastMessage("Incative Account - Please Login Again");
+        Navigator.pushNamedAndRemoveUntil(
+          navKey.currentContext!,
+          AppRoutes.signin,
+              (route) => false,
+        );
+        // Return early if needed
+      } else
       if (response.statusCode == 200 && jsonResponse['statusText'] == "SUCCESS") {
         return PollsResponse.fromJson(jsonResponse);
       } else {
@@ -134,7 +166,16 @@ class PollsRepository {
       log("this is final url for delete poll ==? $url");
       final response = await http.post(url, headers: headers);
       final jsonResponse = jsonDecode(response.body);
-
+      final message = jsonResponse["message"];
+      if (message == "ACCOUNT_INACTIVE") {
+        Utils.toastMessage("Incative Account - Please Login Again");
+        Navigator.pushNamedAndRemoveUntil(
+          navKey.currentContext!,
+          AppRoutes.signin,
+              (route) => false,
+        );
+        // Return early if needed
+      } else
       if (response.statusCode == 200 && jsonResponse['statusText'] == "SUCCESS") {
         return PollsResponse.fromJson(jsonResponse);
       } else {
@@ -168,7 +209,16 @@ class PollsRepository {
     try {
       final response = await http.post(url, headers: headers);
       final jsonResponse = jsonDecode(response.body);
-
+      final message = jsonResponse["message"];
+      if (message == "ACCOUNT_INACTIVE") {
+        Utils.toastMessage("Incative Account - Please Login Again");
+        Navigator.pushNamedAndRemoveUntil(
+          navKey.currentContext!,
+          AppRoutes.signin,
+              (route) => false,
+        );
+        // Return early if needed
+      } else
       if (response.statusCode == 200 || jsonResponse['statusText'] == "SUCCESS") {
         return PollsResponse.fromJson(jsonResponse);
       } else {
@@ -203,7 +253,16 @@ class PollsRepository {
     try {
       final response = await http.get(url, headers: headers);
       final jsonResponse = jsonDecode(response.body);
-
+      final message = jsonResponse["message"];
+      if (message == "ACCOUNT_INACTIVE") {
+        Utils.toastMessage("Incative Account - Please Login Again");
+        Navigator.pushNamedAndRemoveUntil(
+          navKey.currentContext!,
+          AppRoutes.signin,
+              (route) => false,
+        );
+        // Return early if needed
+      } else
       if (response.statusCode == 200 && jsonResponse['status'] == 200) {
         return PollResultModel.fromJson(jsonResponse);
       } else {
@@ -235,7 +294,16 @@ class PollsRepository {
     try {
       final response = await http.get(url, headers: headers);
       final jsonResponse = jsonDecode(response.body);
-
+      final message = jsonResponse["message"];
+      if (message == "ACCOUNT_INACTIVE") {
+        Utils.toastMessage("Incative Account - Please Login Again");
+        Navigator.pushNamedAndRemoveUntil(
+          navKey.currentContext!,
+          AppRoutes.signin,
+              (route) => false,
+        );
+        // Return early if needed
+      } else
       if (response.statusCode == 200 && jsonResponse['status'] == 200) {
         return PollQuestionListModel.fromJson(jsonResponse);
       } else {
@@ -274,6 +342,16 @@ class PollsRepository {
       log("this is response code ==> ${response.statusCode}");
 
       final jsonResponse = jsonDecode(response.body);
+      final message = jsonResponse["message"];
+      if (message == "ACCOUNT_INACTIVE") {
+        Utils.toastMessage("Incative Account - Please Login Again");
+        Navigator.pushNamedAndRemoveUntil(
+          navKey.currentContext!,
+          AppRoutes.signin,
+              (route) => false,
+        );
+        // Return early if needed
+      } else
       if (response.statusCode == 200 && jsonResponse['status'] == 200) {
         return PollsResponse.fromJson(jsonResponse);
       } else {

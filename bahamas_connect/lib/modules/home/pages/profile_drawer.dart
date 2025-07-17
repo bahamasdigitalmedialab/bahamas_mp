@@ -28,6 +28,7 @@ class ProfileDrawer extends StatefulWidget {
 class _ProfileDrawerState extends State<ProfileDrawer> {
   @override
   Widget build(BuildContext context) {
+    final roles = sp?.getStringList(LocalConfig.roles);
     return Stack(
       children: [
         Container(
@@ -221,6 +222,7 @@ class _ProfileDrawerState extends State<ProfileDrawer> {
                               context, AppRoutes.myProfileScreen);
                         },
                       ),
+                      if(roles!.contains("Forum Manager"))
                       profileTile(
                         title: "Access Forums",
                         image: AppAssets.accessFourmsProfileIcon,
@@ -231,6 +233,8 @@ class _ProfileDrawerState extends State<ProfileDrawer> {
                           );
                         },
                       ),
+                      if(roles.contains("Bill Manager"))
+
                       profileTile(
                         title: "Access Bill Proposed",
                         image: AppAssets.accessFourmsProfileIcon,
@@ -241,6 +245,8 @@ class _ProfileDrawerState extends State<ProfileDrawer> {
                           );
                         },
                       ),
+                      if(roles.contains("Issue Manager"))
+
                       profileTile(
                         title: "Access Issues Reported",
                         image: AppAssets.issuesProfileIcon,
@@ -251,6 +257,8 @@ class _ProfileDrawerState extends State<ProfileDrawer> {
                           );
                         },
                       ),
+                      if(roles.contains("Manage Events & Projects"))
+
                       profileTile(
                         title: "Calendar",
                         image: AppAssets.calendarProfileIcon,
@@ -261,6 +269,8 @@ class _ProfileDrawerState extends State<ProfileDrawer> {
                           );
                         },
                       ),
+                      if(roles.contains("Message Access"))
+
                       profileTile(
                         title: "Blocked Accounts",
                         image: AppAssets.blockProfileIcon,
@@ -271,6 +281,8 @@ class _ProfileDrawerState extends State<ProfileDrawer> {
                           );
                         },
                       ),
+
+                      if(roles.contains("Manage Polls & Surveys"))
                       profileTile(
                         title: "Polls & Surveys",
                         image: AppAssets.pollProfileIcon,
@@ -279,6 +291,7 @@ class _ProfileDrawerState extends State<ProfileDrawer> {
                               context, AppRoutes.pollsAndSurveysScreen);
                         },
                       ),
+                      if(roles.contains("Access Analytics"))
                       profileTile(
                         title: "Access Analytics",
                         image: AppAssets.analyticsIcon,
@@ -287,6 +300,7 @@ class _ProfileDrawerState extends State<ProfileDrawer> {
                               context, AppRoutes.accessAnalyticsScreen);
                         },
                       ),
+                      if(roles.contains("Manage Policy Change"))
                       profileTile(
                         title: "Manage Policy Changes",
                         image: AppAssets.policyProfileIcon,

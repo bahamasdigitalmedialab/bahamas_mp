@@ -3,6 +3,7 @@ import 'package:bahamas_connect/components/bahamas_button.dart';
 import 'package:bahamas_connect/components/sizes_box.dart';
 import 'package:bahamas_connect/core/routes/routes.dart';
 import 'package:bahamas_connect/core/utils/app_assets.dart';
+import 'package:bahamas_connect/core/utils/app_date_time_formatter.dart';
 import 'package:bahamas_connect/modules/mp_team/provider/mp_team_add_edit_model.dart';
 import 'package:bahamas_connect/modules/mp_team/provider/mp_team_provider.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -124,7 +125,7 @@ final String? lastLogin;
             ),
           ),
           hSizedBox1,
-          RichText(
+          lastLogin == null ? SizedBox.shrink(): RichText(
             text: TextSpan(
               children: [
                 TextSpan(
@@ -136,7 +137,7 @@ final String? lastLogin;
                       height: 1.5),
                 ),
                 TextSpan(
-                    text: lastLogin ?? "Time 09:10:02 AM",
+                    text: lastLogin != null ? changeDateFormatLastLogin(lastLogin) : "N/a",
                     style: GoogleFonts.montserrat(
                         fontSize: 10,
                         fontWeight: FontWeight.w600,

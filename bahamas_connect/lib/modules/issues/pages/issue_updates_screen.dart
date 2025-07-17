@@ -216,6 +216,7 @@ class _AddMemberScreenState extends State<IssueUpdatesScreen> {
                     // SizedBox(
                     //   height: h * 0.75,
                     // ),
+                    hSizedBox2,
                     issueReportProvider.isLoading
                         ? Center(
                             child: CircularProgressIndicator(),

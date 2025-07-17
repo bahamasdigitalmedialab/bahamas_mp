@@ -130,7 +130,8 @@ class PollOrSurvey {
   final String id;
   final String title;
   final String constituencyId;
-  final CreatedBy createdBy;
+  // final CreatedBy createdBy;
+  final dynamic createdBy;
   final String description;
   final String type; // "Polls" or "Surveys"
   final String status; // "Draft", "Active", "Completed"
@@ -194,6 +195,26 @@ class PollOrSurvey {
       return "Invalid Date";
     }
   }
+  dynamic get progressUntilEnd {
+    if (startDate.isEmpty || endDate.isEmpty) return 0.0;
+
+    try {
+      final DateTime start = DateTime.parse(startDate).toLocal();
+      final DateTime end = DateTime.parse(endDate).toLocal();
+      final DateTime now = DateTime.now();
+
+      if (now.isAfter(end)) return 1.0;
+      if (now.isBefore(start)) return 0.0;
+
+      final totalDuration = end.difference(start).inSeconds;
+      final elapsedDuration = now.difference(start).inSeconds;
+      if (totalDuration <= 0) return 0.0;
+      double progress = elapsedDuration / totalDuration;
+      return progress.clamp(0.0, 1.0);
+    } catch (e) {
+      return 0.0;
+    }
+  }
 
   factory PollOrSurvey.fromJson(Map<String, dynamic> json) {
     final createdByJson = json['created_by'];
@@ -202,7 +223,8 @@ class PollOrSurvey {
       id: json['_id'],
       title: json['title'],
       constituencyId: json['constituency_id'],
-      createdBy: CreatedBy.fromJson(createdByJson),
+      // createdBy: CreatedBy.fromJson(createdByJson),
+      createdBy: json['created_by'],
       description: json['description'],
       type: json['type'],
       status: json['status'],

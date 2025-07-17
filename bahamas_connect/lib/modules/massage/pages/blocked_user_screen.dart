@@ -1,3 +1,5 @@
+import 'dart:developer';
+
 import 'package:bahamas_connect/components/bahamas_text_widget.dart';
 import 'package:bahamas_connect/core/utils/app_assets.dart';
 import 'package:bahamas_connect/core/utils/app_colors.dart';
@@ -65,11 +67,12 @@ class _BlockedUserScreenState extends State<BlockedUserScreen> {
                                 blockedsnapshot.data!.docs.isEmpty) {
                               return SizedBox();
                             }
+                            log("this is blocked user Data ${blockedsnapshot.data!.docs[index].id}");
                             return ListTile(
                               leading: ClipRRect(
                                 borderRadius: BorderRadius.circular(100),
                                 child: CachedNetworkImage(
-                                  imageUrl: snapshot.data!.data()!['image'],
+                                  imageUrl: snapshot.data!.data() != null ? snapshot.data!.data()!['image'] : "",
                                   height: 50,
                                   width: 50,
                                   fit: BoxFit.cover,
@@ -96,8 +99,8 @@ class _BlockedUserScreenState extends State<BlockedUserScreen> {
                                   borderRadius: BorderRadius.circular(10)),
                               contentPadding:
                                   EdgeInsets.symmetric(horizontal: 5),
-                              title: Text(snapshot.data!.data()!['name']),
-                              subtitle: Text(snapshot.data!.data()!['email']),
+                              title: Text(snapshot.data!.data()!['name'] ?? "N/a"),
+                              subtitle: Text(snapshot.data!.data()!['email'] ?? "N/a"),
                               trailing: Container(
                                   height: 30,
                                   width: 100,
@@ -152,13 +155,13 @@ class _BlockedUserScreenState extends State<BlockedUserScreen> {
                                                 ],
                                               ),
                                               Text(
-                                                'Are you Sure Unblock arlene mcCoy?',
+                                                'Are you Sure ?',
                                                 textAlign: TextAlign.center,
                                                 style: TextStyle(fontSize: 20),
                                               ),
                                               SizedBox(height: 10),
                                               Text(
-                                                'Are you sure you want to unblock to Arlene McCoy your account?',
+                                                'Are you sure you want to unblock ${snapshot.data?["name"]} from your account?',
                                                 textAlign: TextAlign.center,
                                                 style: TextStyle(fontSize: 15),
                                               ),

@@ -472,8 +472,9 @@ class _AddNewPollScreenState extends State<AddNewPollScreen> {
                               ontap: () async {
                                 final selectedDate = await showDatePicker(
                                   context: context,
-                                  initialDate: DateTime.now(),
-                                  firstDate: DateTime(2024),
+                                  // initialDate:provider.launchDate.isNotEmpty ?launchDate : DateTime.now(),
+                                  firstDate: DateTime.now(),
+                                  // firstDate: DateTime(2024),
                                   lastDate: DateTime(2030),
                                 );
 
@@ -503,7 +504,7 @@ class _AddNewPollScreenState extends State<AddNewPollScreen> {
                                 final selectedDate = await showDatePicker(
                                   context: context,
                                   initialDate: DateTime.now(),
-                                  firstDate: DateTime(2024),
+                                  firstDate: DateTime.now(),
                                   lastDate: DateTime(2030),
                                 );
 

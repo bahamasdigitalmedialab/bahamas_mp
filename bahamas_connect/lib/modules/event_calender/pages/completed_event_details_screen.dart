@@ -11,6 +11,8 @@ import 'package:provider/provider.dart';
 import '../../../core/utils/app_colors.dart';
 import 'package:flutter/material.dart';
 
+import '../../../core/utils/utils.dart';
+
 class CompletedEventDetailsScreen extends StatefulWidget {
   final String eventId;
   const CompletedEventDetailsScreen({super.key, required this.eventId});
@@ -89,7 +91,8 @@ class _CompletedEventDetailsScreenState
                                         width: double.infinity,
                                         fit: BoxFit.cover,
                                       )),
-                                  Positioned(
+                                 eventDetail.category == null ? SizedBox.shrink():
+                                 Positioned(
                                     top: 10,
                                     left: 10,
                                     child: Container(
@@ -101,7 +104,7 @@ class _CompletedEventDetailsScreenState
                                       ),
                                       child: BahamasTextWidget(
                                         textAlign: TextAlign.left,
-                                        text: 'General Event',
+                                        text: eventDetail.category,
                                         color: AppColors.white,
                                         fontSize: 12,
                                         fontWeight: FontWeight.bold,
@@ -215,9 +218,18 @@ class _CompletedEventDetailsScreenState
                                   ),
                                   SizedBox(width: 10),
                                   GestureDetector(
-                                    onTap: () => eventProvider.openMapLocation(
-                                        eventDetail.latitude ?? 11.11,
-                                        eventDetail.longitude ?? 12.33),
+                                    onTap: () {
+                                      log("this is lat and long ${eventDetail.latitude} and ${eventDetail.latitude}");
+                                      if(eventDetail.latitude == null && eventDetail.latitude == null){
+                                        Utils.toastMessage("Cordinates Not Found");
+                                      }
+                                      else{
+                                        eventProvider.openMapLocation(eventDetail.latitude, eventDetail.latitude);
+                                      }
+                                    },
+                                    // onTap: () => eventProvider.openMapLocation(
+                                    //     eventDetail.latitude ?? 11.11,
+                                    //     eventDetail.longitude ?? 12.33),
                                     child: Image.asset(
                                       AppAssets.gpsIcon,
                                       height: 55,
@@ -237,37 +249,42 @@ class _CompletedEventDetailsScreenState
                               Divider(
                                 color: AppColors.divider,
                               ),
-                              hSizedBox1,
-                              BahamasTextWidget(
-                                textAlign: TextAlign.left,
-                                text: "Attendees ",
-                                fontWeight: FontWeight.bold,
-                                fontSize: 16,
-                              ),
-                              hSizedBox1,
-                              Container(
-                                padding: EdgeInsets.symmetric(horizontal: 10),
-                                decoration: BoxDecoration(
-                                  color: AppColors.primaryLight,
-                                  borderRadius: BorderRadius.circular(10),
-                                ),
-                                child: attendeeList?.isEmpty ?? true
-                                    ? Center(
-                                        child:
-                                            Text("No Attendees For This Event"),
-                                      )
-                                    : ListView.builder(
-                                        shrinkWrap: true,
-                                        itemCount: attendeeList?.length ?? 0,
-                                        itemBuilder: (context, index) {
-                                          final attendeeData =
-                                              attendeeList?[index];
-                                          return attendeesWidget(
-                                              attendeeData?.name,
-                                              attendeeData?.profile,
-                                              attendeeData?.email);
-                                        },
-                                      ),
+                              if(attendeeList?.isNotEmpty ?? false)
+                              Column(crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  hSizedBox1,
+                                  BahamasTextWidget(
+                                    textAlign: TextAlign.left,
+                                    text: "Attendees ",
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 16,
+                                  ),
+                                  hSizedBox1,
+                                  Container(
+                                    padding: EdgeInsets.symmetric(horizontal: 10),
+                                    decoration: BoxDecoration(
+                                      color: AppColors.primaryLight,
+                                      borderRadius: BorderRadius.circular(10),
+                                    ),
+                                    child: attendeeList?.isEmpty ?? true
+                                        ? Center(
+                                            child:
+                                                Text("No Attendees For This Event"),
+                                          )
+                                        : ListView.builder(
+                                            shrinkWrap: true,
+                                            itemCount: attendeeList?.length ?? 0,
+                                            itemBuilder: (context, index) {
+                                              final attendeeData =
+                                                  attendeeList?[index];
+                                              return attendeesWidget(
+                                                  attendeeData?.name,
+                                                  attendeeData?.profile,
+                                                  attendeeData?.email);
+                                            },
+                                          ),
+                                  ),
+                                ],
                               ),
                               hSizedBox2,
                               BahamasButton(
@@ -279,6 +296,7 @@ class _CompletedEventDetailsScreenState
                                 borderColor: AppColors.blackBlue,
                                 width: MediaQuery.of(context).size.width,
                                 onTap: () {
+
                                   eventProvider
                                       .fetchAndExportRSVP(widget.eventId);
                                 },

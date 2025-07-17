@@ -41,7 +41,23 @@ class _CommentListScreenState extends State<CommentListScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final provider = Provider.of<ThreadProvider>(context, listen: false);
     return Scaffold(
+
+      floatingActionButton: FloatingActionButton(
+        onPressed: () {
+          Navigator.pushNamed(context, AppRoutes.addThreadScreen,
+              arguments: {
+                "forumId": provider.selectedThread
+              }
+          );
+          // Navigator.push(context, MaterialPageRoute(builder: (context) => ProposeBillScreen()));
+        },
+        backgroundColor: Color(0XFFE87B35),
+        shape: CircleBorder(),
+        child: const Icon(Icons.add, color: Colors.white),
+      ),
+
       appBar: CommonAppbar(
         title: widget.pageTitle,
         isCenter: true,
@@ -61,6 +77,7 @@ class _CommentListScreenState extends State<CommentListScreen> {
                     onRefresh: () => threadProvider
                         .fetchThreadList(threadProvider.selectedThread),
                     child: ListView(
+                      physics: AlwaysScrollableScrollPhysics(),
                       children: [
                         if (thread.isEmpty)
                           SizedBox(
@@ -72,7 +89,7 @@ class _CommentListScreenState extends State<CommentListScreen> {
                           ListView.builder(
                             shrinkWrap: true,
                             itemCount: thread.length,
-                            physics: AlwaysScrollableScrollPhysics(),
+                            physics: NeverScrollableScrollPhysics(),
                             itemBuilder: (context, index) {
                               final threadData = thread[index];
 
@@ -173,8 +190,8 @@ class _CommentListScreenState extends State<CommentListScreen> {
                                                           height: 14.w),
                                                       Spacer(),
                                                       BahamasTextWidget(
-                                                          text:
-                                                              timeAgo ?? "N/a",
+                                                          text:timeAgoSinceDate(threadData.createdAt) ?? "",
+                                                              // timeAgo ?? "N/a",
                                                           color: AppColors.grey,
                                                           fontSize: 13.sp,
                                                           fontWeight:
@@ -411,6 +428,7 @@ class _CommentListScreenState extends State<CommentListScreen> {
                                     );
                             },
                           ),
+                        SizedBox(height: 100.sp,)
                       ],
                     ),
                   );

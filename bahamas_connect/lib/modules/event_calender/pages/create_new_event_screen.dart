@@ -18,6 +18,7 @@ import 'package:provider/provider.dart';
 import '../../../core/utils/app_assets.dart';
 import '../../../core/utils/app_colors.dart';
 import '../../../core/utils/utils.dart';
+import '../datePickerWidget.dart';
 
 class CreateNewEventScreen extends StatefulWidget {
   const CreateNewEventScreen({super.key});
@@ -37,8 +38,8 @@ class _CreateNewEventScreenState extends State<CreateNewEventScreen> {
         final eventProvider =
             Provider.of<EventProvider>(context, listen: false);
         await eventProvider.fetchCategoryList();
-        eventProvider.startEndDateTime == "";
-        // eventProvider.clearFormData();
+        // eventProvider.startEndDateTime == "";
+        eventProvider.clearFormData();
       },
     );
     super.initState();
@@ -55,6 +56,7 @@ class _CreateNewEventScreenState extends State<CreateNewEventScreen> {
             child: Padding(
               padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 20.h),
               child: Form(
+                autovalidateMode: AutovalidateMode.disabled,
                 key: formKeyEvent,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -117,6 +119,7 @@ class _CreateNewEventScreenState extends State<CreateNewEventScreen> {
                     ),
                     SizedBox(height: 10.h),
                     BahamasTextFormField(
+                      autoValidateMode: AutovalidateMode.disabled,
                       controller: eventProvider.eventTitleController,
                       label: "Event Title",
                       hintText: "Enter Event Title",
@@ -153,31 +156,51 @@ class _CreateNewEventScreenState extends State<CreateNewEventScreen> {
                       ),
                     ),
                     BahamasTextFormField(
+                      autoValidateMode: AutovalidateMode.disabled,
                       controller: eventProvider.eventDateController,
                       readOnly: true,
                       label: "Date & Time (Start to Stop)",
-                      hintText: eventProvider.startEndDateTime.isNotEmpty
-                          ? eventProvider.startEndDateTime
-                          : "Enter date & time",
+                      hintText:
+                      // eventProvider.eventDate.isNotEmpty
+                      //     ? eventProvider.eventDate
+                      //     :
+                      "Enter date & time",
                       suffixIcon: InkWell(
                         onTap: () async {
                           print("clicked");
-
-                          final List<DateTime>? dateTime =
-                              await showOmniDateTimeRangePicker(
-                                  context: context);
-                          final DateTime? startDateTime = dateTime?.first;
-                          String onlyDate =
-                              "${startDateTime?.year.toString().padLeft(4, '0')}-${startDateTime?.month.toString().padLeft(2, '0')}-${startDateTime?.day.toString().padLeft(2, '0')}";
-                          TimeOfDay timeOfDay =
-                              TimeOfDay.fromDateTime(startDateTime!);
-                          String onlyTime = timeOfDay.format(
-                              context); // This respects locale (e.g., 12:35 PM)
-
-                          eventProvider.setStartEndDate(
-                              "${changeDateFormatDHA(dateTime!.first.toString())} - ${changeDateFormatDHA(dateTime.last.toString())}",
-                              onlyTime,
-                              onlyDate);
+                          showDialog(
+                            context: context,
+                            builder: (ctx) => AlertDialog(
+                              title: const Text('Select Date & Time Range'),
+                              content: DateAndTimeRangePicker(
+                                onSelected: (date, start, end) {
+                                  eventProvider.setStartEndDate(date.toString(),start, end );
+                                  log("this is selected Date : $date $start $end");
+                                  Navigator.of(context).pop(); // Close dialog
+                                  // onSelected(date, start, end);
+                                },
+                              ),
+                            ),
+                          );
+                          // final List<DateTime>? dateTime =
+                          //     await showOmniDateTimeRangePicker(
+                          //
+                          //       startFirstDate: DateTime.now(),
+                          //                                         startInitialDate: DateTime.now(),
+                          //
+                          //                                         context: context);
+                          // final DateTime? startDateTime = dateTime?.first;
+                          // String onlyDate =
+                          //     "${startDateTime?.year.toString().padLeft(4, '0')}-${startDateTime?.month.toString().padLeft(2, '0')}-${startDateTime?.day.toString().padLeft(2, '0')}";
+                          // TimeOfDay timeOfDay =
+                          //     TimeOfDay.fromDateTime(startDateTime!);
+                          // String onlyTime = timeOfDay.format(
+                          //     context); // This respects locale (e.g., 12:35 PM)
+                          //
+                          // eventProvider.setStartEndDate(
+                          //     "${changeDateFormatDHA(dateTime!.first.toString())} - ${changeDateFormatDHA(dateTime.last.toString())}",
+                          //     onlyTime,
+                          //     onlyDate);
                         },
                         child: Padding(
                           padding: EdgeInsets.all(11.r),
@@ -188,6 +211,7 @@ class _CreateNewEventScreenState extends State<CreateNewEventScreen> {
                     ),
                     BahamasTextFormField(
                       controller: eventProvider.descriptionController,
+                      autoValidateMode: AutovalidateMode.disabled,
                       label: "Event Description",
                       hintText: "Enter event description",
                       maxLines: 5,
@@ -300,7 +324,10 @@ class _CreateNewEventScreenState extends State<CreateNewEventScreen> {
                                 } else if (eventProvider.category.isEmpty) {
                                   Utils.toastMessage(
                                       "Please Select Event Category");
-                                } else {
+                                }else if(eventProvider.eventDate.isEmpty && eventProvider.eventStartTime.isEmpty && eventProvider.eventEndTime.isEmpty){
+                                  Utils.toastMessage("Please Select Event Time");
+                                } 
+                                else {
                                   await eventProvider.createEvent();
                                 }
                                 // if(eventProvider)

@@ -2,10 +2,13 @@ import 'dart:convert';
 import 'dart:developer';
 import 'dart:io';
 
+import 'package:bahamas_connect/main.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../../components/customSnackBar.dart';
 import '../../../modules/profile/profile_model.dart';
+import '../../routes/routes.dart';
 import '../../utils/api_constants.dart';
 import '../../utils/utils.dart';
 import '../app_exception.dart';
@@ -38,8 +41,18 @@ class NetworkApiService {
 
     try {
       final response = await http.get(url, headers: headers);
-      final jsonResponse = jsonDecode(response.body);
 
+      final jsonResponse = jsonDecode(response.body);
+      final message = jsonResponse["message"];
+      if (message == "ACCOUNT_INACTIVE") {
+        Utils.toastMessage("Incative Account - Please Login Again");
+        Navigator.pushNamedAndRemoveUntil(
+          navKey.currentContext!,
+          AppRoutes.signin,
+              (route) => false,
+        );
+        // Return early if needed
+      } else
       if (response.statusCode == 200 && jsonResponse['status'] == true) {
         log("fetchProfileData response Body response 200 ${jsonResponse["data"]}");
 
@@ -101,12 +114,10 @@ class NetworkApiService {
     }
     return responseJson;
   }
-
   Future<ResponseHelper?> getPostApiResponse(
       String url, dynamic data, dynamic headers,
       {bool showMessage = false}) async {
     ResponseHelper? responseJson;
-
     try {
       http.Response response = await http
           .post(Uri.parse(url), body: jsonEncode(data), headers: headers)
@@ -151,12 +162,18 @@ class NetworkApiService {
   }
 
   ///[check for valid response]
-  Future<ResponseHelper> validateResponse(
-      http.Response? response, bool showMessage, bool redMessage) async {
+  Future<ResponseHelper> validateResponse(http.Response? response, bool showMessage, bool redMessage) async {
     if (response != null) {
       final jsonBody = jsonResponse(response.body);
 
+      final message = checkMessage(jsonBody);
       switch (response.statusCode) {
+        // case 400 :
+        //   if(message == "ACCOUNT_INACTIVE" ) {
+        //     Utils.toastMessage("Account InActive Or Deleted");
+        //   }
+        //   return ResponseHelper(jsonBody, checkMessage(jsonBody),
+        //       jsonBody['token'], checkStatus(jsonBody['status']));
         case 200:
         case 201:
           log("Status Code  =====> ${jsonBody['status']}");
@@ -197,6 +214,14 @@ class NetworkApiService {
 
   bool checkStatus(dynamic status) {
     if (status == true || status == 200 || status == 201) {
+      return true;
+    }
+    if(status == 400){
+      // final message = checkMessage(jsonBody);
+      // log("this is message response $message");
+      // ✅ Check for inactive account
+      Utils.toastMessage("Your account is inactive. Please login again.");
+      Navigator.pushNamedAndRemoveUntil(navKey.currentContext!, AppRoutes.signin, (route) => false,);
       return true;
     }
     if (status == 500) {

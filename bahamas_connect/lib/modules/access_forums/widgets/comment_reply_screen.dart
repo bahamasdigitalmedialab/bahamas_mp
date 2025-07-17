@@ -58,7 +58,7 @@ class _CommentReplyScreenState extends State<CommentReplyScreen> {
               Widget? child) {
             return threadProvider.isTextFieldStatus == true
                 ? SizedBox(
-                    height: 60.h,
+                    height: 65.h,
                     child: Row(
                       children: [
                         Expanded(
@@ -126,6 +126,8 @@ class _CommentReplyScreenState extends State<CommentReplyScreen> {
                   )
                 : RefreshIndicator(
                     onRefresh: () {
+                      threadProvider.fetchThreadDetail(widget.threadId);
+
                       return threadProvider
                           .fetchThreadComments(widget.threadId);
                     },
@@ -192,8 +194,8 @@ class _CommentReplyScreenState extends State<CommentReplyScreen> {
                                               width: 14.w, height: 14.w),
                                           Spacer(),
                                           BahamasTextWidget(
-                                              text: changeDateFormatDHA(
-                                                  threadDetails?.createdAt),
+                                              text: timeAgoSinceDate(
+                                                  threadDetails.createdAt) ?? "",
                                               color: AppColors.grey,
                                               fontSize: 13.sp,
                                               overflow: TextOverflow.ellipsis,
@@ -346,6 +348,7 @@ class _CommentReplyScreenState extends State<CommentReplyScreen> {
                                                                                   Image.asset(AppAssets.iconDeleteCircle, height: 100.w, width: 100.w),
                                                                                   InkWell(
                                                                                       onTap: () {
+
                                                                                         Navigator.of(context).pop();
                                                                                       },
                                                                                       child: Image.asset(AppAssets.iconClear, height: 35.w, width: 35.w, fit: BoxFit.fill)),
@@ -454,7 +457,7 @@ class _CommentReplyScreenState extends State<CommentReplyScreen> {
                                       Padding(
                                         padding: EdgeInsets.only(left: 42.w),
                                         child: BahamasTextWidget(
-                                            text: threadDetails?.content,
+                                            text: threadDetails.content,
                                             textAlign: TextAlign.start,
                                             color: AppColors.grey,
                                             fontSize: 13.sp,
@@ -516,13 +519,38 @@ class _CommentReplyScreenState extends State<CommentReplyScreen> {
                                               borderRadius:
                                                   BorderRadius.circular(35.r),
                                               child: CachedNetworkImage(
-                                                  placeholder: (context, url) =>
-                                                      CircularProgressIndicator(),
+                                                  // placeholder: (context, url) =>
+                                                  //     CircularProgressIndicator(),
                                                   imageUrl:
                                                       replies?.userImage ?? "",
+                                                  placeholder: (context, url) => Center(
+                                                    child: Container(
+                                                    width: 35.w,
+                                                    height: 35.w,
+                                                    color: Color(0xffEAF7FB),
+                                                    child: Icon(
+                                                      Icons.person,
+                                                      size: 30.sp,
+                                                      color: AppColors.primary,
+                                                    ),
+                                                  ),
+                                                  ),
+                                                  errorWidget: (context, url, error) =>
+                                                      Container(
+                                                          width: 35.w,
+                                                          height: 35.w,
+                                                        color: Color(0xffEAF7FB),
+                                                        child: Icon(
+                                                          Icons.person,
+                                                          size: 30.sp,
+
+                                                          color: AppColors.primary,
+                                                        ),
+                                                      ),
                                                   fit: BoxFit.cover,
                                                   width: 35.w,
-                                                  height: 35.w),
+                                                  height: 35.w
+                                              ),
                                             ),
                                             // Image.network(replies!.userImage ?? "", fit: BoxFit.cover, width: 40.w, height: 40.w)),
                                             title: Row(
@@ -540,8 +568,8 @@ class _CommentReplyScreenState extends State<CommentReplyScreen> {
                                                     height: 14.w),
                                                 SizedBox(width: 5.w),
                                                 BahamasTextWidget(
-                                                    text: changeDateFormatDHA(
-                                                        replies?.createdAt),
+                                                    text: timeAgoSinceDate(
+                                                        replies!.createdAt) ?? "",
                                                     color: AppColors.grey,
                                                     fontSize: 11.sp,
                                                     overflow:
@@ -708,8 +736,8 @@ class _CommentReplyScreenState extends State<CommentReplyScreen> {
                                                                                 Image.asset(AppAssets.iconDeleteCircle, height: 100.w, width: 100.w),
                                                                                 InkWell(
                                                                                     onTap: () {
-                                                                                      // Navigator.of(context)
-                                                                                      //     .pop();
+                                                                                      Navigator.of(context)
+                                                                                          .pop();
                                                                                     },
                                                                                     child: Image.asset(AppAssets.iconClear, height: 35.w, width: 35.w, fit: BoxFit.fill)),
                                                                               ],

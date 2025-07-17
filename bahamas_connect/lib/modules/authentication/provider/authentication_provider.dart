@@ -35,12 +35,66 @@ class AuthenticationProvider extends ChangeNotifier {
   //   "Keep-Alive": "timeout=5, max=1000",
   // };
   // final authRepo = AuthRepository();
-  String uploadedImageUrl = "";
+  String _uploadedImageUrl= "";
+  String get uploadedImageUrl => _uploadedImageUrl;
+  void setimageurl (String url){
+    _uploadedImageUrl = url;
+    notifyListeners();
+  }
+
+  File? _imageFile;
+  File? get imageFile => _imageFile;
+  setImageFile(File file) {
+    _imageFile = file;
+  }
+
+  Future<void> pickImage(ImageSource source) async {
+    final AuthRepository authRepo = AuthRepository();
+
+    final picker = ImagePicker();
+    final pickedFile = await picker.pickImage(source: source);
+
+    if (pickedFile != null) {
+      final file = File(pickedFile.path);
+
+      print("📷 Selected file: $file");
+      print("📂 File path: ${file.path}");
+      setImageFile(file);
+      // setState(() {
+      //   _imageFile = file;
+      // });
+
+      // Call the repository to upload the image
+
+      ApiResponse response = await authRepo.updateProfileImage(file);
+      response = response;
+      // Print full response for debugging
+      print("✅ Status: ${response.status}");
+      print("📝 Message: ${response.message}");
+      notifyListeners();
+    } else {
+      print('⚠️ No image selected.');
+      notifyListeners();
+    }
+  }
+  clearUploadedImage() async {
+    _imageFile == null;
+    if (_imageFile != null) {
+      final file = File(_imageFile!.path);
+      if (await file.exists()) {
+        await file.delete();
+      }
+      _imageFile = null;
+    }
+    // notifyListeners();
+    log("this is path ${imageFile?.path}");
+  }
   clearController() {
     setLoading(false);
     nameController = TextEditingController();
     emailController = TextEditingController();
     otpController = TextEditingController();
+    clearUploadedImage();
     passwordController = TextEditingController();
     confirmPasswordController = TextEditingController();
     uploadImageController = TextEditingController();
@@ -56,17 +110,17 @@ class AuthenticationProvider extends ChangeNotifier {
   }
   // String? get uploadedImageUrl => uploadedImageUrl;
 
-  Future<void> setUploadedImageUrl(String url) async {
+ setUploadedImageUrl(String url) async {
     // sp?.setString(LocalConfig.uploadGovernmentID, LocalConfig.uploadGovernmentID,);
     sp?.putString(
       LocalConfig.uploadGovernmentID,
-      LocalConfig.uploadGovernmentID,
+      url,
     );
-    uploadedImageUrl = url;
+    // _uploadedImageUrl = url;
+    setimageurl(url);
+    log("this is setUploadedImageUrl $uploadedImageUrl and controller ==> ${uploadImageController.text}");
     notifyListeners();
-    log("this is setUploadedImageUrl $uploadedImageUrl");
   }
-
   String userForValue = "SignUp";
   void setUseForValue(String UseForValue) {
     userForValue = UseForValue;
@@ -264,7 +318,7 @@ class AuthenticationProvider extends ChangeNotifier {
 
     // final email = "devesh.prajapat@inventcolab.com";
 // final useFor = 'SignUp';
-    log("use for value in send otp $userForValue $email");
+    log("use for value in send otp $userForValue $email and uploaded Image ==> ${uploadImageController.text}");
 
     try {
       final response = await authRepo.sendOtp(email, useFor);
@@ -279,51 +333,51 @@ class AuthenticationProvider extends ChangeNotifier {
         );
         // return OtpResponse.fromJson(jsonDecode(response.message));
       } else {
-        CustomSnackbar.redShowSnackBar("Error", response.message);
+        Utils.toastMessage(response.message);
         // return null ;
         setLoading(false);
         notifyListeners();
-        throw Exception("Failed to login");
+        throw "";
+        // throw Exception("Failed to login");
       }
     } on Exception catch (e) {
       CustomSnackbar.redShowSnackBar("Error", e.toString());
       // return null ;
       setLoading(false);
       notifyListeners();
-      throw Exception("Failed to login");
+      throw "";
+
+      // throw Exception("Failed to login");
     }
   }
-
   Future<void> verifyOtp() async {
     final url = BhamasaApiConstant.verifyOtpApi;
     final otp = int.parse(otpController.text);
     final email = emailController.text;
     final useFor = userForValue;
     setLoading(true);
-
     log("use for value in verify otp $userForValue");
-
     final AuthRepository authRepo = AuthRepository();
-
     log("this is controller stored otp ==> $otp");
-
     final response = await authRepo.verifyOtp(email, useFor, otp);
     log("response code is ${response.status.toString()}");
-
     if (response.status) {
       log("verify otp code ${response.message}");
       setLoading(false);
-
       if (userForValue == "ForgetPassword") {
+        updateIsRegister(false);
         Navigator.popAndPushNamed(
           navKey.currentContext!,
           AppRoutes.setPassword,
         );
       } else if (userForValue == "SignUp") {
+
         final authProvider = Provider.of<AuthenticationProvider>(
             navKey.currentContext!,
             listen: false);
         // await signUp();
+        updateIsRegister(true);
+
         Navigator.popAndPushNamed(
           navKey.currentContext!,
           AppRoutes.setPassword,
@@ -447,63 +501,63 @@ class AuthenticationProvider extends ChangeNotifier {
   }
 
 //login
-  Future<void> login() async {
-    final prefs = await SharedPreferences.getInstance();
-    final bool? isBiomatric = prefs.getBool(BiometricConfig.isBiometricEnabled);
-    final AuthRepository authRepo = AuthRepository();
-    setLoading(true);
-    notifyListeners();
-
-    final email = emailController.text;
-    final password = passwordController.text;
-
-    try {
-      log("$email $password");
-      final response = await authRepo.login(email, password);
-
-      if (response.status) {
-        log("${response.token} in login provider");
-        sp?.putString(LocalConfig.token, response.token ?? "");
-        sp?.putString(LocalConfig.rememberEmail, email);
-        sp?.putString(LocalConfig.rememberPassword, password);
-        setLoading(false);
-        notifyListeners();
-        log("account approve status is ${response.user?.approveStatus == "pending"}");
-        if (response.user?.approveStatus == "pending") {
-          Utils.snackBar("Your Account Approval status is Pending",
-              navKey.currentContext!);
-
-          // CustomSnackbar.redShowSnackBar("Account Approval", "Your Account Approval status is Pending");
-        } else if (response.user?.approveStatus == "deny") {
-          // CustomSnackbar.redShowSnackBar("Account Approval", "Your Account Approval is Denied");
-          Utils.snackBar(
-              "Your Account Approval is Denied", navKey.currentContext!);
-        } else if (response.user?.approveStatus == "approve") {
-          Utils.snackBar("Your Account is Approved", navKey.currentContext!);
-
-          // CustomSnackbar.redShowSnackBar("Account Approval", "Your Account is Approved");
-
-          // await Navigator.pushNamedAndRemoveUntil(
-          //   navKey.currentContext!,
-          //   AppRoutes.dashboard,
-          //       (route) => false,
-          // );
-        }
-        return;
-      } else {
-        // Show error dialog
-        CustomSnackbar.redShowSnackBar("Error", response.message);
-
-        // _showErrorDialog(context, "Else Login Failed", response.message);
-      }
-    } catch (e) {
-      CustomSnackbar.redShowSnackBar("Catch Error", e.toString());
-      // _showErrorDialog(context, "Catch Error", e.toString());
-    } finally {
-      setLoading(false);
-      notifyListeners();
-    }
-  }
+//   Future<void> login() async {
+//     final prefs = await SharedPreferences.getInstance();
+//     final bool? isBiomatric = prefs.getBool(BiometricConfig.isBiometricEnabled);
+//     final AuthRepository authRepo = AuthRepository();
+//     setLoading(true);
+//     notifyListeners();
+//
+//     final email = emailController.text;
+//     final password = passwordController.text;
+//
+//     try {
+//       log("$email $password");
+//       final response = await authRepo.login(email, password);
+//
+//       if (response.status) {
+//         log("${response.token} in login provider");
+//         sp?.putString(LocalConfig.token, response.token ?? "");
+//         sp?.putString(LocalConfig.rememberEmail, email);
+//         sp?.putString(LocalConfig.rememberPassword, password);
+//         setLoading(false);
+//         notifyListeners();
+//         log("account approve status is ${response.user?.approveStatus == "pending"}");
+//         if (response.user?.approveStatus == "pending") {
+//           Utils.snackBar("Your Account Approval status is Pending",
+//               navKey.currentContext!);
+//
+//           // CustomSnackbar.redShowSnackBar("Account Approval", "Your Account Approval status is Pending");
+//         } else if (response.user?.approveStatus == "deny") {
+//           // CustomSnackbar.redShowSnackBar("Account Approval", "Your Account Approval is Denied");
+//           Utils.snackBar(
+//               "Your Account Approval is Denied", navKey.currentContext!);
+//         } else if (response.user?.approveStatus == "approve") {
+//           Utils.snackBar("Your Account is Approved", navKey.currentContext!);
+//
+//           // CustomSnackbar.redShowSnackBar("Account Approval", "Your Account is Approved");
+//
+//           // await Navigator.pushNamedAndRemoveUntil(
+//           //   navKey.currentContext!,
+//           //   AppRoutes.dashboard,
+//           //       (route) => false,
+//           // );
+//         }
+//         return;
+//       } else {
+//         // Show error dialog
+//         CustomSnackbar.redShowSnackBar("Error", response.message);
+//
+//         // _showErrorDialog(context, "Else Login Failed", response.message);
+//       }
+//     } catch (e) {
+//       CustomSnackbar.redShowSnackBar("Catch Error", e.toString());
+//       // _showErrorDialog(context, "Catch Error", e.toString());
+//     } finally {
+//       setLoading(false);
+//       notifyListeners();
+//     }
+//   }
 //SignUp
 
   Future<void> signUp() async {
@@ -515,11 +569,11 @@ class AuthenticationProvider extends ChangeNotifier {
     notifyListeners();
     final name = nameController.text;
     final email = emailController.text;
-    final image = uploadImageController.text;
+    final image = sp?.getString(LocalConfig.uploadGovernmentID);
+    // final image = uploadedImageUrl;
     final password = passwordController.text;
-
     try {
-      log("$email $password");
+      log("$email $password $uploadedImageUrl");
       final response = await authRepo.signUp(
         name,
         email,
@@ -527,7 +581,6 @@ class AuthenticationProvider extends ChangeNotifier {
         image,
         password,
       );
-
       if (response.status) {
         log("sign up else status ${response.status}");
         log("${response.token} in login provider");

@@ -20,11 +20,13 @@ import 'package:permission_handler/permission_handler.dart';
 import 'package:provider/provider.dart';
 import '../../../components/bahamas_dropdown.dart';
 import '../../../components/sizes_box.dart';
+import '../../../core/services/local/local_config.dart';
 import '../../../core/utils/app_colors.dart';
 import 'package:flutter/material.dart';
 
 import '../../../core/utils/app_date_time_formatter.dart';
 import '../../../core/utils/utils.dart';
+import '../../../main.dart';
 
 class IssueDetailedScreen extends StatefulWidget {
   const IssueDetailedScreen({super.key});
@@ -138,6 +140,8 @@ class _IssueDetailedScreenState extends State<IssueDetailedScreen> {
   @override
   Widget build(BuildContext context) {
     final _formKey = GlobalKey<FormState>();
+    var role = sp?.getStringList(LocalConfig.roles);
+
     return Scaffold(
       appBar: CommonAppbar(title: "Issue Details"),
       body: Consumer<IssueReportProvider>(
@@ -241,7 +245,12 @@ class _IssueDetailedScreenState extends State<IssueDetailedScreen> {
                                     padding: EdgeInsets.symmetric(
                                         vertical: 2, horizontal: 10),
                                     decoration: BoxDecoration(
-                                      color: AppColors.yellow,
+                                      // color: AppColors.yellow,
+                                      color: issueData?.status == "Resolved"
+                                          ? Color(0xffffffff7ED954)
+                                          : issueData?.status == "In Progress"
+                                          ? AppColors.yellow
+                                          : AppColors.yellow,
                                       borderRadius: BorderRadius.circular(28),
                                     ),
                                     child: BahamasTextWidget(
@@ -396,6 +405,19 @@ class _IssueDetailedScreenState extends State<IssueDetailedScreen> {
                               ),
                               hSizedBox1,
                               BahamasTextWidget(
+                                text: "Title",
+                                fontSize: 14,
+                                fontWeight: FontWeight.w700,
+                              ),
+                              BahamasTextWidget(
+                                textAlign: TextAlign.left,
+                                text: issueData?.title ?? "",
+                                fontSize: 13,
+                                color: AppColors.grey,
+                                fontWeight: FontWeight.w500,
+                              ),
+                              hSizedBox1,
+                              BahamasTextWidget(
                                 text: "Description",
                                 fontSize: 14,
                                 fontWeight: FontWeight.w700,
@@ -418,7 +440,7 @@ class _IssueDetailedScreenState extends State<IssueDetailedScreen> {
                           radius: BorderRadius.circular(100),
                           onTap: () {
                             log(issueData?.status ?? "");
-                            showBahamasBottomSheet(
+                           role!.contains("Issue Manager") ? showBahamasBottomSheet(
                                 context,
                                 Container(
                                   padding: EdgeInsets.symmetric(
@@ -478,7 +500,7 @@ class _IssueDetailedScreenState extends State<IssueDetailedScreen> {
                                         )
                                     ],
                                   ),
-                                ));
+                                )) : Utils.unAuthtoastMessage();
                           },
                           buttonText: "Change Stage",
                           fontWeight: FontWeight.w700,
@@ -492,7 +514,7 @@ class _IssueDetailedScreenState extends State<IssueDetailedScreen> {
                           radius: BorderRadius.circular(100),
                           onTap: () {
                             log("this is selected id ${issueReportProvider.selectedIssueId}");
-                            showBahamasBottomSheet(context,
+                           role!.contains("Issue Manager") ?  showBahamasBottomSheet(context,
                                 Consumer<MpTeamProvider>(
                               builder: (context, mpTeamProvider, child) {
                                 return Container(
@@ -604,7 +626,7 @@ class _IssueDetailedScreenState extends State<IssueDetailedScreen> {
                                   ),
                                 );
                               },
-                            ));
+                            )) : Utils.unAuthtoastMessage();
                             // issueReportProvider.assignIssue(issueReportProvider.selectedIssueId);
                           },
                           buttonText: "Assign the Issue",

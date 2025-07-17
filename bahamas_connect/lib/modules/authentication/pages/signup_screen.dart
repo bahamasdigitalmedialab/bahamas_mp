@@ -47,32 +47,32 @@ class _SignupScreenState extends State<SignupScreen> {
     });
   }
 
-  File? _imageFile;
-  Future<void> _pickImage(ImageSource source) async {
-    final picker = ImagePicker();
-    final pickedFile = await picker.pickImage(source: source);
-
-    if (pickedFile != null) {
-      final file = File(pickedFile.path);
-
-      print("📷 Selected file: $file");
-      print("📂 File path: ${file.path}");
-
-      setState(() {
-        _imageFile = file;
-      });
-
-      // Call the repository to upload the image
-      AuthRepository authRepo = AuthRepository();
-      ApiResponse response = await authRepo.updateProfileImage(file);
-      response = response;
-      // Print full response for debugging
-      print("✅ Status: ${response.status}");
-      print("📝 Message: ${response.message}");
-    } else {
-      print('⚠️ No image selected.');
-    }
-  }
+  // File? _imageFile;
+  // Future<void> _pickImage(ImageSource source) async {
+  //   final picker = ImagePicker();
+  //   final pickedFile = await picker.pickImage(source: source);
+  //
+  //   if (pickedFile != null) {
+  //     final file = File(pickedFile.path);
+  //
+  //     print("📷 Selected file: $file");
+  //     print("📂 File path: ${file.path}");
+  //
+  //     setState(() {
+  //       _imageFile = file;
+  //     });
+  //
+  //     // Call the repository to upload the image
+  //     AuthRepository authRepo = AuthRepository();
+  //     ApiResponse response = await authRepo.updateProfileImage(file);
+  //     response = response;
+  //     // Print full response for debugging
+  //     print("✅ Status: ${response.status}");
+  //     print("📝 Message: ${response.message}");
+  //   } else {
+  //     print('⚠️ No image selected.');
+  //   }
+  // }
 
   @override
   Widget build(BuildContext context) {
@@ -143,7 +143,6 @@ class _SignupScreenState extends State<SignupScreen> {
                         controller: authProvider.nameController,
                       ),
                       // Email
-
                       BahamasTextFormField(
                         validator: (val) {
                           if ((val ?? "").isEmpty) {
@@ -156,6 +155,7 @@ class _SignupScreenState extends State<SignupScreen> {
                           }
                           return null;
                         },
+                        autoValidateMode: AutovalidateMode.disabled,
                         label: "Email Address",
                         hintText: "Enter Email address",
                         inputFormatters: [LengthLimitingTextInputFormatter(35)],
@@ -273,14 +273,23 @@ class _SignupScreenState extends State<SignupScreen> {
                               return Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  if (imageProvider.imageFile != null)
+                                  if (authProvider.imageFile != null)
                                     Padding(
                                       padding: const EdgeInsets.symmetric(
                                           vertical: 8.0),
                                       child: Image.file(
-                                          imageProvider.imageFile!,
+                                          authProvider.imageFile!,
                                           height: 100),
                                     ),
+
+                                  // Builder(
+                                  //   builder: (context) {
+                                  //     return BahamasButton(onTap: () {
+                                  //     final image = sp?.getString(LocalConfig.uploadGovernmentID);
+                                  //       log("imageUrl ${authProvider.uploadedImageUrl}");
+                                  //     }, buttonText: "image");
+                                  //   }
+                                  // ),
                                   Padding(
                                     padding: const EdgeInsets.only(
                                         right: 12, top: 6, bottom: 8),
@@ -307,9 +316,9 @@ class _SignupScreenState extends State<SignupScreen> {
                                     ),
                                     child: InkWell(
                                       onTap: () {
-                                        imageProvider
-                                            .pickImage(ImageSource.gallery);
-                                        // _pickImage(ImageSource.gallery);
+                                        // imageProvider
+                                        //     .pickImage(ImageSource.gallery);
+                                        authProvider.pickImage(ImageSource.gallery);
                                       },
                                       child: Column(
                                         children: [
@@ -447,7 +456,7 @@ class _SignupScreenState extends State<SignupScreen> {
                                           false) {
                                         Utils.toastMessage(
                                             "please Select your Constituency");
-                                      } else if (imageProvider.imageFile ==
+                                      } else if (authProvider.imageFile ==
                                           null) {
                                         Utils.toastMessage(
                                             "Please Upload Your Id");

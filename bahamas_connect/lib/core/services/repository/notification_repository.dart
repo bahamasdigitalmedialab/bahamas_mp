@@ -1,11 +1,14 @@
 import 'dart:convert';
+import 'dart:developer';
 
 import 'package:bahamas_connect/core/services/local/local_config.dart';
 import 'package:bahamas_connect/core/services/repository/auth_repository.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
-
+import 'package:flutter/material.dart';
+import '../../../main.dart';
 import '../../../modules/notification/models/NotificationListModel.dart';
+import '../../routes/routes.dart';
 import '../../utils/api_constants.dart';
 import '../../utils/utils.dart';
 
@@ -24,6 +27,16 @@ class NotificationRepo {
       // log("this is new response ==> ${response1?.body}");
       final response = await http.get(url, headers: headers);
       final jsonResponse = jsonDecode(response.body);
+      final message = jsonResponse["message"];
+      if (message == "ACCOUNT_INACTIVE") {
+        Utils.toastMessage("Incative Account - Please Login Again");
+        Navigator.pushNamedAndRemoveUntil(
+          navKey.currentContext!,
+          AppRoutes.signin,
+              (route) => false,
+        );
+        // Return early if needed
+      } else
       if (response.statusCode == 200 && jsonResponse['status'] == 200) {
         return NotificationListModel.fromJson(jsonResponse);
       } else {
@@ -50,6 +63,16 @@ class NotificationRepo {
       // log("this is new response ==> ${response1?.body}");
       final response = await http.get(url, headers: headers);
       final jsonResponse = jsonDecode(response.body);
+      final message = jsonResponse["message"];
+      if (message == "ACCOUNT_INACTIVE") {
+        Utils.toastMessage("Incative Account - Please Login Again");
+        Navigator.pushNamedAndRemoveUntil(
+          navKey.currentContext!,
+          AppRoutes.signin,
+              (route) => false,
+        );
+        // Return early if needed
+      } else
       if (response.statusCode == 200 && jsonResponse['status'] == 200) {
         return ApiResponse.fromJson(jsonResponse);
       } else {
@@ -76,6 +99,16 @@ class NotificationRepo {
       // log("this is new response ==> ${response1?.body}");
       final response = await http.get(url, headers: headers);
       final jsonResponse = jsonDecode(response.body);
+      final message = jsonResponse["message"];
+      if (message == "ACCOUNT_INACTIVE") {
+        Utils.toastMessage("Incative Account - Please Login Again");
+        Navigator.pushNamedAndRemoveUntil(
+          navKey.currentContext!,
+          AppRoutes.signin,
+              (route) => false,
+        );
+        // Return early if needed
+      } else
       if (response.statusCode == 200 && jsonResponse['status'] == 200) {
         return ApiResponse.fromJson(jsonResponse);
       } else {
@@ -102,6 +135,16 @@ class NotificationRepo {
       // log("this is new response ==> ${response1?.body}");
       final response = await http.get(url, headers: headers);
       final jsonResponse = jsonDecode(response.body);
+      final message = jsonResponse["message"];
+      if (message == "ACCOUNT_INACTIVE") {
+        Utils.toastMessage("Incative Account - Please Login Again");
+        Navigator.pushNamedAndRemoveUntil(
+          navKey.currentContext!,
+          AppRoutes.signin,
+              (route) => false,
+        );
+        // Return early if needed
+      } else
       if (response.statusCode == 200 && jsonResponse['status'] == 200) {
         return ApiResponse.fromJson(jsonResponse);
       } else {
@@ -128,6 +171,16 @@ class NotificationRepo {
       // log("this is new response ==> ${response1?.body}");
       final response = await http.post(url, headers: headers);
       final jsonResponse = jsonDecode(response.body);
+      final message = jsonResponse["message"];
+      if (message == "ACCOUNT_INACTIVE") {
+        Utils.toastMessage("Incative Account - Please Login Again");
+        Navigator.pushNamedAndRemoveUntil(
+          navKey.currentContext!,
+          AppRoutes.signin,
+              (route) => false,
+        );
+        // Return early if needed
+      } else
       if (response.statusCode == 200 && jsonResponse['status'] == true) {
         return ApiResponse.fromJson(jsonResponse);
       } else {

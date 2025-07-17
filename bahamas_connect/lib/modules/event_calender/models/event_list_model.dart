@@ -128,7 +128,9 @@ class Event {
   final List<String>? image;
   final String description;
   final String constituencyId;
-  final dynamic category; // Could be a String or another object
+  // final dynamic category; // Could be a String or another object
+  final EventCategory? category;
+
   final String venue;
   final dynamic lat;
   final dynamic lang;
@@ -179,7 +181,9 @@ class Event {
       image: json['image'] != null ?(json['image'] as List?)?.map((i) => i.toString()).toList() : null,
       description: json['description'] ?? "",
       constituencyId: json['constituency_id'],
-      category: json['category'],
+      category: json['category'] != null
+          ? EventCategory.fromJson(json['category'])
+          : null,
       venue: json['venue'],
       lat: json['latitude'],
       lang: json['longitude'],
@@ -211,7 +215,9 @@ class Event {
       'image': image,
       'description': description,
       'constituency_id': constituencyId,
-      'category': category,
+      // 'category': category,
+      'category': category?.toJson(),
+
       'venue': venue,
       'latitude': lat,
       'longitude': lang,
@@ -232,6 +238,29 @@ class Event {
     };
   }
 }
+class EventCategory {
+  final String id;
+  final String name;
+
+  EventCategory({
+    required this.id,
+    required this.name,
+  });
+
+  factory EventCategory.fromJson(Map<String, dynamic> json) {
+    return EventCategory(
+      id: json['_id'],
+      name: json['name'],
+    );
+  }
+
+  Map<String, dynamic> toJson() {
+    return {
+      '_id': id,
+      'name': name,
+    };
+  }
+}
 
 class EventCreatedBy {
   final String id;
@@ -240,6 +269,7 @@ class EventCreatedBy {
   final String? countryCode;
   final String email;
   // final String? otp;
+
   final dynamic workingIn;
   final dynamic workingOut;
   final String? userImage;

@@ -4,7 +4,7 @@ class CommentModel {
   final String userId;
   final String userName;
   final String threadContent;
-  final String userImage;
+  final dynamic userImage;
   final String createdAt;
   final String updatedAt;
 

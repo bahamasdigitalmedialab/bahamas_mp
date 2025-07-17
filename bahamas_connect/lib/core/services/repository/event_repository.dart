@@ -41,6 +41,16 @@ class EventRepository {
       final jsonResponse = jsonDecode(response.body);
       log("${jsonResponse.toString()} <== this is attendee repo response response");
       // if (jsonResponse['status'] == 200) {
+      final message = jsonResponse["message"];
+      if (message == "ACCOUNT_INACTIVE") {
+        Utils.toastMessage("Incative Account - Please Login Again");
+        Navigator.pushNamedAndRemoveUntil(
+          navKey.currentContext!,
+          AppRoutes.signin,
+              (route) => false,
+        );
+        // Return early if needed
+      } else
           if (jsonResponse['status'] == 200) {
             log("${response.statusCode} <== response");
 
@@ -72,6 +82,16 @@ class EventRepository {
       final jsonResponse = jsonDecode(response.body);
       log("${jsonResponse.toString()} <== this is attendee repo response response");
       // if (jsonResponse['status'] == 200) {
+      final message = jsonResponse["message"];
+      if (message == "ACCOUNT_INACTIVE") {
+        Utils.toastMessage("Incative Account - Please Login Again");
+        Navigator.pushNamedAndRemoveUntil(
+          navKey.currentContext!,
+          AppRoutes.signin,
+              (route) => false,
+        );
+        // Return early if needed
+      } else
           if (jsonResponse['status'] == 200) {
             log("${response.statusCode} <== response");
 
@@ -97,6 +117,7 @@ class EventRepository {
 
     try {
       final response = await apiServices.getGetApiResponse(url, headers);
+
       if (response != null && response.status) {
         return CategoryModel.fromJson(response.body);
       } else {
@@ -129,7 +150,16 @@ class EventRepository {
 final response = await http.get(url, headers: headers);
 
       final jsonResponse = jsonDecode(response.body);
-
+final message = jsonResponse["message"];
+if (message == "ACCOUNT_INACTIVE") {
+  Utils.toastMessage("Incative Account - Please Login Again");
+  Navigator.pushNamedAndRemoveUntil(
+    navKey.currentContext!,
+    AppRoutes.signin,
+        (route) => false,
+  );
+  // Return early if needed
+} else
       if (jsonResponse['status'] == 200 || jsonResponse['status'] == 201) {
         log("${response.statusCode} <== response");
         return FeedbackListModel.fromJson(jsonResponse);
@@ -173,6 +203,16 @@ final response = await http.post(url, headers: headers, body: jsonEncode(data));
 
       final jsonResponse = jsonDecode(response.body);
 log("${response.statusCode} <== this is response response");
+final message = jsonResponse["message"];
+if (message == "ACCOUNT_INACTIVE") {
+  Utils.toastMessage("Incative Account - Please Login Again");
+  Navigator.pushNamedAndRemoveUntil(
+    navKey.currentContext!,
+    AppRoutes.signin,
+        (route) => false,
+  );
+  // Return early if needed
+} else
       if (jsonResponse['status'] == 200 || jsonResponse['status'] == 201) {
         log("${response.statusCode} <== response");
         return ThreadResponse.fromJson(jsonResponse);
@@ -187,8 +227,9 @@ log("${response.statusCode} <== this is response response");
       return null;
     }
   }
-  Future<EventResponse?> createEvent(String title,String venue,dynamic latitude, dynamic longitude, String categoryId, String eventDate,
-      String eventTime,String description) async
+  // Future<EventResponse?> createEvent(String title,String venue,dynamic latitude, dynamic longitude, String categoryId, String eventDate,
+  //     String eventStartTime,String eventEndTime,String description) async
+  Future<EventResponse?> createEvent(dynamic data) async
   {
     final url = Uri.parse(BhamasaApiConstant.createEvent);
 
@@ -202,19 +243,20 @@ log("${response.statusCode} <== this is response response");
       Utils.toastMessage("Authentication token not found");
       return null;
     }
-    final Map<String, dynamic>data = {
-      "title": title,
-      "venue": venue,
-      "lat": venue,
-      "latitude": latitude,
-      "longitude": longitude,
-      "constituency_id": constituencyId,
-      "category_id": categoryId,
-      "date": eventDate,
-      "time": eventTime,
-      "description": description,
-      "image": imageUrl,
-    };
+    // final Map<String, dynamic>data = {
+    //   "title": title,
+    //   "venue": venue,
+    //   "lat": venue,
+    //   "latitude": latitude,
+    //   "longitude": longitude,
+    //   "constituency_id": constituencyId,
+    //   "category_id": categoryId,
+    //   "date": eventDate,
+    //   "time": eventStartTime,
+    //   "end_time": eventEndTime,
+    //   "description": description,
+    //   "image": imageUrl,
+    // };
     final headers = {
       "Content-Type": "application/json",
       "Authorization": "Bearer $token",
@@ -225,6 +267,16 @@ final response = await http.post(url, headers: headers, body: jsonEncode(data));
 
       final jsonResponse = jsonDecode(response.body);
 log("${response.statusCode} <== this is response response");
+final message = jsonResponse["message"];
+if (message == "ACCOUNT_INACTIVE") {
+  Utils.toastMessage("Incative Account - Please Login Again");
+  Navigator.pushNamedAndRemoveUntil(
+    navKey.currentContext!,
+    AppRoutes.signin,
+        (route) => false,
+  );
+  // Return early if needed
+} else
       if (jsonResponse['status'] == 201) {
         log("${response.statusCode} <== response");
         return EventResponse.fromJson(jsonResponse);
@@ -261,6 +313,16 @@ log("${response.statusCode} <== this is response response");
 final response = await http.post(url, headers: headers, body: data);
       final jsonResponse = jsonDecode(response.body);
 log("${response.statusCode} <== this is response");
+final message = jsonResponse["message"];
+if (message == "ACCOUNT_INACTIVE") {
+  Utils.toastMessage("Incative Account - Please Login Again");
+  Navigator.pushNamedAndRemoveUntil(
+    navKey.currentContext!,
+    AppRoutes.signin,
+        (route) => false,
+  );
+  // Return early if needed
+} else
       if (jsonResponse['status'] == 200) {
         log("${response.statusCode} <== response");
 
@@ -301,6 +363,16 @@ log("${response.statusCode} <== this is response");
 final response = await http.post(url, headers: headers, body: jsonEncode(data));
       final jsonResponse = jsonDecode(response.body);
 log("${response.statusCode} <== this is response");
+final message = jsonResponse["message"];
+if (message == "ACCOUNT_INACTIVE") {
+  Utils.toastMessage("Incative Account - Please Login Again");
+  Navigator.pushNamedAndRemoveUntil(
+    navKey.currentContext!,
+    AppRoutes.signin,
+        (route) => false,
+  );
+  // Return early if needed
+} else
       if (jsonResponse['status'] == 200) {
         log("${response.statusCode} <== response");
         return ThreadResponse.fromJson(jsonResponse);
@@ -337,6 +409,16 @@ log("${response.statusCode} <== this is response");
 final response = await http.post(url, headers: headers, body: jsonEncode(data));
       final jsonResponse = jsonDecode(response.body);
 log("${response.statusCode} <== this is response");
+final message = jsonResponse["message"];
+if (message == "ACCOUNT_INACTIVE") {
+  Utils.toastMessage("Incative Account - Please Login Again");
+  Navigator.pushNamedAndRemoveUntil(
+    navKey.currentContext!,
+    AppRoutes.signin,
+        (route) => false,
+  );
+  // Return early if needed
+} else
       if (jsonResponse['status'] == 200) {
         log("${response.statusCode} <== response");
 
@@ -373,8 +455,19 @@ log("${response.statusCode} <== this is response");
 final response = await http.get(url, headers: headers);
       final jsonResponse = jsonDecode(response.body);
 log("${response.statusCode} <== this is response response");
+final message = jsonResponse["message"];
+log("${jsonResponse['status']} <== response");
+
+if (message == "ACCOUNT_INACTIVE") {
+  Utils.toastMessage("Incative Account - Please Login Again");
+  Navigator.pushNamedAndRemoveUntil(
+    navKey.currentContext!,
+    AppRoutes.signin,
+        (route) => false,
+  );
+  // Return early if needed
+} else
       if (jsonResponse['status'] == 200) {
-        log("${response.statusCode} <== response");
 
         return EventDetailModel.fromJson(jsonResponse);
       } else {
@@ -410,6 +503,16 @@ final response = await http.get(url, headers: headers);
 
       final jsonResponse = jsonDecode(response.body);
 log("${response.statusCode} <== this is response response");
+final message = jsonResponse["message"];
+if (message == "ACCOUNT_INACTIVE") {
+  Utils.toastMessage("Incative Account - Please Login Again");
+  Navigator.pushNamedAndRemoveUntil(
+    navKey.currentContext!,
+    AppRoutes.signin,
+        (route) => false,
+  );
+  // Return early if needed
+} else
       if (jsonResponse['status'] == 200) {
         log("${response.statusCode} <== response");
 

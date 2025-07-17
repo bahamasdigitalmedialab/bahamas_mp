@@ -1,12 +1,14 @@
 import 'dart:convert';
+import 'package:bahamas_connect/main.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../../modules/access_analytics/models/analytics_model.dart';
 import '../../../modules/access_analytics/models/metrics_model.dart';
+import '../../routes/routes.dart';
 import '../../utils/api_constants.dart';
 import '../../utils/utils.dart';
 import '../local/local_config.dart';
-
+import 'package:flutter/material.dart';
 class AnalyticsRepo {
   Future<DashboardAnalyticsModel?> fetchAnalytics() async {
     final url = Uri.parse(BhamasaApiConstant.analytics);
@@ -26,6 +28,16 @@ class AnalyticsRepo {
 
       final response = await http.get(url, headers: headers);
       final jsonResponse = jsonDecode(response.body);
+      final message = jsonResponse["message"];
+      if (message == "ACCOUNT_INACTIVE") {
+        Utils.toastMessage("Incative Account - Please Login Again");
+        Navigator.pushNamedAndRemoveUntil(
+          navKey.currentContext!,
+          AppRoutes.signin,
+              (route) => false,
+        );
+        // Return early if needed
+      } else
       if (response.statusCode == 200 && jsonResponse['statusText'] == "SUCCESS") {
         return DashboardAnalyticsModel.fromJson(jsonResponse);
       } else {
@@ -57,6 +69,16 @@ class AnalyticsRepo {
 
       final response = await http.get(url, headers: headers);
       final jsonResponse = jsonDecode(response.body);
+      final message = jsonResponse["message"];
+      if (message == "ACCOUNT_INACTIVE") {
+        Utils.toastMessage("Incative Account - Please Login Again");
+        Navigator.pushNamedAndRemoveUntil(
+          navKey.currentContext!,
+          AppRoutes.signin,
+              (route) => false,
+        );
+        // Return early if needed
+      } else
       if (response.statusCode == 200 && jsonResponse['statusText'] == "SUCCESS") {
         return PerformanceMetricsModel.fromJson(jsonResponse);
       } else {

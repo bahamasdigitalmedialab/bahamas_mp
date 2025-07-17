@@ -49,6 +49,7 @@ class AppRoutes {
   static const commentReplyScreen = "/commentReplyScreen";
   static const commentListScreen = "/commentListScreen";
   static const editThreadScreen = "/editThreadScreen";
+  static const addThreadScreen = "/addThreadScreen";
   static const accessAnalyticsScreen = "/accessAnalyticsScreen";
   static const createNewEventScreen = "/createNewEventScreen";
   static const createFeedbackScreen = "/createFeedbackScreen";

@@ -148,14 +148,13 @@ class PolicyProvider extends ChangeNotifier {
     category = categoryS;
     notifyListeners();
   }
-
   // show calender
   DateTime? selectedDate;
   Future<void> pickDate(BuildContext context) async {
     final DateTime? picked = await showOmniDateTimePicker(
       context: context,
       initialDate: selectedDate ?? DateTime.now(),
-      firstDate: DateTime(2000),
+      firstDate: DateTime.now(),
       lastDate: DateTime(2100),
     );
     if (picked != null) {
@@ -165,7 +164,6 @@ class PolicyProvider extends ChangeNotifier {
       notifyListeners();
     }
   }
-
   int count = 0;
   void add() {
     count++;
@@ -291,9 +289,9 @@ class PolicyProvider extends ChangeNotifier {
     final response = await PolicyRepo().fetchPolicyList();
     log("fetch policy response code ==> ${response?.statusText}");
     if (response != null && response.status == 200) {
-      setLoading(false);
       _policyList = response.data.docs;
       _filteredList = _policyList;
+      setLoading(false);
       notifyListeners();
       log("Successfully Fetched Policy List ${policyList.length}");
     } else {
@@ -355,7 +353,7 @@ class PolicyProvider extends ChangeNotifier {
       final Map<String, dynamic> data = {
         "title": titleController.text.trim(),
         "description": descriptionController.text.trim(),
-        // "attatchment": _imageUrl,
+        "attachment": _imageUrl,
         "content": contentController.text.trim(),
         "category_tags": categoryTags,
         "effective_date": selectedDate.toString(),
@@ -389,7 +387,7 @@ class PolicyProvider extends ChangeNotifier {
       final Map<String, dynamic> data = {
         "title": titleController.text.trim(),
         "description": descriptionController.text.trim(),
-        "content": contentController.text.trim(),
+        "content": policyContentController.text.trim(),
         "attachment": imageurl,
         "category_tags": categoryTags,
         "effective_date": selectedDate.toString(),
@@ -422,7 +420,7 @@ class PolicyProvider extends ChangeNotifier {
 
   disponseValue() async {
     titleController = TextEditingController();
-    contentController = TextEditingController();
+    policyContentController = TextEditingController();
     descriptionController = TextEditingController();
     selectedDate = null;
     _imageUrl = null;

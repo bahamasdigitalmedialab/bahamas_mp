@@ -81,6 +81,7 @@ class _SigninScreenState extends State<SigninScreen> {
       body: Consumer<LoginProvider>(builder: (context, loginProvider, child) {
         return Form(
             key: signInKey,
+            autovalidateMode: AutovalidateMode.disabled,
             child:
                 Consumer<LoginProvider>(builder: (context, loginProvider, _) {
               return ListView(
@@ -119,6 +120,9 @@ class _SigninScreenState extends State<SigninScreen> {
                         hSizedBox2,
                         // Email
                         BahamasTextFormField(
+
+                          autoValidateMode: AutovalidateMode.disabled,
+
                           label: "Email Address",
                           hintText: "Enter Email address",
                           keyboardType: TextInputType.emailAddress,
@@ -149,31 +153,27 @@ class _SigninScreenState extends State<SigninScreen> {
                         ),
                         // Password
                         BahamasTextFormField(
+                          autoValidateMode: AutovalidateMode.disabled,
+
                           label: "Enter Password",
                           hintText: "Enter your password",
                           // inputFormatters: [LengthLimitingTextInputFormatter(25)],
-                          inputFormatters: [
-                            FilteringTextInputFormatter.allow(
-                                RegExp(r'[a-zA-Z0-9@._-]')),
-                          ],
+                          // inputFormatters: [
+                          //   FilteringTextInputFormatter.allow(
+                          //       RegExp(r'[a-zA-Z0-9@._-]')),
+                          // ],
                           isPassword: true,
                           obscureText: loginProvider.isPasswordObscured,
                           onVisibilityIconTap: () {
                             loginProvider.togglePasswordVisibility();
                           },
                           validator: (value) {
-                            RegExp regex = RegExp(
-                                r'^(?=.*?[A-Z])(?=.*?[a-z])(?=.*?[0-9])(?=.*[\W_]).{8,}$');
-                            if (value == null) {
-                              return null;
-                            } else if (value.isEmpty) {
+                            // RegExp regex = RegExp(
+                            //     r'^(?=.*?[A-Z])(?=.*?[a-z])(?=.*?[0-9])(?=.*[\W_]).{8,}$');
+                            if (value!.isEmpty) {
                               return 'Please enter password';
                             } else {
-                              if (!regex.hasMatch(value)) {
-                                return 'Password must contain at least 1 upper case, 1 lower case, 1 special character, 1 number and of minimum 8 Character';
-                              } else {
-                                return null;
-                              }
+                              return null;
                             }
                           },
                           prefixIcon: Container(

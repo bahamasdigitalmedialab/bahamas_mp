@@ -6,6 +6,7 @@ import 'package:bahamas_connect/core/routes/routes.dart';
 import 'package:bahamas_connect/core/services/local/local_config.dart';
 import 'package:bahamas_connect/core/services/repository/profile_repository.dart';
 import 'package:bahamas_connect/modules/profile/profile_model.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -42,7 +43,7 @@ class ProfileProvider with ChangeNotifier {
   String? get mpId => _mpId;
 
   String bio = "";
-  String countryCode = "";
+  String countryCode = "+1242";
   String workIn = "";
   String workOut = "";
   // String get workOutTime => workOut;
@@ -117,6 +118,7 @@ class ProfileProvider with ChangeNotifier {
     } else {
       setLoading(true);
       Map<String, dynamic> data = {
+        "name" : fullNameCController.text.trim(),
         "bio": bioController.text.trim(),
         "working_in": workInController.text.trim(),
         "working_out": workOutController.text.trim(),
@@ -138,7 +140,14 @@ class ProfileProvider with ChangeNotifier {
       notifyListeners();
     }
   }
-
+  Future<void> updateUserToFirestore(String image) async {
+    log("save to firestore called");
+    final userId = sp?.getString(LocalConfig.userId);
+    log("this is instance ${FirebaseFirestore.instance.collection('users')}");
+    FirebaseFirestore.instance.collection('users').doc(userId).update({
+      'image': image,
+    });
+  }
   Future<void> updateProfileImage(String imageUrl) async {
     setLoading(true);
     Map<String, dynamic> data = {
@@ -147,6 +156,7 @@ class ProfileProvider with ChangeNotifier {
     final result = await ProfileRepo().updateProfile(data);
     if (result != null && result.status) {
       setLoading(false);
+      updateUserToFirestore(imageUrl);
       Utils.greentoastMessage("Profile Image Updated Successfully");
       // Navigator.pop(navKey.currentContext!);
       fetchProfile();
@@ -285,6 +295,7 @@ class ProfileProvider with ChangeNotifier {
   Future<void> fetchProfile() async {
     final result = await NetworkApiService().fetchProfileData();
     log("fetchprofile provider ==> $result");
+
     if (result != null && result.status) {
       _profile = result;
       sp?.putString(LocalConfig.mpId, result.data.id);
@@ -309,15 +320,61 @@ class ProfileProvider with ChangeNotifier {
     } else if (result != null && result.message == "ProfileGet") {
       log("JWT Token validated && ${result.status}");
 // return true;
+    await authBioCheck();
       // return false;
 
-      Navigator.pushNamedAndRemoveUntil(
-        navKey.currentState!.context,
-        // navKey.currentContext!,
-        AppRoutes.dashboard,
-        (route) => false,
-      );
+
     }
     return true;
   }
+}
+Future<void> authBioCheck() async {
+
+
+  final prefs = await SharedPreferences.getInstance();
+  final biometricHelper = BiometricHelper();
+  final canBio = await biometricHelper.canAuthenticate();
+  final bool? isBiometric = prefs.getBool(BiometricConfig.isBiometricEnabled);
+
+  if (canBio) {
+    log('Biometric available and enabled');
+    final isAuthenticated = await biometricHelper.authenticate();
+
+    if (!isAuthenticated) {
+      log('Biometric failed');
+      Navigator.pushNamedAndRemoveUntil(
+        navKey.currentState!.context,
+        AppRoutes.signin,
+            (route) => false,
+      );
+    }else {
+      log('Biometric Done');
+
+    Navigator.pushNamedAndRemoveUntil(
+      navKey.currentState!.context,
+      // navKey.currentContext!,
+      AppRoutes.dashboard,
+          (route) => false,
+    );}
+  }
+  else {
+    // log('Navigating to dashboard');
+    Navigator.pushNamedAndRemoveUntil(
+      navKey.currentState!.context,
+      // navKey.currentContext!,
+      AppRoutes.dashboard,
+          (route) => false,
+    );
+    // Navigator.pushNamedAndRemoveUntil(
+    //   NavigatorService.navigatorKey.currentContext!,
+    //   AppRoutes.dashboard,
+    //       (route) => false,
+    // );
+
+  }
+
+  // Auth passed or biometric disabled
+
+
+
 }

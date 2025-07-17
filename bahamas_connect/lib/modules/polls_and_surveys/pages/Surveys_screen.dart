@@ -43,7 +43,7 @@ class _SurveysScreenState extends State<SurveysScreen> {
                     if(survey.isNotEmpty)
                     ListView.builder(
                       shrinkWrap: true,
-                      physics: AlwaysScrollableScrollPhysics(),
+                      physics: NeverScrollableScrollPhysics(),
                       itemCount: survey.length,
                       itemBuilder: (context, index) {
                         var data = survey[index];

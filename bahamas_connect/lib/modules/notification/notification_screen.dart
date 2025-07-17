@@ -24,7 +24,7 @@ class _NotificationScreenState extends State<NotificationScreen> {
     // TODO: implement initState
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback(
-      (timeStamp) {
+      (_) {
         final provider =
             Provider.of<NotificationProvider>(context, listen: false);
         provider.fetchNotifications();
@@ -162,7 +162,7 @@ class _NotificationScreenState extends State<NotificationScreen> {
                 if (groups.isNotEmpty)
                   ListView.builder(
                     shrinkWrap: true,
-                    physics: AlwaysScrollableScrollPhysics(),
+                    physics: NeverScrollableScrollPhysics(),
                     itemCount: groups.length,
                     padding:
                         EdgeInsets.symmetric(horizontal: 15.w, vertical: 10.h),

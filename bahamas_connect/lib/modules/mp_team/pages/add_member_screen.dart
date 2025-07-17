@@ -52,11 +52,13 @@ return Padding(
   padding: const EdgeInsets.all(15.0),
   child: Consumer<MpTeamProvider>(builder: (context, mpTeamProvider, child) {
 return Form(
+  autovalidateMode: AutovalidateMode.disabled,
   key: _formKey,
   child: Column(crossAxisAlignment: CrossAxisAlignment.start,
     children: [
       // Full name
       BahamasTextFormField(
+        autoValidateMode: AutovalidateMode.disabled,
         controller: mpTeamProvider.nameController,
         label: "Full Name",
         hintText: "Enter full name",
@@ -80,6 +82,7 @@ return Form(
       ),
       // Email
       BahamasTextFormField(
+        autoValidateMode: AutovalidateMode.disabled,
         controller: mpTeamProvider.emailController,
         label: "Email Address",
         hintText: "Enter Email address",

@@ -24,6 +24,7 @@ import 'package:flutter/material.dart';
 import '../../modules/access_analytics/access_analytics_screen.dart';
 import 'package:bahamas_connect/modules/massage/pages/blocked_user_screen.dart';
 import '../../modules/access_bill_proposed/screens/bill_proposal_list_screen.dart';
+import '../../modules/access_forums/pages/create_thread.dart';
 import '../../modules/access_forums/widgets/comment_list_screen.dart';
 import '../../modules/access_forums/widgets/comment_reply_screen.dart';
 import '../../modules/access_forums/widgets/edit_thread_screen.dart';
@@ -175,6 +176,14 @@ class RouteManager {
         );
       },
       AppRoutes.editThreadScreen: (context) => EditThreadScreen(),
+      AppRoutes.addThreadScreen: (context){
+          Map argument = args as Map;
+
+          return  CreateNewThread(
+              forumId : argument["forumId"]
+        );
+
+      },
       AppRoutes.accessAnalyticsScreen: (context) =>
           const AccessAnalyticsScreen(),
       AppRoutes.createNewEventScreen: (context) => const CreateNewEventScreen(),

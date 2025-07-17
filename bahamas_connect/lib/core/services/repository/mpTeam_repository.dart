@@ -5,13 +5,15 @@ import 'package:bahamas_connect/core/services/network/networkapiServices.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../../main.dart';
 import '../../../modules/mp_team/mp_team_list_model.dart';
 import '../../../modules/mp_team/provider/mp_team_add_edit_model.dart';
+import '../../routes/routes.dart';
 import '../../utils/api_constants.dart';
 import '../../utils/utils.dart';
 import '../local/local_config.dart';
 import '../remote/mp_team_response.dart';
-
+import 'package:flutter/material.dart';
 class MpteamRepo {
   Future<MpTeamListModel?> fetchMpTeamList() async {
     final url = Uri.parse(BhamasaApiConstant.mpTeamList);
@@ -36,14 +38,23 @@ class MpteamRepo {
       // log("this is new response ==> ${response1?.body}");
       final response = await http.get(url, headers: headers);
       final jsonResponse = jsonDecode(response.body);
-
+      final message = jsonResponse["message"];
+      if (message == "ACCOUNT_INACTIVE") {
+        Utils.toastMessage("Incative Account - Please Login Again");
+        Navigator.pushNamedAndRemoveUntil(
+          navKey.currentContext!,
+          AppRoutes.signin,
+              (route) => false,
+        );
+        // Return early if needed
+      } else
       if (response.statusCode == 200 && jsonResponse['status'] == 200) {
         final res = MpTeamListModel.fromJson(jsonResponse).statusText;
         log("$res fetchMpTeamList called ==> Token $token");
         return MpTeamListModel.fromJson(jsonResponse);
       } else {
-        Utils.toastMessage(
-            jsonResponse['message'] ?? "Failed to load MP team list");
+        // Utils.toastMessage(
+        //     jsonResponse['message'] ?? "Failed to load MP team list");
         return null;
       }
     } catch (e) {
@@ -79,7 +90,16 @@ class MpteamRepo {
       );
 
       final jsonResponse = jsonDecode(response.body);
-
+      final message = jsonResponse["message"];
+      if (message == "ACCOUNT_INACTIVE") {
+        Utils.toastMessage("Incative Account - Please Login Again");
+        Navigator.pushNamedAndRemoveUntil(
+          navKey.currentContext!,
+          AppRoutes.signin,
+              (route) => false,
+        );
+        // Return early if needed
+      } else
       if (response.statusCode == 201 ||
           response.statusCode == 200 && jsonResponse["status"] == true) {
         Utils.greentoastMessage(jsonResponse["message"] ?? "Success");
@@ -124,7 +144,16 @@ class MpteamRepo {
           );
 
       final jsonResponse = jsonDecode(response.body);
-
+      final message = jsonResponse["message"];
+      if (message == "ACCOUNT_INACTIVE") {
+        Utils.toastMessage("Incative Account - Please Login Again");
+        Navigator.pushNamedAndRemoveUntil(
+          navKey.currentContext!,
+          AppRoutes.signin,
+              (route) => false,
+        );
+        // Return early if needed
+      } else
       if (response.statusCode == 200 && jsonResponse["status"] == true) {
         // Utils.toastMessage(jsonResponse["message"] ?? "Success");
         return DeleteTeamMemberResponse.fromJson(jsonResponse);
@@ -159,7 +188,16 @@ class MpteamRepo {
     try {
       final response = await http.put(url, headers: headers);
       final jsonResponse = jsonDecode(response.body);
-
+      final message = jsonResponse["message"];
+      if (message == "ACCOUNT_INACTIVE") {
+        Utils.toastMessage("Incative Account - Please Login Again");
+        Navigator.pushNamedAndRemoveUntil(
+          navKey.currentContext!,
+          AppRoutes.signin,
+              (route) => false,
+        );
+        // Return early if needed
+      } else
       if (response.statusCode == 200 || response.statusCode == 201) {
         return DeleteTeamMemberResponse.fromJson(jsonResponse);
       } else {
@@ -193,7 +231,16 @@ class MpteamRepo {
     try {
       final response = await http.put(url, headers: headers);
       final jsonResponse = jsonDecode(response.body);
-
+      final message = jsonResponse["message"];
+      if (message == "ACCOUNT_INACTIVE") {
+        Utils.toastMessage("Incative Account - Please Login Again");
+        Navigator.pushNamedAndRemoveUntil(
+          navKey.currentContext!,
+          AppRoutes.signin,
+              (route) => false,
+        );
+        // Return early if needed
+      } else
       if (response.statusCode == 200) {
         return DeleteTeamMemberResponse.fromJson(jsonResponse);
       } else {
@@ -227,7 +274,16 @@ class MpteamRepo {
     try {
       final response = await http.post(url, headers: headers);
       final jsonResponse = jsonDecode(response.body);
-
+      final message = jsonResponse["message"];
+      if (message == "ACCOUNT_INACTIVE") {
+        Utils.toastMessage("Incative Account - Please Login Again");
+        Navigator.pushNamedAndRemoveUntil(
+          navKey.currentContext!,
+          AppRoutes.signin,
+              (route) => false,
+        );
+        // Return early if needed
+      } else
       if (response.statusCode == 200) {
         return DeleteTeamMemberResponse.fromJson(jsonResponse);
       } else {

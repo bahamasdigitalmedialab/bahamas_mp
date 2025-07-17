@@ -1,8 +1,11 @@
+import 'dart:developer';
+
 import 'package:bahamas_connect/core/routes/route_manager.dart';
 import 'package:bahamas_connect/core/services/local/local_service.dart';
 import 'package:bahamas_connect/core/utils/app_provider.dart';
 import 'package:country_code_picker/country_code_picker.dart';
 import 'package:firebase_core/firebase_core.dart';
+import 'package:firebase_messaging/firebase_messaging.dart';
 // import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -11,7 +14,9 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:media_kit/media_kit.dart';
 import 'package:provider/provider.dart';
 import 'core/routes/routes.dart';
+import 'core/services/local/local_config.dart';
 import 'core/services/local/shared_prefrences.dart';
+import 'core/services/network/notification_services.dart';
 import 'core/utils/app_colors.dart';
 import 'firebase_options.dart';
 
@@ -73,13 +78,11 @@ Future<void> main() async {
   initStartUpServices();
   // ✅ Initialize media_kit before running the app
   MediaKit.ensureInitialized();
-  try {
-    await Firebase.initializeApp(
-      options: DefaultFirebaseOptions.currentPlatform,
-    );
-  } catch (e) {
-    print("error=>$e");
-  }
+  // try {
+  //
+  // } catch (e) {
+  //   print("error=>$e");
+  // }
 
   // FirebaseMessaging messaging = FirebaseMessaging.instance;
 
@@ -103,8 +106,17 @@ Future<void> main() async {
   //       debug: true // optional: show logs in console
   //   );
   sp = await SpUtil.getInstance();
+  await Firebase.initializeApp(
+    options: DefaultFirebaseOptions.currentPlatform,
+  );
+  FirebaseMessaging messaging = FirebaseMessaging.instance;
+  await messaging.requestPermission(alert: true, badge: true, sound: true);
+  await NotificationService.instance.registerNotification();
+  String? token = await messaging.getToken();
+  log("fcmToken ==> $token");
+  sp?.putString(LocalConfig.fcmToken, token ?? '');
   // String? token = await messaging.getToken();
-  // print("fcmToken ==> $token");dass
+  // print("fcmToken ==> $token");
   //
   // sp?.putString(LocalConfig.fcmToken, token ?? "");
   // final token1 = sp?.getString(LocalConfig.fcmToken);

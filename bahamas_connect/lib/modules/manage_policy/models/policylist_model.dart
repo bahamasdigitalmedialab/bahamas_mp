@@ -99,7 +99,7 @@ class PolicyItem {
   final String title;
   final String constituencyId;
   final String content;
-  final String? attachment;
+  final dynamic attachment;
   final List<String> categoryTags;
   final String status;
   final bool isActive;

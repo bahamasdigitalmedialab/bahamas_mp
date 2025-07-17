@@ -28,6 +28,7 @@ class _PollsAndSurveysScreenState extends State<PollsAndSurveysScreen> with Tick
       final pollsSurveys = Provider.of<PollsAndSurveysProvider>(context ,listen: false);
       pollsSurveys.fetchPolls();
       pollsSurveys.fetchSurveys();
+      pollsSurveys.updateQueType('All');
     },);
     super.initState();
   }

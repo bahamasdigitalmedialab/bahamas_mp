@@ -27,21 +27,17 @@ class NotificationProvider with ChangeNotifier {
     notifyListeners();
   }
   Future<void> fetchNotifications() async {
-setLoading(true);
-
+    setLoading(true);
     final response = await NotificationRepo().NotificationList();
-
-
-
     if (response != null && response.status == 200) {
       setLoading(false);
       _notificationGroups = response.data.docs;
       log("Successfully Fetch Notification List Response Result => ${response.status} & Response Status => ${response.statusText}");
     } else {
+      log("this is response ${response?.status}");
        setLoading(false);
       _notificationGroups = [];
     }
-
     notifyListeners();
   }
   Future<void> readNotification({String? notificationId = ""}) async {
@@ -93,6 +89,7 @@ setLoading(true);
     if (response != null && response.status == 200) {
       setLoading(false);
       Utils.greentoastMessage(response.message ??"Notification Deleted Read Successfully");
+      fetchNotifications();
       log("Successfully Read All Notification => Response Result => ${response.status} & Response Status => ${response.statusText}");
     } else {
        setLoading(false);

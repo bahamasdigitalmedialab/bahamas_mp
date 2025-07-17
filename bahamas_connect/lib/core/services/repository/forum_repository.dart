@@ -1,18 +1,50 @@
 import 'dart:convert';
 import 'dart:developer';
-
+import 'package:flutter/material.dart';
 import 'package:bahamas_connect/core/services/remote/thread_response.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../../main.dart';
 import '../../../modules/access_forums/models/forum_model.dart';
 import '../../../modules/access_forums/models/thread_list_model.dart';
 import '../../../modules/access_forums/models/thread_with_comment_model.dart';
+import '../../routes/routes.dart';
 import '../../utils/api_constants.dart';
 import '../../utils/utils.dart';
 import '../local/local_config.dart';
+import '../network/networkapiServices.dart';
 
 class ForumRepository {
+
+  Future<ResponseHelper?> createThread(dynamic data) async {
+    final url = BhamasaApiConstant.editThread;
+
+    // final Map<String, dynamic>data = {
+    //   "content": commentId
+    // };
+    final sp = await SharedPreferences.getInstance();
+    final token = sp.getString(LocalConfig.token);
+
+
+
+    final headers = {
+      "Content-Type": "application/json",
+      "Authorization": "Bearer $token",
+    };
+    try {
+      ResponseHelper? response = await NetworkApiService().getPostApiResponse(url,
+          data,headers, showMessage: false);
+      return response;
+    } catch (e) {
+      print("error ocrurred while creating Thread $e");
+      return ResponseHelper(null, "failed", token, "100");
+      // rethrow;
+    }
+  }
+
+
+
   Future<ForumModel?> fetchForumList({int page = 1}) async {
     final url = Uri.parse(BhamasaApiConstant.accessFormList);
 
@@ -32,7 +64,16 @@ class ForumRepository {
     try {
       final response = await http.get(url, headers: headers);
       final jsonResponse = jsonDecode(response.body);
-
+      final message = jsonResponse["message"];
+      if (message == "ACCOUNT_INACTIVE") {
+        Utils.toastMessage("Incative Account - Please Login Again");
+        Navigator.pushNamedAndRemoveUntil(
+          navKey.currentContext!,
+          AppRoutes.signin,
+              (route) => false,
+        );
+        // Return early if needed
+      } else
       if (response.statusCode == 200 && jsonResponse['status'] == 200) {
         return ForumModel.fromJson(jsonResponse);
       } else {
@@ -67,7 +108,16 @@ class ForumRepository {
     try {
       final response = await http.get(url, headers: headers);
       final jsonResponse = jsonDecode(response.body);
-
+      final message = jsonResponse["message"];
+      if (message == "ACCOUNT_INACTIVE") {
+        Utils.toastMessage("Incative Account - Please Login Again");
+        Navigator.pushNamedAndRemoveUntil(
+          navKey.currentContext!,
+          AppRoutes.signin,
+              (route) => false,
+        );
+        // Return early if needed
+      } else
       if (response.statusCode == 200 && jsonResponse['status'] == 200) {
         return ThreadModel.fromJson(jsonResponse);
       } else {
@@ -102,7 +152,16 @@ class ForumRepository {
     try {
       final response = await http.get(url, headers: headers);
       final jsonResponse = jsonDecode(response.body);
-
+      final message = jsonResponse["message"];
+      if (message == "ACCOUNT_INACTIVE") {
+        Utils.toastMessage("Incative Account - Please Login Again");
+        Navigator.pushNamedAndRemoveUntil(
+          navKey.currentContext!,
+          AppRoutes.signin,
+              (route) => false,
+        );
+        // Return early if needed
+      } else
       if (response.statusCode == 200 && jsonResponse['status'] == 200) {
         return ThreadListModel.fromJson(jsonResponse);
       } else {
@@ -137,16 +196,28 @@ class ForumRepository {
     try {
       final response = await http.get(url, headers: headers);
       final jsonResponse = jsonDecode(response.body);
-
+      final message = jsonResponse["message"];
+      if (message == "ACCOUNT_INACTIVE") {
+        Utils.toastMessage("Incative Account - Please Login Again");
+        Navigator.pushNamedAndRemoveUntil(
+          navKey.currentContext!,
+          AppRoutes.signin,
+              (route) => false,
+        );
+        // Return early if needed
+      } else
       if (response.statusCode == 200 && jsonResponse['status'] == 200) {
+        log("${response.statusCode} <== statusCode , ${jsonResponse['status']} ");
+
         return ThreadWithCommentModel.fromJson(jsonResponse);
       } else {
-        Utils.toastMessage(
-            jsonResponse['message'] ?? "Failed to load thread details");
+        // Utils.toastMessage(
+        //     jsonResponse['message'] ?? "Failed to load thread details");
         return null;
       }
-    } catch (e) {
+    } catch (e, stacked) {
       print("Error fetching thread with comments: $e");
+      print("Error fetching thread with comments: $stacked");
       Utils.toastMessage("An error occurred while loading thread details");
       return null;
     }
@@ -181,7 +252,16 @@ class ForumRepository {
         body: jsonEncode(data),
       );
       final jsonResponse = jsonDecode(response.body);
-
+      final message = jsonResponse["message"];
+      if (message == "ACCOUNT_INACTIVE") {
+        Utils.toastMessage("Incative Account - Please Login Again");
+        Navigator.pushNamedAndRemoveUntil(
+          navKey.currentContext!,
+          AppRoutes.signin,
+              (route) => false,
+        );
+        // Return early if needed
+      } else
       if (response.statusCode == 200 ||
           jsonResponse['status'] == 200 ||
           jsonResponse['status'] == 201) {
@@ -224,7 +304,16 @@ class ForumRepository {
         headers: headers,
       );
       final jsonResponse = jsonDecode(response.body);
-
+      final message = jsonResponse["message"];
+      if (message == "ACCOUNT_INACTIVE") {
+        Utils.toastMessage("Incative Account - Please Login Again");
+        Navigator.pushNamedAndRemoveUntil(
+          navKey.currentContext!,
+          AppRoutes.signin,
+              (route) => false,
+        );
+        // Return early if needed
+      } else
       if (response.statusCode == 200 && jsonResponse['status'] == 200) {
         return ThreadResponse.fromJson(jsonResponse);
       } else {
@@ -263,7 +352,16 @@ class ForumRepository {
       final response =
           await http.post(url, headers: headers, body: jsonEncode(data));
       final jsonResponse = jsonDecode(response.body);
-
+      final message = jsonResponse["message"];
+      if (message == "ACCOUNT_INACTIVE") {
+        Utils.toastMessage("Incative Account - Please Login Again");
+        Navigator.pushNamedAndRemoveUntil(
+          navKey.currentContext!,
+          AppRoutes.signin,
+              (route) => false,
+        );
+        // Return early if needed
+      } else
       if (response.statusCode == 200 && jsonResponse['status'] == 200) {
         return ThreadResponse.fromJson(jsonResponse);
       } else {
@@ -303,7 +401,16 @@ class ForumRepository {
         body: jsonEncode(data),
       );
       final jsonResponse = jsonDecode(response.body);
-
+      final message = jsonResponse["message"];
+      if (message == "ACCOUNT_INACTIVE") {
+        Utils.toastMessage("Incative Account - Please Login Again");
+        Navigator.pushNamedAndRemoveUntil(
+          navKey.currentContext!,
+          AppRoutes.signin,
+              (route) => false,
+        );
+        // Return early if needed
+      } else
       if (response.statusCode == 200 && jsonResponse['status'] == 200) {
         return ThreadResponse.fromJson(jsonResponse);
       } else {
@@ -342,7 +449,16 @@ class ForumRepository {
         headers: headers,
       );
       final jsonResponse = jsonDecode(response.body);
-
+      final message = jsonResponse["message"];
+      if (message == "ACCOUNT_INACTIVE") {
+        Utils.toastMessage("Incative Account - Please Login Again");
+        Navigator.pushNamedAndRemoveUntil(
+          navKey.currentContext!,
+          AppRoutes.signin,
+              (route) => false,
+        );
+        // Return early if needed
+      } else
       if (response.statusCode == 200 && jsonResponse['status'] == 200) {
         return ThreadResponse.fromJson(jsonResponse);
       } else {

@@ -1,3 +1,5 @@
+import 'dart:developer';
+
 import 'package:bahamas_connect/components/bahamas_button.dart';
 import 'package:bahamas_connect/components/bahamas_text_widget.dart';
 import 'package:bahamas_connect/components/sizes_box.dart';
@@ -10,7 +12,9 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:pinput/pinput.dart';
 import 'package:provider/provider.dart';
 
+import '../../../core/services/local/local_config.dart';
 import '../../../core/utils/app_colors.dart';
+import '../../../main.dart';
 
 class VerifyOtpScreen extends StatefulWidget {
   const VerifyOtpScreen({super.key});
@@ -28,6 +32,9 @@ class _VerifyOtpScreenState extends State<VerifyOtpScreen> {
       final authProvider =
           Provider.of<AuthenticationProvider>(context, listen: false);
       authProvider.otpController.clear();
+     final imageurl=  sp?.getString(LocalConfig.uploadGovernmentID);
+
+      log("this is uploaded image in verify otp screen $imageurl");
       Provider.of<AuthenticationProvider>(context, listen: false).initTimer();
     });
     super.initState();

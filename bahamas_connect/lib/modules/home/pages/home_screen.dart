@@ -32,11 +32,9 @@ import '../../notification/providers/notification_provider.dart';
 class HomeScreen extends StatefulWidget {
   const HomeScreen({required this.location, super.key});
   final String location;
-
   @override
   State<HomeScreen> createState() => _HomeScreenState();
 }
-
 class _HomeScreenState extends State<HomeScreen> {
   final GlobalKey<ScaffoldState> _key = GlobalKey();
   final userId = sp?.getString("userId");
@@ -60,14 +58,27 @@ class _HomeScreenState extends State<HomeScreen> {
     //   // final authProvider = context.read<AuthenticationProvider>();
     //
     // });
-    WidgetsBinding.instance.addPostFrameCallback((_) async {
-      final provider =
-          Provider.of<NotificationProvider>(context, listen: false);
-      provider.fetchNotifications();
-    });
+    // WidgetsBinding.instance.addPostFrameCallback((_) async {
+    //   final provider =
+    //       Provider.of<NotificationProvider>(context, listen: false);
+    //   var role = sp?.getStringList(LocalConfig.roles);
+    //  if( role!.contains("Manage Notificatons")){
+    //    provider.fetchNotifications();
+    //  }
+    // });
     super.initState();
   }
+  String getRoleStatus() {
+    final roles = sp?.getStringList(LocalConfig.roles);
+    final hasA = roles!.contains("Forum Manager");
+    final hasB = roles.contains("Message Access");
 
+    if (hasA && hasB) return "Forums & Notifications";
+    if (hasA) return "Forums";
+    if (hasB) return "Notifications";
+
+    return ""; // or return "none";
+  }
   @override
   Widget build(BuildContext context) {
     final provider = context.watch<NotificationProvider>();
@@ -167,25 +178,28 @@ class _HomeScreenState extends State<HomeScreen> {
                 final profile = profileProvider.profile?.data;
                 return ListTile(
                   contentPadding: EdgeInsets.zero,
-                  leading: ClipRRect(
-                    borderRadius: BorderRadius.circular(100),
-                    child: Image.network(
-                      profile?.image ?? "",
-                      height: 50,
-                      width: 50,
-                      fit: BoxFit.cover,
-                      errorBuilder: (context, error, stackTrace) {
-                        return Container(
-                          height: 50,
-                          width: 50,
-                          color: Color(0xffEAF7FB),
-                          child: Icon(
-                            Icons.person,
-                            size: 25,
-                            color: AppColors.primary,
-                          ),
-                        );
-                      },
+                  leading: GestureDetector(
+                    onTap: () => Navigator.pushNamed(context, AppRoutes.myProfileScreen),
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(100),
+                      child: Image.network(
+                        profile?.image ?? "",
+                        height: 50,
+                        width: 50,
+                        fit: BoxFit.cover,
+                        errorBuilder: (context, error, stackTrace) {
+                          return Container(
+                            height: 50,
+                            width: 50,
+                            color: Color(0xffEAF7FB),
+                            child: Icon(
+                              Icons.person,
+                              size: 25,
+                              color: AppColors.primary,
+                            ),
+                          );
+                        },
+                      ),
                     ),
                   ),
                   title: Row(
@@ -200,7 +214,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       ),
                     ],
                   ),
-                  subtitle: Row(
+                  subtitle:widget.location.isEmpty ? SizedBox.shrink(): Row(
                     mainAxisAlignment: MainAxisAlignment.start,
                     children: [
                       Icon(
@@ -272,10 +286,6 @@ class _HomeScreenState extends State<HomeScreen> {
         body: Consumer<HomeProvider>(builder: (context, homeProvider, child) {
           final homedata = homeProvider.homeData?.data;
           var role = sp?.getStringList(LocalConfig.roles);
-
-          // final List<dynamic>? roles = sp?.getStringList(LocalConfig.roles);
-          // log(homedata?.activeForum.toString() ?? "null value returns");
-          log('this is home Data ==> $homedata');
           bool hasTodayEvents = homedata?.todayEventList != null &&
               homedata!.todayEventList!.isNotEmpty;
           return homeProvider.isLoading
@@ -300,8 +310,11 @@ class _HomeScreenState extends State<HomeScreen> {
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
+                                  if(role!.contains("Manage Events & Projects"))
                                   HorizontalDatePicker(),
                                   // hSizedBox2,
+                                  if(role.contains("Manage Events & Projects"))
+
                                   hasTodayEvents
                                       ? Column(
                                           children: [
@@ -753,7 +766,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                   hSizedBox2,
                                   // Forums & Notifications
                                   BahamasTextWidget(
-                                    text: "Forums & Notifications",
+                                    text:getRoleStatus(),
                                     textAlign: TextAlign.left,
                                     fontSize: 13,
                                     fontWeight: FontWeight.w700,
@@ -761,10 +774,11 @@ class _HomeScreenState extends State<HomeScreen> {
                                   hSizedBox1,
                                   Row(
                                     children: [
+                                      if(role.contains("Forum Manager"))
                                       Expanded(
                                         child: InkWell(
                                           onTap: () {
-                                            role!.contains("Forum Manager")
+                                            role.contains("Forum Manager")
                                                 ? Navigator.pushNamed(context,
                                                     AppRoutes.accessForums)
                                                 : Utils.toastMessage(
@@ -778,9 +792,11 @@ class _HomeScreenState extends State<HomeScreen> {
                                                   AppAssets.activeForumsIcon),
                                         ),
                                       ),
+                                      if(role.contains("Forum Manager"))
                                       const SizedBox(
                                         width: 15,
                                       ),
+                                      if(role.contains("Message Access"))
                                       Expanded(
                                         child: InkWell(
                                           onTap: () {
@@ -788,121 +804,139 @@ class _HomeScreenState extends State<HomeScreen> {
                                                 Provider.of<DashboardProvider>(
                                                     context,
                                                     listen: false);
-                                            role!.contains('Message Access')
+                                            role.contains('Message Access')
                                                 ? dashboardProvider
                                                     .setSelectedIndex(2)
                                                 : Utils.greentoastMessage(
                                                     "Login To Access Messages");
                                           },
-                                          child: forumsNotifications(
-                                              title: "Unread Messages",
-                                              numbers:
-                                                  "${chatProvider.totalUnreadMessages}",
-                                              image: AppAssets.messagesIcon),
+                                          child: StreamBuilder(
+                                            stream: chatProvider.getUserUnreadCountStream(userId),
+                                            builder: (context, snapshot) {
+                                              return forumsNotifications(
+                                                  title: "Unread Messages",
+                                                  numbers: "${snapshot.data ?? 0}",
+                                                  // numbers:
+                                                  //     "${chatProvider.totalUnreadMessages}",
+                                                  image: AppAssets.messagesIcon);
+                                            }
+                                          ),
                                         ),
                                       ),
                                     ],
                                   ),
-                                  hSizedBox2, // Manage MP Team
-                                  BahamasTextWidget(
-                                    text: "Manage MP Team",
-                                    textAlign: TextAlign.left,
-                                    fontSize: 13,
-                                    fontWeight: FontWeight.w700,
-                                  ),
-                                  hSizedBox1,
-
-                                  GestureDetector(
-                                    onTap: () {
-                                      final dashboardProvider =
-                                          Provider.of<DashboardProvider>(
-                                              context,
-                                              listen: false);
-                                      role!.contains("Team Manager")
-                                          ? dashboardProvider
-                                              .setSelectedIndex(1)
-                                          : Utils.greentoastMessage(
-                                              "Login to Access");
-                                    },
-                                    child: Container(
-                                      width: w,
-                                      padding: EdgeInsets.only(
-                                          left: 15,
-                                          right: 15,
-                                          top: 15,
-                                          bottom: 30),
-                                      decoration: BoxDecoration(
-                                        borderRadius: BorderRadius.circular(10),
-                                        color: Colors.white,
-                                        boxShadow: [
-                                          BoxShadow(
-                                              blurRadius: 4,
-                                              color: AppColors.shadow)
-                                        ],
+                                  if(role.contains("Team Manager"))
+                                  Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      hSizedBox2, // Manage MP Team
+                                      BahamasTextWidget(
+                                        text: "Manage MP Team",
+                                        textAlign: TextAlign.left,
+                                        fontSize: 13,
+                                        fontWeight: FontWeight.w700,
                                       ),
-                                      child: Row(
-                                        mainAxisAlignment:
-                                            MainAxisAlignment.spaceBetween,
-                                        children: [
-                                          Column(
-                                            crossAxisAlignment:
-                                                CrossAxisAlignment.start,
+                                      hSizedBox1,
+
+                                      GestureDetector(
+                                        onTap: () {
+                                          final dashboardProvider =
+                                              Provider.of<DashboardProvider>(
+                                                  context,
+                                                  listen: false);
+                                          role.contains("Team Manager")
+                                              ? dashboardProvider
+                                                  .setSelectedIndex(1)
+                                              : Utils.greentoastMessage(
+                                                  "Login to Access");
+                                        },
+                                        child: Container(
+                                          width: w,
+                                          padding: EdgeInsets.only(
+                                              left: 15,
+                                              right: 15,
+                                              top: 15,
+                                              bottom: 30),
+                                          decoration: BoxDecoration(
+                                            borderRadius: BorderRadius.circular(10),
+                                            color: Colors.white,
+                                            boxShadow: [
+                                              BoxShadow(
+                                                  blurRadius: 4,
+                                                  color: AppColors.shadow)
+                                            ],
+                                          ),
+                                          child: Row(
+                                            mainAxisAlignment:
+                                                MainAxisAlignment.spaceBetween,
                                             children: [
-                                              Text(
-                                                "Total MP Team",
-                                                style: GoogleFonts.nunitoSans(
-                                                    fontSize: 16,
-                                                    fontWeight: FontWeight.w600,
-                                                    color: AppColors.blackBlue),
+                                              Column(
+                                                crossAxisAlignment:
+                                                    CrossAxisAlignment.start,
+                                                children: [
+                                                  Text(
+                                                    "Total MP Team",
+                                                    style: GoogleFonts.nunitoSans(
+                                                        fontSize: 16,
+                                                        fontWeight: FontWeight.w600,
+                                                        color: AppColors.blackBlue),
+                                                  ),
+                                                  Text(
+                                                    "${homedata.totalMPTeam ?? 0}",
+                                                    style: GoogleFonts.nunitoSans(
+                                                        fontSize: 28,
+                                                        fontWeight: FontWeight.w900,
+                                                        color: AppColors.primary),
+                                                  )
+                                                ],
                                               ),
-                                              Text(
-                                                "${homedata.totalMPTeam ?? 0}",
-                                                style: GoogleFonts.nunitoSans(
-                                                    fontSize: 28,
-                                                    fontWeight: FontWeight.w900,
-                                                    color: AppColors.primary),
+                                              Container(
+                                                height: 60,
+                                                width: 60,
+                                                padding: EdgeInsets.all(15),
+                                                decoration: BoxDecoration(
+                                                  shape: BoxShape.circle,
+                                                  color: AppColors.secondaryLight,
+                                                ),
+                                                child: Image.asset(
+                                                    AppAssets.mpTeamIcon),
                                               )
                                             ],
                                           ),
-                                          Container(
-                                            height: 60,
-                                            width: 60,
-                                            padding: EdgeInsets.all(15),
-                                            decoration: BoxDecoration(
-                                              shape: BoxShape.circle,
-                                              color: AppColors.secondaryLight,
-                                            ),
-                                            child: Image.asset(
-                                                AppAssets.mpTeamIcon),
-                                          )
-                                        ],
+                                        ),
                                       ),
-                                    ),
+                                    ],
                                   ),
                                   hSizedBox1,
-                                  BahamasTextWidget(
+                                  if(role.contains("Issue Manager"))
+                                  Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [    BahamasTextWidget(
                                     text: "Last 2 Recent Reported",
                                     textAlign: TextAlign.left,
                                     fontSize: 13,
                                     fontWeight: FontWeight.w700,
                                   ),
-                                  hSizedBox1,
+                                    hSizedBox1,
 
-                                  if (homedata?.recentTwoReport?.isNotEmpty ??
-                                      true)
-                                    Column(
-                                        children: homedata.recentTwoReport!
-                                            .map(
-                                              (e) => IssuesReportedWidget(
-                                                status: e?.status ?? "N/a",
-                                                title: e.title ?? "N/a",
-                                                id: e.id ?? "N/a",
-                                                issueId: e.titleid ?? "N/a",
-                                                dateTime: changeDateFormatDHA(
-                                                    e.dateReported),
-                                              ),
-                                            )
-                                            .toList()),
+                                    if (homedata.recentTwoReport?.isNotEmpty ??
+                                        true)
+                                      Column(
+                                          children: homedata.recentTwoReport!
+                                              .map(
+                                                (e) => IssuesReportedWidget(
+                                              status: e?.status ?? "N/a",
+                                              title: e.title ?? "N/a",
+                                              id: e.id ?? "N/a",
+                                              issueId: e.titleid ?? "N/a",
+                                              dateTime: changeDateFormatDHA(
+                                                  e.dateReported),
+                                            ),
+                                          )
+                                              .toList()),
+                                    if (homedata.recentTwoReport?.isEmpty ?? true)
+                                      SizedBox.shrink(),],),
+
                                   // ListView.builder(itemCount : homedata.recentTwoReport?.length,
                                   //   shrinkWrap: true,
                                   //   physics: NeverScrollableScrollPhysics(),
@@ -915,8 +949,6 @@ class _HomeScreenState extends State<HomeScreen> {
                                   //       id: report?.id ?? "N/a",
                                   //       issueId: report?.titleid ?? "N/a",dateTime: formatedReportedDate,);
                                   //   },),
-                                  if (homedata.recentTwoReport?.isEmpty ?? true)
-                                    SizedBox.shrink(),
                                   // Container( padding: const EdgeInsets.symmetric(vertical: 12),
                                   //   decoration: BoxDecoration(
                                   //     color: Colors.white,

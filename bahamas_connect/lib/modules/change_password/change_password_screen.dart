@@ -27,30 +27,33 @@ class ChangePasswordScreen extends StatelessWidget {
           child: Consumer<ChangePasswordProvider>(
             builder: (BuildContext context, controller, Widget? child) {
               return Form(
+                autovalidateMode: AutovalidateMode.disabled,
+
                 key: _formKey,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     BahamasTextFormField(
+                      autoValidateMode: AutovalidateMode.disabled,
                       label: "Current Password",
                       hintText: "Current Password",
                       //  inputFormatters: [LengthLimitingTextInputFormatter(15)],
                       isPassword: true,
-                      validator: (value) {
-                        RegExp regex = RegExp(
-                            r'^(?=.*?[A-Z])(?=.*?[a-z])(?=.*?[0-9])(?=.*[\W_]).{8,}$');
-                        if (value == null) {
-                          return null;
-                        } else if (value.isEmpty) {
-                          return 'Please enter password';
-                        } else {
-                          if (!regex.hasMatch(value)) {
-                            return 'Password must contain at least 1 upper case, 1 lower case, 1 special character, 1 number and of minimum 8 Character';
-                          } else {
-                            return null;
-                          }
-                        }
-                      },
+                      // validator: (value) {
+                      //   RegExp regex = RegExp(
+                      //       r'^(?=.*?[A-Z])(?=.*?[a-z])(?=.*?[0-9])(?=.*[\W_]).{8,}$');
+                      //   if (value == null) {
+                      //     return null;
+                      //   } else if (value.isEmpty) {
+                      //     return 'Please enter password';
+                      //   } else {
+                      //     if (!regex.hasMatch(value)) {
+                      //       return 'Password must contain at least 1 upper case, 1 lower case, 1 special character, 1 number and of minimum 8 Character';
+                      //     } else {
+                      //       return null;
+                      //     }
+                      //   }
+                      // },
                       obscureText: controller.isCurrentPassStatus,
                       onVisibilityIconTap: () {
                         controller.changeCurrentPassStatus();
@@ -87,22 +90,22 @@ class ChangePasswordScreen extends StatelessWidget {
                     BahamasTextFormField(
                       label: "Re-Enter New Password",
                       hintText: "Re-Enter Password",
-
-                      validator: (value) {
-                        RegExp regex = RegExp(
-                            r'^(?=.*?[A-Z])(?=.*?[a-z])(?=.*?[0-9])(?=.*[\W_]).{8,}$');
-                        if (value == null) {
-                          return null;
-                        } else if (value.isEmpty) {
-                          return 'Please enter password';
-                        } else {
-                          if (!regex.hasMatch(value)) {
-                            return 'Password must contain at least 1 upper case, 1 lower case, 1 special character, 1 number and of minimum 8 Character';
-                          } else {
-                            return null;
-                          }
-                        }
-                      },
+                      //
+                      // validator: (value) {
+                      //   RegExp regex = RegExp(
+                      //       r'^(?=.*?[A-Z])(?=.*?[a-z])(?=.*?[0-9])(?=.*[\W_]).{8,}$');
+                      //   if (value == null) {
+                      //     return null;
+                      //   } else if (value.isEmpty) {
+                      //     return 'Please enter password';
+                      //   } else {
+                      //     if (!regex.hasMatch(value)) {
+                      //       return 'Password must contain at least 1 upper case, 1 lower case, 1 special character, 1 number and of minimum 8 Character';
+                      //     } else {
+                      //       return null;
+                      //     }
+                      //   }
+                      // },
                       //  inputFormatters: [LengthLimitingTextInputFormatter(15)],
                       isPassword: true,
                       // isValidator: false,

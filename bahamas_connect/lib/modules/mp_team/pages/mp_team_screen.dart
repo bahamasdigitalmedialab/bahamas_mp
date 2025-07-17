@@ -33,9 +33,10 @@ class _MPTeamScreenState extends State<MPTeamScreen> {
 
     // TODO: implement initState
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      context.read<MpTeamProvider>().fetchMpTeam();
+      final roles = sp?.getStringList(LocalConfig.roles);
+      roles!.contains("Team Manager") ? 
+      context.read<MpTeamProvider>().fetchMpTeam() : null;
       final mpTeamProvider = context.read<MpTeamProvider>();
-
       mpTeamProvider.clearController();
       // mpTeamProvider.nameController.clear();
       // mpTeamProvider.roleController.clear();
@@ -118,7 +119,7 @@ class _MPTeamScreenState extends State<MPTeamScreen> {
                 ],
               )),
         ),
-        body:  Column(mainAxisAlignment: MainAxisAlignment.center,
+        body:  role!.contains("Team Manager") ? Column(mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Container(
               margin: EdgeInsets.symmetric(vertical: 10),
@@ -153,7 +154,9 @@ class _MPTeamScreenState extends State<MPTeamScreen> {
 
                     return RefreshIndicator(
                       onRefresh: () async {
-                        await mpTeamProvider.fetchMpTeam();
+                        role!.contains("Team Manager") ?
+                        mpTeamProvider.fetchMpTeam() : Utils.toastMessage("Your Are Not Authorized");
+
                       },
                       child: ListView.builder(
 
@@ -275,7 +278,7 @@ class _MPTeamScreenState extends State<MPTeamScreen> {
               ),
             ),
           ],
-        ),
+        ) : Center(child: BahamasTextWidget(text: "You Are Not Authorized To Manage Team Member"),),
       ),
     );
   }

@@ -5,12 +5,14 @@ import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:bahamas_connect/core/services/repository/auth_repository.dart';
 
+import '../../../main.dart';
 import '../../../modules/manage_policy/models/policydetail_model.dart';
 import '../../../modules/manage_policy/models/policylist_model.dart';
+import '../../routes/routes.dart';
 import '../../utils/api_constants.dart';
 import '../../utils/utils.dart';
 import '../local/local_config.dart';
-
+import 'package:flutter/material.dart';
 
 class PolicyRepo {
 
@@ -34,6 +36,16 @@ class PolicyRepo {
       final response = await http.get(url, headers: headers );
       final jsonResponse = jsonDecode(response.body);
 log("response status code in repo ==> ${response.statusCode}");
+      final message = jsonResponse["message"];
+      if (message == "ACCOUNT_INACTIVE") {
+        Utils.toastMessage("Incative Account - Please Login Again");
+        Navigator.pushNamedAndRemoveUntil(
+          navKey.currentContext!,
+          AppRoutes.signin,
+              (route) => false,
+        );
+        // Return early if needed
+      } else
       if (response.statusCode == 200 && jsonResponse['message'] == "List") {
         log("fetch policy List ==>  ${jsonResponse["data"]}");
         return PolicyListModel.fromJson(jsonResponse);
@@ -69,6 +81,16 @@ log("response status code in repo ==> ${response.statusCode}");
       final response = await http.get(url, headers: headers );
       final jsonResponse = jsonDecode(response.body);
 log("response status code in repo ==> ${response.statusCode}");
+      final message = jsonResponse["message"];
+      if (message == "ACCOUNT_INACTIVE") {
+        Utils.toastMessage("Incative Account - Please Login Again");
+        Navigator.pushNamedAndRemoveUntil(
+          navKey.currentContext!,
+          AppRoutes.signin,
+              (route) => false,
+        );
+        // Return early if needed
+      } else
       if (response.statusCode == 200 && jsonResponse['statusText'] == "SUCCESS") {
         log("fetch policy List ==>  ${jsonResponse["data"]}");
         return PolicyDetailModel.fromJson(jsonResponse);
@@ -106,6 +128,16 @@ log("response status code in repo ==> ${response.statusCode}");
       final response = await http.put(url, headers: headers );
       final jsonResponse = jsonDecode(response.body);
 log("response status code in repo ==> ${response.statusCode}");
+      final message = jsonResponse["message"];
+      if (message == "ACCOUNT_INACTIVE") {
+        Utils.toastMessage("Incative Account - Please Login Again");
+        Navigator.pushNamedAndRemoveUntil(
+          navKey.currentContext!,
+          AppRoutes.signin,
+              (route) => false,
+        );
+        // Return early if needed
+      } else
       if (response.statusCode == 200 && jsonResponse['statusText'] == "SUCCESS") {
         log("fetch policy List ==>  ${jsonResponse["data"]}");
         return PolicyListModel.fromJson(jsonResponse);
@@ -142,6 +174,16 @@ log("response status code in repo ==> ${response.statusCode}");
       final response = await http.post(url, headers: headers , body: jsonEncode(data));
       final jsonResponse = jsonDecode(response.body);
 log("response status code in repo ==> ${response.statusCode}");
+      final message = jsonResponse["message"];
+      if (message == "ACCOUNT_INACTIVE") {
+        Utils.toastMessage("Incative Account - Please Login Again");
+        Navigator.pushNamedAndRemoveUntil(
+          navKey.currentContext!,
+          AppRoutes.signin,
+              (route) => false,
+        );
+        // Return early if needed
+      } else
       if (response.statusCode == 200 && jsonResponse['message'] == "Policy created successfully") {
 
         return ApiResponse.fromJson(jsonResponse);
@@ -177,6 +219,16 @@ log("response status code in repo ==> ${response.statusCode}");
       final response = await http.post(url, headers: headers , body: jsonEncode(data));
       final jsonResponse = jsonDecode(response.body);
 log("response status code in repo ==> ${response.statusCode}");
+      final message = jsonResponse["message"];
+      if (message == "ACCOUNT_INACTIVE") {
+        Utils.toastMessage("Incative Account - Please Login Again");
+        Navigator.pushNamedAndRemoveUntil(
+          navKey.currentContext!,
+          AppRoutes.signin,
+              (route) => false,
+        );
+        // Return early if needed
+      } else
       if (response.statusCode == 200 && jsonResponse['message'] == "Policy updated successfully") {
 
         return ApiResponse.fromJson(jsonResponse);

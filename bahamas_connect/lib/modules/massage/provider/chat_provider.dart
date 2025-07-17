@@ -254,6 +254,25 @@ class ChatProvider with ChangeNotifier {
   Future<void> markMessagesAsRead(String chatId, String currentUserId) async {
     await _service.markMessagesAsRead(chatId, currentUserId);
   }
+  Future<void> updateUserStatus(bool isLogin) async {
+    await _service.updateUserStatus(isLogin);
+  }
+
+  Stream<int> getUserUnreadCountStream(String currentUser) {
+    return FirebaseFirestore.instance
+        .collection('chats')
+        .where('participants', arrayContains: currentUser)
+        .snapshots()
+        .map((snapshot) {
+      int total = 0;
+      for (var doc in snapshot.docs) {
+        final data = doc.data();
+        final count = (data['perUserUnreadCount'] ?? {})[currentUser];
+        total += int.tryParse(count?.toString() ?? '0') ?? 0;
+      }
+      return total;
+    });
+  }
 
   getUserUnreadCount(String currentUser) async {
     var users = await FirebaseFirestore.instance.collection('users').get();

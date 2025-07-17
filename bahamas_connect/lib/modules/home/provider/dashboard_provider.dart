@@ -1,10 +1,28 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/services/local/local_config.dart';
+import '../../../core/utils/utils.dart';
+import '../../../main.dart';
+
 class DashboardProvider extends ChangeNotifier {
   int selectedIndex = 0;
   void onItemTapped(int index) {
+    final roles = sp?.getStringList(LocalConfig.roles);
+
+    if(index == 0){
+      selectedIndex = index;
+      notifyListeners();
+    }else if(index ==1 && roles!.contains("Team Manager")) {
+      selectedIndex = index;
+    notifyListeners();
+    }else if (index ==2 && roles!.contains("Message Access")){
     selectedIndex = index;
     notifyListeners();
+    }else {
+      Utils.toastMessage("You Are Not Authorized");
+    // selectedIndex = index;
+    // notifyListeners();
+    }
   }
 setSelectedIndex(int value){
     selectedIndex = value;

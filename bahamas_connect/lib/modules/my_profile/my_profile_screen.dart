@@ -70,6 +70,7 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
   @override
   Widget build(BuildContext context) {
     final controller = context.read<ProfileProvider>();
+    controller.countryCodeController.text = controller.countryCode.isEmpty ? "+1242" :  controller.countryCode;
     return Scaffold(
       appBar: CommonAppbar(title: "My Profile"),
       body: SingleChildScrollView(
@@ -257,6 +258,7 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
                       inputFormatters: [LengthLimitingTextInputFormatter(15)],
                     ),
                     BahamasTextFormField(
+                      autoValidateMode: AutovalidateMode.disabled,
                       controller: profileProvider.bioController,
                       label: "Bio",
                       hintText: "Enter Your Bio .....",
@@ -269,6 +271,7 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
                         text: "Mobile Number",
                         color: AppColors.blackBlue,
                         fontSize: 14.sp,
+
                         fontWeight: FontWeight.w600),
                     SizedBox(height: 10.h),
                     Row(
@@ -290,7 +293,7 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
                             child: CountryCodePicker(
                               padding: EdgeInsets.zero,
                               margin: EdgeInsets.only(right: 5.w),
-                              initialSelection: profileProvider.countryCode,
+                              initialSelection: profileProvider.countryCode.isEmpty ? "+1242" : profileProvider.countryCode,
                               showCountryOnly: false,
                               showOnlyCountryWhenClosed: false,
                               alignLeft: false,
@@ -310,11 +313,16 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
                         Expanded(
                           flex: 2,
                           child: BahamasTextFormField(
+                            autoValidateMode: AutovalidateMode.disabled,
+
                             controller: profileProvider.phoneNumberController,
                             keyboardType: TextInputType.phone,
                             hintText: "Enter Your Phone Number",
+
+
                             inputFormatters: [
-                              FilteringTextInputFormatter.digitsOnly
+                              FilteringTextInputFormatter.digitsOnly,
+                              LengthLimitingTextInputFormatter(10)
                             ],
                           ),
                         ),

@@ -474,91 +474,96 @@ class _ManagePolicyScreenState extends State<ManagePolicyScreen> {
                                         Row(
                                           children: [
                                             ManageDateAndText(
-                                                date: changeDateFormatDHA(
+                                                date: changeDateFormatNUDHA(
                                                     policyData?.effectiveDate),
                                                 text: 'Effective date'),
                                             SizedBox(width: 7.w),
                                             ManageDateAndText(
-                                                date: changeDateFormatDHA(
+                                                date: changeDateFormatUDHA(
                                                     policyData?.updatedAt),
                                                 text: 'Last update'),
                                           ],
                                         ),
                                         SizedBox(height: 10.h),
-                                        BahamasTextWidget(
-                                            text: "Attachment",
-                                            color: AppColors.grey,
-                                            fontSize: 10.sp,
-                                            fontWeight: FontWeight.w600),
-                                        SizedBox(height: 10.h),
-                                        Container(
-                                          padding: EdgeInsets.symmetric(
-                                              horizontal: 10.w, vertical: 5.h),
-                                          decoration: BoxDecoration(
-                                              borderRadius:
-                                                  BorderRadius.circular(5.r),
-                                              border: Border.all(
-                                                  width: 1.w,
-                                                  color: AppColors.greyEC)),
-                                          child: Row(
-                                            crossAxisAlignment:
-                                                CrossAxisAlignment.center,
-                                            children: [
-                                              Image.asset(
-                                                  AppAssets.iconImageFile,
-                                                  width: 40.w,
-                                                  height: 40.w),
-                                              SizedBox(width: 10.w),
-                                              Column(
+                                       policyData?.attachment == null ? SizedBox.shrink(): Column(
+                                         crossAxisAlignment: CrossAxisAlignment.start,
+                                          children: [
+                                            BahamasTextWidget(
+                                                text: "Attachment",
+                                                color: AppColors.grey,
+                                                fontSize: 10.sp,
+                                                fontWeight: FontWeight.w600),
+                                            SizedBox(height: 10.h),
+                                            Container(
+                                              padding: EdgeInsets.symmetric(
+                                                  horizontal: 10.w, vertical: 5.h),
+                                              decoration: BoxDecoration(
+                                                  borderRadius:
+                                                      BorderRadius.circular(5.r),
+                                                  border: Border.all(
+                                                      width: 1.w,
+                                                      color: AppColors.greyEC)),
+                                              child: Row(
                                                 crossAxisAlignment:
-                                                    CrossAxisAlignment.start,
+                                                    CrossAxisAlignment.center,
                                                 children: [
-                                                  BahamasTextWidget(
-                                                      text: "Image_png",
-                                                      color:
-                                                          AppColors.blackBlue,
-                                                      fontSize: 13.sp,
-                                                      fontWeight:
-                                                          FontWeight.w500),
-                                                  BahamasTextWidget(
-                                                      text: "1mb",
-                                                      color:
-                                                          AppColors.blackBlue,
-                                                      fontSize: 13.sp,
-                                                      fontWeight:
-                                                          FontWeight.w500),
+                                                  Image.asset(
+                                                      AppAssets.iconImageFile,
+                                                      width: 40.w,
+                                                      height: 40.w),
+                                                  SizedBox(width: 10.w),
+                                                  Column(
+                                                    crossAxisAlignment:
+                                                        CrossAxisAlignment.start,
+                                                    children: [
+                                                      BahamasTextWidget(
+                                                          text: "Image_png",
+                                                          color:
+                                                              AppColors.blackBlue,
+                                                          fontSize: 13.sp,
+                                                          fontWeight:
+                                                              FontWeight.w500),
+                                                      BahamasTextWidget(
+                                                          text: "1mb",
+                                                          color:
+                                                              AppColors.blackBlue,
+                                                          fontSize: 13.sp,
+                                                          fontWeight:
+                                                              FontWeight.w500),
+                                                    ],
+                                                  ),
+                                                  Spacer(),
+                                                  GestureDetector(
+                                                      onTap: () {
+                                                        _showFullImage(
+                                                            context,
+                                                            policyData
+                                                                    ?.attachment ??
+                                                                "");
+                                                        // Navigator.pushNamed(context, AppRoutes.policyDetailsScreen);
+                                                      },
+                                                      child: Image.asset(
+                                                          AppAssets.iconEye,
+                                                          width: 24.w,
+                                                          height: 24.w)),
+                                                  SizedBox(width: 10.w),
+                                                  GestureDetector(
+                                                      onTap: () => policyProvider
+                                                          .downloadImage(
+                                                              context,
+                                                              // 'https://s3-noi.aces3.ai/invent-co-new/bahamas/image/file_1750928482988.jpg'),
+                                                              policyData
+                                                                      ?.attachment ??
+                                                                  ""),
+                                                      child: Image.asset(
+                                                          AppAssets
+                                                              .iconFileDownload,
+                                                          width: 24.w,
+                                                          height: 24.w)),
                                                 ],
                                               ),
-                                              Spacer(),
-                                              GestureDetector(
-                                                  onTap: () {
-                                                    _showFullImage(
-                                                        context,
-                                                        policyData
-                                                                ?.attachment ??
-                                                            "");
-                                                    // Navigator.pushNamed(context, AppRoutes.policyDetailsScreen);
-                                                  },
-                                                  child: Image.asset(
-                                                      AppAssets.iconEye,
-                                                      width: 24.w,
-                                                      height: 24.w)),
-                                              SizedBox(width: 10.w),
-                                              GestureDetector(
-                                                  onTap: () => policyProvider
-                                                      .downloadImage(
-                                                          context,
-                                                          // 'https://s3-noi.aces3.ai/invent-co-new/bahamas/image/file_1750928482988.jpg'),
-                                                          policyData
-                                                                  ?.attachment ??
-                                                              ""),
-                                                  child: Image.asset(
-                                                      AppAssets
-                                                          .iconFileDownload,
-                                                      width: 24.w,
-                                                      height: 24.w)),
-                                            ],
-                                          ),
+                                            ),
+                                          ],
                                         ),
                                         SizedBox(height: 10.h),
                                         Row(

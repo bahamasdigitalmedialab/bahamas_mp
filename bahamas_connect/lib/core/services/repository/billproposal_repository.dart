@@ -5,11 +5,13 @@ import 'package:bahamas_connect/core/services/repository/auth_repository.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../../main.dart';
 import '../../../modules/access_bill_proposed/models/bill_proposal_list_model.dart';
 import '../../../modules/access_bill_proposed/models/proposal_detail_model.dart';
+import '../../routes/routes.dart';
 import '../../utils/api_constants.dart';
 import '../../utils/utils.dart';
-
+import 'package:flutter/material.dart';
 class ProposalRepo {
   Future<BillProposalModel?> proposalList() async {
     final url = Uri.parse(BhamasaApiConstant.billProposalList);
@@ -24,6 +26,16 @@ class ProposalRepo {
       // log("this is new response ==> ${response1?.body}");
       final response = await http.get(url, headers: headers);
       final jsonResponse = jsonDecode(response.body);
+      final message = jsonResponse["message"];
+      if (message == "ACCOUNT_INACTIVE") {
+        Utils.toastMessage("Incative Account - Please Login Again");
+        Navigator.pushNamedAndRemoveUntil(
+          navKey.currentContext!,
+          AppRoutes.signin,
+              (route) => false,
+        );
+        // Return early if needed
+      } else
       if (response.statusCode == 200 && jsonResponse['status'] == 200) {
         return BillProposalModel.fromJson(jsonResponse);
       } else {
@@ -51,6 +63,16 @@ class ProposalRepo {
       // log("this is new response ==> ${response1?.body}");
       final response = await http.get(url, headers: headers);
       final jsonResponse = jsonDecode(response.body);
+      final message = jsonResponse["message"];
+      if (message == "ACCOUNT_INACTIVE") {
+        Utils.toastMessage("Incative Account - Please Login Again");
+        Navigator.pushNamedAndRemoveUntil(
+          navKey.currentContext!,
+          AppRoutes.signin,
+              (route) => false,
+        );
+        // Return early if needed
+      } else
       if (response.statusCode == 200 && jsonResponse['status'] == 200) {
         return BillProposalDetailModel.fromJson(jsonResponse);
       }
@@ -84,6 +106,16 @@ class ProposalRepo {
           await http.post(url, headers: headers, body: jsonEncode(data));
       final jsonResponse = jsonDecode(response.body);
       print(jsonResponse);
+      final message = jsonResponse["message"];
+      if (message == "ACCOUNT_INACTIVE") {
+        Utils.toastMessage("Incative Account - Please Login Again");
+        Navigator.pushNamedAndRemoveUntil(
+          navKey.currentContext!,
+          AppRoutes.signin,
+              (route) => false,
+        );
+        // Return early if needed
+      } else
       if (response.statusCode == 200 && jsonResponse['status'] == 200) {
         return response;
       }
@@ -118,6 +150,16 @@ class ProposalRepo {
       final response =
           await http.post(url, headers: headers, body: jsonEncode(data));
       final jsonResponse = jsonDecode(response.body);
+      final message = jsonResponse["message"];
+      if (message == "ACCOUNT_INACTIVE") {
+        Utils.toastMessage("Incative Account - Please Login Again");
+        Navigator.pushNamedAndRemoveUntil(
+          navKey.currentContext!,
+          AppRoutes.signin,
+              (route) => false,
+        );
+        // Return early if needed
+      } else
       if (response.statusCode == 200 && jsonResponse['status'] == 200) {
         return ApiResponse.fromJson(jsonResponse);
       }

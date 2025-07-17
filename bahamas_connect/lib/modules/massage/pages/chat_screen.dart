@@ -8,6 +8,7 @@ import 'package:bahamas_connect/core/utils/app_assets.dart';
 import 'package:bahamas_connect/core/utils/app_colors.dart';
 import 'package:bahamas_connect/main.dart';
 import 'package:bahamas_connect/modules/file_upload/provider/file_upload_provider.dart';
+import 'package:bahamas_connect/modules/massage/models/chat_model.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -44,7 +45,7 @@ class ChatScreen extends StatefulWidget {
   _ChatScreenState createState() => _ChatScreenState();
 }
 
-class _ChatScreenState extends State<ChatScreen> {
+class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
   final _recorder = AudioRecorder(); // not Record()  String? _audioPath;
   bool _isRecording = false;
   String? _audioPath; // ✅ Add this line
@@ -104,11 +105,22 @@ class _ChatScreenState extends State<ChatScreen> {
 
   @override
   void initState() {
+    final provider = Provider.of<ChatProvider>(context, listen: false);
+    provider.updateUserStatus(true);
     super.initState();
     Permission.microphone.request();
     _messageController = TextEditingController();
     _recorderController = RecorderController();
+    WidgetsBinding.instance.addObserver(this);
     // ..updateFrequency = const Duration(milliseconds: 100);
+  }
+  @override
+  void dispose() {
+    final provider = Provider.of<ChatProvider>(context);
+    provider.updateUserStatus(false);// Mark as offline when screen closes
+    WidgetsBinding.instance.removeObserver(this);
+    _messageController.dispose();
+    super.dispose();
   }
 
   String _formatDuration(Duration duration) {
@@ -276,11 +288,11 @@ class _ChatScreenState extends State<ChatScreen> {
     });
   }
 
-  @override
-  void dispose() {
-    _messageController.dispose();
-    super.dispose();
-  }
+  // @override
+  // void dispose() {
+  //   _messageController.dispose();
+  //   super.dispose();
+  // }
 
   bool iBlockedUser = false;
   bool iAmBlocked = false;
@@ -458,7 +470,7 @@ class _ChatScreenState extends State<ChatScreen> {
                         ),
                       ),
                       SizedBox(height: 16),
-                      GestureDetector(
+                      isMe ? GestureDetector(
                         onTap: () {
                           Navigator.pop(context);
                           showDeleteDialog(
@@ -481,7 +493,7 @@ class _ChatScreenState extends State<ChatScreen> {
                             ),
                           ],
                         ),
-                      ),
+                      ) : SizedBox.shrink(),
                     ],
                   ),
                 ),
@@ -535,7 +547,7 @@ class _ChatScreenState extends State<ChatScreen> {
                                 .collection('messages')
                                 .doc(message.replyId)
                                 .snapshots(),
-                            builder: (context, snapshot) => snapshot.hasData
+                            builder: (context, snapshot) => snapshot.hasData && snapshot.data!.data() != null
                                 ? snapshot.data!.data()!['type'] == 'image'
                                     ? ClipRRect(
                                         borderRadius: BorderRadius.circular(5),
@@ -613,11 +625,20 @@ class _ChatScreenState extends State<ChatScreen> {
                           style: TextStyle(fontSize: 12, color: Colors.black54),
                         ),
                         SizedBox(width: 4.0),
-                        Icon(
-                          Icons.check,
-                          size: 16.0,
-                          color: Colors.black54,
-                        ),
+                        // Image.asset(
+                        //   AppAssets.checkIcon,
+                        //   height: 16.0,
+                        //   width: 16.0,
+                        //   color:Color(0XFF00778B)
+                        //       // : Color(0XFF00778B),
+                        // ),
+                        message.isRead ? Image.asset(AppAssets.checkIcon, height: 16, ) :Icon(Icons.check, size: 14, )  ,
+
+                        // Icon(
+                        //   Icons.check,
+                        //   size: 16.0,
+                        //   color: Colors.black54,
+                        // ),
                       ],
                     ),
                   ],

@@ -7,6 +7,7 @@ import 'package:bahamas_connect/core/services/repository/mpTeam_repository.dart'
 import 'package:bahamas_connect/main.dart';
 import 'package:path/path.dart';
 
+import '../../../core/services/local/local_config.dart';
 import '../../../core/services/network/networkapiServices.dart';
 import '../../../core/utils/utils.dart';
 import '../mp_team_list_model.dart';
@@ -84,20 +85,26 @@ class MpTeamProvider with ChangeNotifier {
   }
 
   Future<void> fetchMpTeam() async {
+    
     if (_isLoading) return;
     setLoading(true);
+    dynamic roles = sp?.getStringList(LocalConfig.roles);
 
-    final result = await MpteamRepo().fetchMpTeamList();
+  final result = await MpteamRepo().fetchMpTeamList();
 
-    if (result != null && result.status == 200) {
-      _mpTeamList = result;
-      _filteredMpTeamList = result;
-      setLoading(false);
-      notifyListeners();
-    } else {
-      Utils.toastMessage("Failed to load MP team");
-      setLoading(false);
-    }
+  if (result != null && result.status == 200) {
+    _mpTeamList = result;
+    _filteredMpTeamList = result;
+    setLoading(false);
+    notifyListeners();
+  } else {
+    Utils.toastMessage(
+        result?.message ?? "Failed to load MP team list");
+    // Utils.toastMessage("Failed to load MP team");
+    setLoading(false);
+  }
+
+
 
     notifyListeners();
   }

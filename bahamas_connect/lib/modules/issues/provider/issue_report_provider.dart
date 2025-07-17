@@ -1,4 +1,4 @@
-import 'dart:math';
+import 'dart:developer';
 
 import 'package:bahamas_connect/core/services/repository/issue_repository.dart';
 import 'package:bahamas_connect/main.dart';
@@ -7,7 +7,9 @@ import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:path/path.dart';
 
+import '../../../core/services/repository/event_repository.dart';
 import '../../../core/utils/utils.dart';
+import '../../event_calender/models/category_model.dart';
 import '../models/issue_report_model.dart';
 
 class IssueReportProvider with ChangeNotifier {
@@ -17,7 +19,10 @@ class IssueReportProvider with ChangeNotifier {
   IssueDetailModel? get issueDetailModel => _issueDetailModel;
 
   bool _isLoading = false;
-
+setLoading(bool value){
+  _isLoading = value;
+  notifyListeners();
+}
   IssueReportModel? get issueReportModel => _issueReportModel;
   IssueReportModel? get filteredIssueReportModel => _filteredIssueReportModel;
   bool get isLoading => _isLoading;
@@ -27,6 +32,29 @@ class IssueReportProvider with ChangeNotifier {
   XFile? uploadImagePath;
   String _selectedCategory = "";
   String get selectedCategory => _selectedCategory;
+  List<Category> _categories = [];
+  List<Category> get categories => _categories;
+  List<String> get categoryIds {
+    return _categories.map((constituency) => constituency.id).toList();
+  }
+
+  List<String> get categoryNames {
+    return _categories.map((constituency) => constituency.name).toList();
+  }
+
+  Future<void> fetchCategoryList() async {
+    final eventRepo = EventRepository();
+    setLoading(true);
+    final response = await eventRepo.fetchCategoryList();
+    if (response != null && response.status) {
+      _categories = response.data;
+      setLoading(false);
+      log("this is constituecies list length ${_categories.length.toString()}");
+    }
+    setLoading(false);
+  }
+
+
   setSelectedCategory(String value) {
     print('$value selected');
     _selectedCategory = value;

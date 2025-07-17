@@ -50,6 +50,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
       body: Consumer<AuthenticationProvider>(
           builder: (context, authProvider, child) {
         return Form(
+          autovalidateMode: AutovalidateMode.disabled,
           key: _formKey,
           child: ListView(
             children: [
@@ -103,6 +104,8 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                     hSizedBox3,
                     // Email
                     BahamasTextFormField(
+
+                      autoValidateMode: AutovalidateMode.disabled,
                       label: "Email Address",
                       hintText: "Enter Email address",
                       inputFormatters: [LengthLimitingTextInputFormatter(35)],

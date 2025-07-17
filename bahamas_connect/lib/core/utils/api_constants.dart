@@ -2,8 +2,7 @@ class BhamasaApiConstant {
   static String BASE_URL = "http://103.189.173.7:7200/api/";
   static String BASE_URL_DOMAIN = "";
 
-  final imageBaseUrl =
-      "https://api-ap-south-mum-1.openstack.acecloudhosting.com:8080/invent-colab-obj-bucket/";
+  final imageBaseUrl ="https://api-ap-south-mum-1.openstack.acecloudhosting.com:8080/invent-colab-obj-bucket/";
 
   static final login = "${BASE_URL}mp/auth/login";
   static final register = "${BASE_URL}mp/auth/sign-up";
@@ -11,6 +10,7 @@ class BhamasaApiConstant {
   static final forgotPassword = "app/auth/forget-password";
   static final otpVerify = "app/auth/verify-otp";
   static final reSendOtpVerify = "app/auth/resend-otp";
+
   // home data and Dashboard endpoint
   static final getHomeData = "${BASE_URL}mp/home/home-list?date=";
   static final getProfile = "${BASE_URL}mp/auth/get-profile";
@@ -35,20 +35,17 @@ class BhamasaApiConstant {
   static final getCategoryList = "${BASE_URL}common/category-list";
   static final getAttendeeList = "${BASE_URL}mp/join-event/attendees-list/";
   static final getRsvpList = "${BASE_URL}mp/event/RSVP-list/";
+  static final getFeedBackList = "${BASE_URL}mp/event/feedback-list/";
 
   //Polls & Survey endpoints
   static final pollsSurveyListApi = "${BASE_URL}mp/polls-surveys/list?type=";
   static final deletePollSurveyApi = "${BASE_URL}mp/polls-surveys/delete/";
   static final createPollApi = "${BASE_URL}mp/polls-surveys/add-edit/";
   static final editPollSurveyApi = "${BASE_URL}mp/polls-surveys/add-edit/";
-  static final changeStatusPollSurveyApi =
-      "${BASE_URL}mp/polls-surveys/status-change/";
-  static final pollSurveyQuestionListApi =
-      "${BASE_URL}mp/polls-surveys/questions-list/";
-  static final pollResultApi =
-      "${BASE_URL}mp/polls-surveys/question-options-average/";
-  static final submitQnaResponseApi =
-      "${BASE_URL}mp/polls-surveys/submit-response/";
+  static final changeStatusPollSurveyApi ="${BASE_URL}mp/polls-surveys/status-change/";
+  static final pollSurveyQuestionListApi ="${BASE_URL}mp/polls-surveys/questions-list/";
+  static final pollResultApi ="${BASE_URL}mp/polls-surveys/question-options-average/";
+  static final submitQnaResponseApi ="${BASE_URL}mp/polls-surveys/submit-response/";
 
   //forum endpoints
   static final accessFormList = "${BASE_URL}mp/forum/list";
@@ -65,7 +62,7 @@ class BhamasaApiConstant {
 
   //term Content
   static final termContent = "${BASE_URL}common/content/";
-  //term Content
+  //Bill Proposed
   static final billProposalList = "${BASE_URL}mp/bill-propose/list";
   static final billProposalDetail = "${BASE_URL}mp/bill-propose/view/";
   static final changeProposalStatus =

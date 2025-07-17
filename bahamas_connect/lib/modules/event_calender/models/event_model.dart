@@ -61,13 +61,14 @@ class Data {
 class Event {
   VenueLocation? venueLocation;
   String? title;
-  List<String>? image;
+  List<dynamic>? image;
   String? description;
   String? constituencyId;
   dynamic category;
   String? venue;
-  double? latitude;
-  double? longitude;
+  dynamic latitude;
+  dynamic longitude;
+  // double? longitude;
   String? status;
   String? createdBy;
   String? time;
@@ -111,7 +112,7 @@ class Event {
         ? new VenueLocation.fromJson(json['venue_location'])
         : null;
     title = json['title'];
-    image = json['image'].cast<String>();
+    image = json['image']?.cast<String>();
     description = json['description'];
     constituencyId = json['constituency_id'];
     category = json['category'];
@@ -162,7 +163,29 @@ class Event {
     return data;
   }
 }
+class EventCategory {
+  final String id;
+  final String name;
 
+  EventCategory({
+    required this.id,
+    required this.name,
+  });
+
+  factory EventCategory.fromJson(Map<String, dynamic> json) {
+    return EventCategory(
+      id: json['_id'],
+      name: json['name'],
+    );
+  }
+
+  Map<String, dynamic> toJson() {
+    return {
+      '_id': id,
+      'name': name,
+    };
+  }
+}
 class VenueLocation {
   String? type;
   List<double>? coordinates;

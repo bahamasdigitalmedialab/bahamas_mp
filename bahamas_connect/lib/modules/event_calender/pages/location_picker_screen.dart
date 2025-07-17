@@ -305,7 +305,7 @@ class _MapPickerScreenState extends State<MapPickerScreen> {
 
               // Submit Button
               Positioned(
-                bottom: 20,
+                bottom: MediaQuery.of(context).padding.bottom,
                 left: 75,
                 right: 75,
                 child: BahamasButton(

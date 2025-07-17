@@ -28,40 +28,44 @@ class _EditThreadScreenState extends State<EditThreadScreen> {
     return Scaffold(
       appBar: CommonAppbar(title: 'Edit thread'),
       floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
-      floatingActionButton: Padding(
-        padding: EdgeInsets.symmetric(horizontal: 16.w),
-        child: Consumer<ThreadProvider>(builder: (context, threadProvider, child) {
-          return  SizedBox(
-            height: 60.h,
-            child: Row(
-              children: [
-                Expanded(
-                    child: BahamasTextFormField(
-                      controller:threadProvider.contentController,
-                      hintText: 'Type a message...',
-                      prefixIcon: Icon(Icons.search),
-                    )),
-                SizedBox(width: 10),
-                InkWell(
-                  onTap: () {
-                    threadProvider.editThread(threadProvider.selectedThreadId);
-                    FocusManager.instance.primaryFocus?.unfocus();
+      floatingActionButton: SingleChildScrollView(
+        child: Padding(
+          padding: EdgeInsets.symmetric(horizontal: 16.w),
+          child: Consumer<ThreadProvider>(builder: (context, threadProvider, child) {
+            return  SizedBox(
+              // height: 60.h,
+              child: Row(
+                children: [
+                  Expanded(
+                      child: BahamasTextFormField(
+                        controller:threadProvider.contentController,
+                        hintText: 'Type a message...',
+                        prefixIcon: Icon(Icons.search),
+                        maxLines: null,
 
-                  },
-                  child: Container(
-                    height: 50.h,
-                    width: 50.w,
-                    decoration: BoxDecoration(borderRadius: BorderRadius.circular(10.r), color: AppColors.primary),
-                    child: Center(
-                      child: Icon(Icons.send_rounded, color: AppColors.white),
+                      )),
+                  SizedBox(width: 10),
+                  InkWell(
+                    onTap: () {
+                      threadProvider.editThread(threadProvider.selectedThreadId);
+                      FocusManager.instance.primaryFocus?.unfocus();
+        
+                    },
+                    child: Container(
+                      height: 50.h,
+                      width: 50.w,
+                      decoration: BoxDecoration(borderRadius: BorderRadius.circular(10.r), color: AppColors.primary),
+                      child: Center(
+                        child: Icon(Icons.send_rounded, color: AppColors.white),
+                      ),
                     ),
-                  ),
-                )
-              ],
-            ),
-          );
-        },)
-
+                  )
+                ],
+              ),
+            );
+          },)
+        
+        ),
       ),
       body: SingleChildScrollView(
         child: Padding(

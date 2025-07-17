@@ -117,6 +117,7 @@ class ThreadProvider with ChangeNotifier {
     setLoading(true);
 
     final result = await ForumRepository().fetchThreadWithComments(threadId);
+    log("${result?.status} <== statusCode Thread Provider ");
 
     if (result != null && result.status == 200) {
       _threadWithCommentModel = result;
@@ -128,7 +129,24 @@ class ThreadProvider with ChangeNotifier {
 
     notifyListeners();
   }
+  Future<void> createThread(dynamic data) async {
+    setLoading(true);
 
+    final result = await ForumRepository().createThread(data);
+    log("Create Thread api result : ${result?.message} and ${result?.status}");
+
+    if (result?.status &&  result?.message == "Your Thread has been added on Forum successfully") {
+      Utils.greentoastMessage("Successfully Created Thread");
+      setLoading(false);
+      fetchThreadList(data['forum_id']);
+//     Navigator.pushNamed(navKey.currentContext!, AppRoutes.commentListScreen);
+    }
+    else {
+      Utils.toastMessage("Failed to Create Thread");
+      setLoading(false);
+    }
+    notifyListeners();
+  }
   Future<void> editThread(String threadId) async {
     setLoading(true);
 

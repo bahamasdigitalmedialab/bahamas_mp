@@ -440,8 +440,7 @@ class _ProposalDetailScreenState extends State<ProposalDetailScreen> {
 
                                     if (proposalData.attachments.isNotEmpty)
                                       Column(
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.start,
+                                        crossAxisAlignment:CrossAxisAlignment.start,
                                         children: [
                                           BahamasTextWidget(
                                             text: "Uploaded Attachments",

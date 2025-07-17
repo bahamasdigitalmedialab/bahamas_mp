@@ -15,6 +15,7 @@ import 'package:provider/provider.dart';
 
 import '../../../components/bahamas_text_widget.dart';
 import '../../../core/utils/app_colors.dart';
+import '../../../core/utils/utils.dart';
 import '../mp_team_list_model.dart';
 import '../provider/mp_team_add_edit_model.dart';
 
@@ -221,17 +222,23 @@ log("$values selected");
                           //   name: mpTeamProvider.nameController.text,
                           //   role: mpTeamProvider.roleController.text,
                           // );
-                          final model = MpTeamAddEditModel(
-                            email: mpTeamProvider.emailController.text,
-                            name: mpTeamProvider.nameController.text,
-                            roles: mpTeamProvider.selectedMultiRole,
-                          );
-                          //   final email= mpTeamProvider.emailController.text;
-                          //  final  name=  mpTeamProvider.nameController.text;
-                          // final  role = mpTeamProvider.roleController.text;
+                          if(mpTeamProvider.selectedMultiRole.isEmpty){
+                            Utils.toastMessage("Please Select Role for Member");
+                          }
+                          if(mpTeamProvider.selectedMultiRole.isNotEmpty) {
+                            final model = MpTeamAddEditModel(
+                              email: mpTeamProvider.emailController.text,
+                              name: mpTeamProvider.nameController.text,
+                              roles: mpTeamProvider.selectedMultiRole,
+                            );
+                            //   final email= mpTeamProvider.emailController.text;
+                            //  final  name=  mpTeamProvider.nameController.text;
+                            // final  role = mpTeamProvider.roleController.text;
 
-                          log("this is member Id ${widget.model.id}");
-                          mpTeamProvider.editTeamMember(model ,widget.model.id);
+                            log("this is member Id ${widget.model.id}");
+                            mpTeamProvider.editTeamMember(
+                                model, widget.model.id);
+                          }
                           // mpTeamProvider.editTeamMember(model,widget.model.id);
                         },
 
