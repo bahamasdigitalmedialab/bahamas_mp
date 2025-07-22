@@ -16,8 +16,7 @@ class IssueRepository {
   Future<IssueReportModel?> fetchIssueReportedList() async {
     final url = Uri.parse(BhamasaApiConstant.issueReportList);
 
-    final sp = await SharedPreferences.getInstance();
-    final token = sp.getString(LocalConfig.token);
+       final token = sp?.getString(LocalConfig.token);
 
     if (token == null || token.isEmpty) {
       Utils.toastMessage("Authentication token not found");
@@ -34,7 +33,8 @@ class IssueRepository {
       final jsonResponse = jsonDecode(response.body);
       final message = jsonResponse["message"];
       if (message == "ACCOUNT_INACTIVE") {
-        Utils.toastMessage("Incative Account - Please Login Again");
+         Utils.toastMessage("Incative Account - Please Login Again"); sp?.putString(LocalConfig.token, "SignIn");
+        sp?.putBool(LocalConfig.token, false);
         Navigator.pushNamedAndRemoveUntil(
           navKey.currentContext!,
           AppRoutes.signin,
@@ -58,8 +58,7 @@ class IssueRepository {
   Future<IssueDetailModel?> fetchIssueDetail(String issueId) async {
     final url = Uri.parse(BhamasaApiConstant.issueReportDetail + issueId);
 
-    final sp = await SharedPreferences.getInstance();
-    final token = sp.getString(LocalConfig.token);
+       final token = sp?.getString(LocalConfig.token);
 
     if (token == null || token.isEmpty) {
       Utils.toastMessage("Authentication token not found");
@@ -76,7 +75,8 @@ class IssueRepository {
       final jsonResponse = jsonDecode(response.body);
       final message = jsonResponse["message"];
       if (message == "ACCOUNT_INACTIVE") {
-        Utils.toastMessage("Incative Account - Please Login Again");
+         Utils.toastMessage("Incative Account - Please Login Again"); sp?.putString(LocalConfig.token, "SignIn");
+        sp?.putBool(LocalConfig.token, false);
         Navigator.pushNamedAndRemoveUntil(
           navKey.currentContext!,
           AppRoutes.signin,
@@ -100,8 +100,7 @@ class IssueRepository {
   Future<ApiResponse?> changeIssueStatus(String issueId, String stage, String? description) async {
     final url = Uri.parse(BhamasaApiConstant.changeIssueStatus + issueId);
 
-    final sp = await SharedPreferences.getInstance();
-    final token = sp.getString(LocalConfig.token);
+       final token = sp?.getString(LocalConfig.token);
     final Map<String, dynamic>data = {
       "stage" : stage,
 
@@ -126,7 +125,8 @@ class IssueRepository {
       final jsonResponse = jsonDecode(response.body);
       final message = jsonResponse["message"];
       if (message == "ACCOUNT_INACTIVE") {
-        Utils.toastMessage("Incative Account - Please Login Again");
+         Utils.toastMessage("Incative Account - Please Login Again"); sp?.putString(LocalConfig.token, "SignIn");
+        sp?.putBool(LocalConfig.token, false);
         Navigator.pushNamedAndRemoveUntil(
           navKey.currentContext!,
           AppRoutes.signin,
@@ -150,8 +150,7 @@ class IssueRepository {
   Future<ApiResponse?> assignIssue(String issueId, String assignedTo) async {
     final url = Uri.parse(BhamasaApiConstant.assignIssue + issueId);
 
-    final sp = await SharedPreferences.getInstance();
-    final token = sp.getString(LocalConfig.token);
+       final token = sp?.getString(LocalConfig.token);
     final Map<String, dynamic>data = {
       "assign_to" : assignedTo
     };
@@ -171,7 +170,8 @@ class IssueRepository {
       final jsonResponse = jsonDecode(response.body);
       final message = jsonResponse["message"];
       if (message == "ACCOUNT_INACTIVE") {
-        Utils.toastMessage("Incative Account - Please Login Again");
+         Utils.toastMessage("Incative Account - Please Login Again"); sp?.putString(LocalConfig.token, "SignIn");
+        sp?.putBool(LocalConfig.token, false);
         Navigator.pushNamedAndRemoveUntil(
           navKey.currentContext!,
           AppRoutes.signin,

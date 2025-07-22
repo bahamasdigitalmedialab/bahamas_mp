@@ -16,8 +16,7 @@ class NotificationRepo {
 
   Future<NotificationListModel?> NotificationList() async {
     final url = Uri.parse(BhamasaApiConstant.notificationGetApi);
-    final sp = await SharedPreferences.getInstance();
-    final token = sp.getString(LocalConfig.token);
+       final token = sp?.getString(LocalConfig.token);
     final headers = {
       "Content-Type": "application/json",
       "Authorization": "Bearer $token",
@@ -29,7 +28,8 @@ class NotificationRepo {
       final jsonResponse = jsonDecode(response.body);
       final message = jsonResponse["message"];
       if (message == "ACCOUNT_INACTIVE") {
-        Utils.toastMessage("Incative Account - Please Login Again");
+         Utils.toastMessage("Incative Account - Please Login Again"); sp?.putString(LocalConfig.token, "SignIn");
+        sp?.putBool(LocalConfig.token, false);
         Navigator.pushNamedAndRemoveUntil(
           navKey.currentContext!,
           AppRoutes.signin,
@@ -52,8 +52,7 @@ class NotificationRepo {
   }
   Future<ApiResponse?> ReadNotification(String NotificationId) async {
     final url = Uri.parse(BhamasaApiConstant.readAllNotificationGetApi + NotificationId);
-    final sp = await SharedPreferences.getInstance();
-    final token = sp.getString(LocalConfig.token);
+       final token = sp?.getString(LocalConfig.token);
     final headers = {
       "Content-Type": "application/json",
       "Authorization": "Bearer $token",
@@ -65,7 +64,8 @@ class NotificationRepo {
       final jsonResponse = jsonDecode(response.body);
       final message = jsonResponse["message"];
       if (message == "ACCOUNT_INACTIVE") {
-        Utils.toastMessage("Incative Account - Please Login Again");
+         Utils.toastMessage("Incative Account - Please Login Again"); sp?.putString(LocalConfig.token, "SignIn");
+        sp?.putBool(LocalConfig.token, false);
         Navigator.pushNamedAndRemoveUntil(
           navKey.currentContext!,
           AppRoutes.signin,
@@ -88,8 +88,7 @@ class NotificationRepo {
   }
   Future<ApiResponse?> unReadNotification(String notificationId) async {
     final url = Uri.parse(BhamasaApiConstant.unReadAllNotificationGetApi + notificationId);
-    final sp = await SharedPreferences.getInstance();
-    final token = sp.getString(LocalConfig.token);
+       final token = sp?.getString(LocalConfig.token);
     final headers = {
       "Content-Type": "application/json",
       "Authorization": "Bearer $token",
@@ -101,7 +100,8 @@ class NotificationRepo {
       final jsonResponse = jsonDecode(response.body);
       final message = jsonResponse["message"];
       if (message == "ACCOUNT_INACTIVE") {
-        Utils.toastMessage("Incative Account - Please Login Again");
+         Utils.toastMessage("Incative Account - Please Login Again"); sp?.putString(LocalConfig.token, "SignIn");
+        sp?.putBool(LocalConfig.token, false);
         Navigator.pushNamedAndRemoveUntil(
           navKey.currentContext!,
           AppRoutes.signin,
@@ -124,8 +124,7 @@ class NotificationRepo {
   }
   Future<ApiResponse?> deleteNotification(String notificationId) async {
     final url = Uri.parse(BhamasaApiConstant.deleteNotificationGetApi + notificationId);
-    final sp = await SharedPreferences.getInstance();
-    final token = sp.getString(LocalConfig.token);
+       final token = sp?.getString(LocalConfig.token);
     final headers = {
       "Content-Type": "application/json",
       "Authorization": "Bearer $token",
@@ -137,7 +136,8 @@ class NotificationRepo {
       final jsonResponse = jsonDecode(response.body);
       final message = jsonResponse["message"];
       if (message == "ACCOUNT_INACTIVE") {
-        Utils.toastMessage("Incative Account - Please Login Again");
+         Utils.toastMessage("Incative Account - Please Login Again"); sp?.putString(LocalConfig.token, "SignIn");
+        sp?.putBool(LocalConfig.token, false);
         Navigator.pushNamedAndRemoveUntil(
           navKey.currentContext!,
           AppRoutes.signin,
@@ -160,8 +160,7 @@ class NotificationRepo {
   }
   Future<ApiResponse?> turnOnOff() async {
     final url = Uri.parse(BhamasaApiConstant.turnOnOffApiPostApi);
-    final sp = await SharedPreferences.getInstance();
-    final token = sp.getString(LocalConfig.token);
+       final token = sp?.getString(LocalConfig.token);
     final headers = {
       "Content-Type": "application/json",
       "Authorization": "Bearer $token",
@@ -173,7 +172,8 @@ class NotificationRepo {
       final jsonResponse = jsonDecode(response.body);
       final message = jsonResponse["message"];
       if (message == "ACCOUNT_INACTIVE") {
-        Utils.toastMessage("Incative Account - Please Login Again");
+         Utils.toastMessage("Incative Account - Please Login Again"); sp?.putString(LocalConfig.token, "SignIn");
+        sp?.putBool(LocalConfig.token, false);
         Navigator.pushNamedAndRemoveUntil(
           navKey.currentContext!,
           AppRoutes.signin,

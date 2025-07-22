@@ -18,15 +18,65 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/utils/utils.dart';
+import '../models/polls_and_surveys_model.dart';
 
 class EditSurveysScreen extends StatefulWidget {
-  const EditSurveysScreen({super.key});
+  // final String pollSurveyId;
+  final PollOrSurvey dataModel;
+  const EditSurveysScreen({super.key, required this.dataModel});
 
   @override
   State<EditSurveysScreen> createState() => _AddNewPollScreenState();
 }
 
 class _AddNewPollScreenState extends State<EditSurveysScreen> {
+  final TextEditingController nameController = TextEditingController();
+  final TextEditingController descriptionController = TextEditingController();
+  @override
+  void initState() {
+    nameController.text = widget.dataModel.title;
+    descriptionController.text = widget.dataModel.description;
+
+    final provider = Provider.of<PollsAndSurveysProvider>(context, listen: false);
+
+    // Set launch and closing dates if available
+    if (widget.dataModel.startDate != "" && widget.dataModel.startDate.isNotEmpty) {
+      provider.setLaunchDate(widget.dataModel.startDate);
+    }
+
+    if (widget.dataModel.endDate != "" && widget.dataModel.endDate.isNotEmpty) {
+      provider.setClosingDate(widget.dataModel.endDate);
+    }
+
+    // Set show result dropdown
+    // && widget.dataModel.show_results.isNotEmpty
+    if (widget.dataModel.showResults != null) {
+      provider.checkResult(widget.dataModel.showResults);
+    }
+
+    // Load existing questions
+    if (widget.dataModel.questions != null && widget.dataModel.questions.isNotEmpty) {
+      for (var question in widget.dataModel.questions) {
+        provider.addQuestion1(question); // Add each question to provider
+      }
+    }
+
+    super.initState();
+  }
+  // @override
+  // void initState() {
+  //   // TODO: implement initState
+  //   WidgetsBinding.instance.addPostFrameCallback((_) {
+  //     final provider = Provider.of<PollsAndSurveysProvider>(context, listen: false);
+  //     if (widget.pollSurveyId != null) {
+  //       provider.fetchPollDetails(widget.pollSurveyId!).then((_) {
+  //         // After fetching, pre-fill the form fields
+  //         _preFillFormFields(provider);
+  //       });
+  //     }
+  //   });
+  //   super.initState();
+  // }
   @override
   Widget build(BuildContext context) {
     // final provider = context.watch<PollsAndSurveysProvider>();
@@ -145,14 +195,14 @@ class _AddNewPollScreenState extends State<EditSurveysScreen> {
 
                                     final questionId = DateTime.now().millisecondsSinceEpoch.toString();
 
-                                    final newQuestion = CreatedPollQuestion(
+                                    final newQuestion = Question(
                                         id: questionId,
                                         text: provider.questionController.text,
                                         type: provider.questionType ?? "SingleChoice",
                                         options: provider.options
                                     );
                                     log("this is new question ==> $newQuestion");
-                                    pollsAndSurveysProvider.addQuestion(newQuestion);
+                                    pollsAndSurveysProvider.addQuestion1(newQuestion);
 
                                     pollsAndSurveysProvider.questionController.clear();
                                     // pollsAndSurveysProvider.clearOptions();
@@ -227,12 +277,12 @@ class _AddNewPollScreenState extends State<EditSurveysScreen> {
 
                           Wrap(
                             spacing: 8,
-                            children: provider.options.asMap().entries.map((entry) {
+                            children: provider.options1.asMap().entries.map((entry) {
                               int index = entry.key;
                               String option = entry.value;
                               return Chip(
                                 label: Text(option),
-                                onDeleted: () => provider.removeOption(index),
+                                onDeleted: () => provider.removeOption1(index),
                               );
                             }).toList(),
                           ),
@@ -298,7 +348,7 @@ class _AddNewPollScreenState extends State<EditSurveysScreen> {
                     builder: (context, provider, _) {
                       return Column(
                         crossAxisAlignment: CrossAxisAlignment.center,
-                        children: provider.questions.map((question) {
+                        children: provider.questions1.map((question) {
                           return Container(
                             padding: EdgeInsets.all(10.r),
                             margin: EdgeInsets.only(bottom: 20.h),
@@ -323,7 +373,7 @@ class _AddNewPollScreenState extends State<EditSurveysScreen> {
                                   Align(alignment: Alignment.topRight,
                                     child:InkWell(
                                         onTap: () {
-                                          provider.removeQuestion(question.id);
+                                          provider.removeQuestion1(question.id);
 
                                         },
                                         child: Icon(Icons.cancel_outlined)),),
@@ -470,7 +520,8 @@ class _AddNewPollScreenState extends State<EditSurveysScreen> {
                       radius: BorderRadius.circular(100.r),
                       onTap: () {
                         provider.editPollSurvey(provider.pollSurveyId).then((value) {
-                          Navigator.popAndPushNamed(context, AppRoutes.pollsAndSurveysScreen);
+                          Navigator.pop(context);
+                          // Navigator.popAndPushNamed(context, AppRoutes.pollsAndSurveysScreen);
                         },);
 // provider.valiator() ?Utils.greentoastMessage("Validate") : ("Not Validate");
                       },

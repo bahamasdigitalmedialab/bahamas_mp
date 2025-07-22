@@ -11,9 +11,9 @@ import '../../../main.dart';
 class SplashProvider extends ChangeNotifier {
   Future<void> navigateToMainScreen(BuildContext context) async {
     // Navigator.pushReplacementNamed(context, RoutesList.onboadingScreen);
+         final isRemember =  sp?.getBool(LocalConfig.isRememberMeChecked);
     final profileProvider =
         Provider.of<ProfileProvider>(context, listen: false);
-
     Future.delayed(const Duration(seconds: 1), () async {
       String? token = sp?.getString(LocalConfig.token);
       // await profileProvider.validateJWT();
@@ -26,7 +26,17 @@ class SplashProvider extends ChangeNotifier {
             (route) => false,
           );
         } else {
-          profileProvider.validateJWT();
+          if(isRemember ?? false){
+          profileProvider.validateJWT();}
+          else {
+            sp?.putString(LocalConfig.token , "SignIn");
+            Navigator.pushNamedAndRemoveUntil(
+              navKey.currentContext!,
+              // navKey.currentContext!,
+              AppRoutes.signin,
+                  (route) => false,
+            );
+          }
           //   Navigator.pushNamedAndRemoveUntil(
           //   navKey.currentContext!,
           //   // navKey.currentContext!,

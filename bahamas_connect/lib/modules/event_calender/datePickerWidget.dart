@@ -24,18 +24,45 @@ class _DateAndTimeRangePickerState extends State<DateAndTimeRangePicker> {
       firstDate: DateTime.now(),
       lastDate: DateTime(2100),
     );
-    if (picked != null) setState(() => selectedDate = picked);
-  }
-
-  Future<void> _pickTime(bool isStart) async {
-    final picked = await showTimePicker(
-      context: context,
-      initialTime: TimeOfDay.now(),
-    );
     if (picked != null) {
       setState(() {
-        if (isStart) startTime = picked;
-        else endTime = picked;
+        selectedDate = picked;
+        startTime = null; // Reset times if date changes
+        endTime = null;
+      });
+    }
+  }
+  Future<void> _pickTime(bool isStart) async {
+    final initialTime = TimeOfDay.now();
+    final picked = await showTimePicker(
+      context: context,
+      initialTime: isStart ? initialTime : (endTime ?? initialTime),
+    );
+
+    if (picked != null) {
+      setState(() {
+        if (isStart) {
+          startTime = picked;
+          // If end time is set and before new start time, reset end time
+          if (endTime != null && picked.compareTo(endTime!) > 0) {
+            endTime = null;
+          }
+        } else {
+          // Prevent setting end time before start time
+          if (startTime == null) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(content: Text('Please select start time first')),
+            );
+            return;
+          }
+          if (picked.compareTo(startTime!) < 0) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(content: Text('End time cannot be before start time')),
+            );
+            return;
+          }
+          endTime = picked;
+        }
       });
     }
   }
@@ -47,23 +74,32 @@ class _DateAndTimeRangePickerState extends State<DateAndTimeRangePicker> {
   }
 
   void _submit() {
-    if (selectedDate != null && startTime != null && endTime != null) {
-      widget.onSelected(
-        selectedDate!,
-        formatTime(startTime),
-        formatTime(endTime),
-      );
-    } else {
+    if (selectedDate == null || startTime == null || endTime == null) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Please select date and both times')),
       );
+      return;
     }
+
+    // Validate end time is not before start time
+    if (startTime!.compareTo(endTime!) > 0) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('End time cannot be before start time')),
+      );
+      return;
+    }
+
+    widget.onSelected(
+      selectedDate!,
+      formatTime(startTime),
+      formatTime(endTime),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     return Column(
-      mainAxisSize: MainAxisSize.min, // to fit inside dialog
+      mainAxisSize: MainAxisSize.min,
       children: [
         ElevatedButton(
           onPressed: _pickDate,

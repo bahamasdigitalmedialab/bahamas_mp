@@ -239,7 +239,7 @@ class _NotificationScreenState extends State<NotificationScreen> {
                                                 text: noti.message,
                                                 fontSize: 11.sp,
                                                 textAlign: TextAlign.start,
-                                                maxLines: 2,
+                                                maxLines: null,
                                                 overflow: TextOverflow.ellipsis,
                                                 fontWeight: FontWeight.w400,
                                                 color: AppColors.black2424,

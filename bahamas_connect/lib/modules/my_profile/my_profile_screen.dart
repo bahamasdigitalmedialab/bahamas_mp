@@ -250,7 +250,6 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
                       hintText: "Enter Your Name",
                       inputFormatters: [LengthLimitingTextInputFormatter(15),
                         FilteringTextInputFormatter.allow(RegExp(r'[a-zA-Z ]')),
-
                       ],
                     ),
                     BahamasTextFormField(

@@ -23,8 +23,7 @@ class ForumRepository {
     // final Map<String, dynamic>data = {
     //   "content": commentId
     // };
-    final sp = await SharedPreferences.getInstance();
-    final token = sp.getString(LocalConfig.token);
+       final token = sp?.getString(LocalConfig.token);
 
 
 
@@ -48,8 +47,7 @@ class ForumRepository {
   Future<ForumModel?> fetchForumList({int page = 1}) async {
     final url = Uri.parse(BhamasaApiConstant.accessFormList);
 
-    final sp = await SharedPreferences.getInstance();
-    final token = sp.getString(LocalConfig.token);
+       final token = sp?.getString(LocalConfig.token);
 
     if (token == null || token.isEmpty) {
       Utils.toastMessage("Authentication token not found");
@@ -66,7 +64,8 @@ class ForumRepository {
       final jsonResponse = jsonDecode(response.body);
       final message = jsonResponse["message"];
       if (message == "ACCOUNT_INACTIVE") {
-        Utils.toastMessage("Incative Account - Please Login Again");
+         Utils.toastMessage("Incative Account - Please Login Again"); sp?.putString(LocalConfig.token, "SignIn");
+        sp?.putBool(LocalConfig.token, false);
         Navigator.pushNamedAndRemoveUntil(
           navKey.currentContext!,
           AppRoutes.signin,
@@ -92,8 +91,7 @@ class ForumRepository {
   Future<ThreadModel?> fetchThreadDetail(String threadId) async {
     final url = Uri.parse(BhamasaApiConstant.threadDetail + threadId);
 
-    final sp = await SharedPreferences.getInstance();
-    final token = sp.getString(LocalConfig.token);
+       final token = sp?.getString(LocalConfig.token);
 
     if (token == null || token.isEmpty) {
       Utils.toastMessage("Authentication token not found");
@@ -110,7 +108,8 @@ class ForumRepository {
       final jsonResponse = jsonDecode(response.body);
       final message = jsonResponse["message"];
       if (message == "ACCOUNT_INACTIVE") {
-        Utils.toastMessage("Incative Account - Please Login Again");
+         Utils.toastMessage("Incative Account - Please Login Again"); sp?.putString(LocalConfig.token, "SignIn");
+        sp?.putBool(LocalConfig.token, false);
         Navigator.pushNamedAndRemoveUntil(
           navKey.currentContext!,
           AppRoutes.signin,
@@ -136,8 +135,7 @@ class ForumRepository {
   Future<ThreadListModel?> fetchThreadList(String forumId) async {
     final url = Uri.parse(BhamasaApiConstant.threadList + forumId);
 
-    final sp = await SharedPreferences.getInstance();
-    final token = sp.getString(LocalConfig.token);
+       final token = sp?.getString(LocalConfig.token);
 
     if (token == null || token.isEmpty) {
       Utils.toastMessage("Authentication token not found");
@@ -154,7 +152,8 @@ class ForumRepository {
       final jsonResponse = jsonDecode(response.body);
       final message = jsonResponse["message"];
       if (message == "ACCOUNT_INACTIVE") {
-        Utils.toastMessage("Incative Account - Please Login Again");
+         Utils.toastMessage("Incative Account - Please Login Again"); sp?.putString(LocalConfig.token, "SignIn");
+        sp?.putBool(LocalConfig.token, false);
         Navigator.pushNamedAndRemoveUntil(
           navKey.currentContext!,
           AppRoutes.signin,
@@ -180,8 +179,7 @@ class ForumRepository {
       String threadId) async {
     final url = Uri.parse(BhamasaApiConstant.threadWithComment + threadId);
 
-    final sp = await SharedPreferences.getInstance();
-    final token = sp.getString(LocalConfig.token);
+       final token = sp?.getString(LocalConfig.token);
 
     if (token == null || token.isEmpty) {
       Utils.toastMessage("Authentication token not found");
@@ -198,7 +196,8 @@ class ForumRepository {
       final jsonResponse = jsonDecode(response.body);
       final message = jsonResponse["message"];
       if (message == "ACCOUNT_INACTIVE") {
-        Utils.toastMessage("Incative Account - Please Login Again");
+         Utils.toastMessage("Incative Account - Please Login Again"); sp?.putString(LocalConfig.token, "SignIn");
+        sp?.putBool(LocalConfig.token, false);
         Navigator.pushNamedAndRemoveUntil(
           navKey.currentContext!,
           AppRoutes.signin,
@@ -232,8 +231,7 @@ class ForumRepository {
       "content": content,
       "thread_id": threadId
     };
-    final sp = await SharedPreferences.getInstance();
-    final token = sp.getString(LocalConfig.token);
+       final token = sp?.getString(LocalConfig.token);
 
     if (token == null || token.isEmpty) {
       Utils.toastMessage("Authentication token not found");
@@ -254,7 +252,8 @@ class ForumRepository {
       final jsonResponse = jsonDecode(response.body);
       final message = jsonResponse["message"];
       if (message == "ACCOUNT_INACTIVE") {
-        Utils.toastMessage("Incative Account - Please Login Again");
+         Utils.toastMessage("Incative Account - Please Login Again"); sp?.putString(LocalConfig.token, "SignIn");
+        sp?.putBool(LocalConfig.token, false);
         Navigator.pushNamedAndRemoveUntil(
           navKey.currentContext!,
           AppRoutes.signin,
@@ -285,8 +284,7 @@ class ForumRepository {
     // final Map<String, dynamic>data = {
     //   "content": commentId
     // };
-    final sp = await SharedPreferences.getInstance();
-    final token = sp.getString(LocalConfig.token);
+       final token = sp?.getString(LocalConfig.token);
 
     if (token == null || token.isEmpty) {
       Utils.toastMessage("Authentication token not found");
@@ -306,7 +304,8 @@ class ForumRepository {
       final jsonResponse = jsonDecode(response.body);
       final message = jsonResponse["message"];
       if (message == "ACCOUNT_INACTIVE") {
-        Utils.toastMessage("Incative Account - Please Login Again");
+         Utils.toastMessage("Incative Account - Please Login Again"); sp?.putString(LocalConfig.token, "SignIn");
+        sp?.putBool(LocalConfig.token, false);
         Navigator.pushNamedAndRemoveUntil(
           navKey.currentContext!,
           AppRoutes.signin,
@@ -335,8 +334,7 @@ class ForumRepository {
       "content": content,
       "thread_id": threadId
     };
-    final sp = await SharedPreferences.getInstance();
-    final token = sp.getString(LocalConfig.token);
+       final token = sp?.getString(LocalConfig.token);
 
     if (token == null || token.isEmpty) {
       Utils.toastMessage("Authentication token not found");
@@ -354,7 +352,8 @@ class ForumRepository {
       final jsonResponse = jsonDecode(response.body);
       final message = jsonResponse["message"];
       if (message == "ACCOUNT_INACTIVE") {
-        Utils.toastMessage("Incative Account - Please Login Again");
+         Utils.toastMessage("Incative Account - Please Login Again"); sp?.putString(LocalConfig.token, "SignIn");
+        sp?.putBool(LocalConfig.token, false);
         Navigator.pushNamedAndRemoveUntil(
           navKey.currentContext!,
           AppRoutes.signin,
@@ -381,8 +380,7 @@ class ForumRepository {
     final url = Uri.parse(BhamasaApiConstant.editThread + threadId);
 
     final Map<String, dynamic> data = {"title": title, "content": content};
-    final sp = await SharedPreferences.getInstance();
-    final token = sp.getString(LocalConfig.token);
+       final token = sp?.getString(LocalConfig.token);
 
     if (token == null || token.isEmpty) {
       Utils.toastMessage("Authentication token not found");
@@ -403,7 +401,8 @@ class ForumRepository {
       final jsonResponse = jsonDecode(response.body);
       final message = jsonResponse["message"];
       if (message == "ACCOUNT_INACTIVE") {
-        Utils.toastMessage("Incative Account - Please Login Again");
+         Utils.toastMessage("Incative Account - Please Login Again"); sp?.putString(LocalConfig.token, "SignIn");
+        sp?.putBool(LocalConfig.token, false);
         Navigator.pushNamedAndRemoveUntil(
           navKey.currentContext!,
           AppRoutes.signin,
@@ -430,8 +429,7 @@ class ForumRepository {
     // final Map<String, dynamic>data = {
     //   "title": title, "content": content
     // };
-    final sp = await SharedPreferences.getInstance();
-    final token = sp.getString(LocalConfig.token);
+       final token = sp?.getString(LocalConfig.token);
 
     if (token == null || token.isEmpty) {
       Utils.toastMessage("Authentication token not found");
@@ -451,7 +449,8 @@ class ForumRepository {
       final jsonResponse = jsonDecode(response.body);
       final message = jsonResponse["message"];
       if (message == "ACCOUNT_INACTIVE") {
-        Utils.toastMessage("Incative Account - Please Login Again");
+         Utils.toastMessage("Incative Account - Please Login Again"); sp?.putString(LocalConfig.token, "SignIn");
+        sp?.putBool(LocalConfig.token, false);
         Navigator.pushNamedAndRemoveUntil(
           navKey.currentContext!,
           AppRoutes.signin,

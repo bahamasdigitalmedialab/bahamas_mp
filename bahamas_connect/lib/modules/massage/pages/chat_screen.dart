@@ -435,7 +435,9 @@ class _ChatScreenState extends State<ChatScreen>  with WidgetsBindingObserver{
     final formattedTime = formatMessageTime(
       message.timestamp.millisecondsSinceEpoch,
     );
-
+    if(!isMe && !message.isRead){
+      provider.markMessagesAsRead(widget.chatId, message.receiverId);
+    }
     return Dismissible(
       key: ValueKey(message.id),
       direction: DismissDirection.startToEnd,

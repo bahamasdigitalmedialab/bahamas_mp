@@ -59,18 +59,22 @@ class _ProposalDetailScreenState extends State<ProposalDetailScreen> {
       builder: (context) => Dialog(
         child: Container(
           padding: EdgeInsets.all(8),
-          child: Image.network(
-            imageUrl,
-            fit: BoxFit.contain,
-            loadingBuilder: (context, child, loadingProgress) {
-              if (loadingProgress == null) return child;
-              return Center(
-                child: CircularProgressIndicator(),
-              );
-            },
-            errorBuilder: (context, error, stackTrace) {
-              return Center(child: Text("Failed to load image"));
-            },
+          child: InteractiveViewer(
+            minScale: 0.1,
+            maxScale: 4.0,
+            child: Image.network(
+              imageUrl,
+              fit: BoxFit.contain,
+              loadingBuilder: (context, child, loadingProgress) {
+                if (loadingProgress == null) return child;
+                return Center(
+                  child: CircularProgressIndicator(),
+                );
+              },
+              errorBuilder: (context, error, stackTrace) {
+                return Center(child: Text("Failed to load image"));
+              },
+            ),
           ),
         ),
       ),

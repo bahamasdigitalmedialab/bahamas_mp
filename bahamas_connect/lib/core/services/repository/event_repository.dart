@@ -43,7 +43,8 @@ class EventRepository {
       // if (jsonResponse['status'] == 200) {
       final message = jsonResponse["message"];
       if (message == "ACCOUNT_INACTIVE") {
-        Utils.toastMessage("Incative Account - Please Login Again");
+         Utils.toastMessage("Incative Account - Please Login Again"); sp?.putString(LocalConfig.token, "SignIn");
+        sp?.putBool(LocalConfig.token, false);
         Navigator.pushNamedAndRemoveUntil(
           navKey.currentContext!,
           AppRoutes.signin,
@@ -84,7 +85,8 @@ class EventRepository {
       // if (jsonResponse['status'] == 200) {
       final message = jsonResponse["message"];
       if (message == "ACCOUNT_INACTIVE") {
-        Utils.toastMessage("Incative Account - Please Login Again");
+         Utils.toastMessage("Incative Account - Please Login Again"); sp?.putString(LocalConfig.token, "SignIn");
+        sp?.putBool(LocalConfig.token, false);
         Navigator.pushNamedAndRemoveUntil(
           navKey.currentContext!,
           AppRoutes.signin,
@@ -132,8 +134,7 @@ class EventRepository {
   Future<FeedbackListModel?> getFeedback(String eventId) async {
     final url = Uri.parse(BhamasaApiConstant.getFeedBackQuestion);
 
-    final sp = await SharedPreferences.getInstance();
-    final token = sp.getString(LocalConfig.token);
+       final token = sp?.getString(LocalConfig.token);
     // final eventId = sp.getString(LocalConfig.feedbackEventId);
 
     if (token == null || token.isEmpty) {
@@ -152,7 +153,8 @@ final response = await http.get(url, headers: headers);
       final jsonResponse = jsonDecode(response.body);
 final message = jsonResponse["message"];
 if (message == "ACCOUNT_INACTIVE") {
-  Utils.toastMessage("Incative Account - Please Login Again");
+   Utils.toastMessage("Incative Account - Please Login Again"); sp?.putString(LocalConfig.token, "SignIn");
+        sp?.putBool(LocalConfig.token, false);
   Navigator.pushNamedAndRemoveUntil(
     navKey.currentContext!,
     AppRoutes.signin,
@@ -179,9 +181,8 @@ if (message == "ACCOUNT_INACTIVE") {
   {
     final url = Uri.parse(BhamasaApiConstant.createFeedBackQuestion);
 
-    final sp = await SharedPreferences.getInstance();
-    final token = sp.getString(LocalConfig.token);
-    final eventId = sp.getString(LocalConfig.feedbackEventId);
+       final token = sp?.getString(LocalConfig.token);
+    final eventId = sp?.getString(LocalConfig.feedbackEventId);
 
     if (token == null || token.isEmpty) {
       Utils.toastMessage("Authentication token not found");
@@ -205,7 +206,8 @@ final response = await http.post(url, headers: headers, body: jsonEncode(data));
 log("${response.statusCode} <== this is response response");
 final message = jsonResponse["message"];
 if (message == "ACCOUNT_INACTIVE") {
-  Utils.toastMessage("Incative Account - Please Login Again");
+   Utils.toastMessage("Incative Account - Please Login Again"); sp?.putString(LocalConfig.token, "SignIn");
+        sp?.putBool(LocalConfig.token, false);
   Navigator.pushNamedAndRemoveUntil(
     navKey.currentContext!,
     AppRoutes.signin,
@@ -233,10 +235,9 @@ if (message == "ACCOUNT_INACTIVE") {
   {
     final url = Uri.parse(BhamasaApiConstant.createEvent);
 
-    final sp = await SharedPreferences.getInstance();
-    final token = sp.getString(LocalConfig.token);
-    final imageUrl = sp.getString(LocalConfig.uploadedImage);
-    final constituencyId = sp.getString(LocalConfig.constituencyId);
+       final token = sp?.getString(LocalConfig.token);
+    final imageUrl = sp?.getString(LocalConfig.uploadedImage);
+    final constituencyId = sp?.getString(LocalConfig.constituencyId);
    final  is_rsvp = false;
 
     if (token == null || token.isEmpty) {
@@ -269,7 +270,8 @@ final response = await http.post(url, headers: headers, body: jsonEncode(data));
 log("${response.statusCode} <== this is response response");
 final message = jsonResponse["message"];
 if (message == "ACCOUNT_INACTIVE") {
-  Utils.toastMessage("Incative Account - Please Login Again");
+   Utils.toastMessage("Incative Account - Please Login Again"); sp?.putString(LocalConfig.token, "SignIn");
+        sp?.putBool(LocalConfig.token, false);
   Navigator.pushNamedAndRemoveUntil(
     navKey.currentContext!,
     AppRoutes.signin,
@@ -296,8 +298,7 @@ if (message == "ACCOUNT_INACTIVE") {
   Future<ThreadResponse?> submitFeedBack(String eventId , dynamic data) async {
     final url = Uri.parse(BhamasaApiConstant.submitEventFeedBack + eventId);
 
-    final sp = await SharedPreferences.getInstance();
-    final token = sp.getString(LocalConfig.token);
+       final token = sp?.getString(LocalConfig.token);
 
     if (token == null || token.isEmpty) {
       Utils.toastMessage("Authentication token not found");
@@ -315,7 +316,8 @@ final response = await http.post(url, headers: headers, body: data);
 log("${response.statusCode} <== this is response");
 final message = jsonResponse["message"];
 if (message == "ACCOUNT_INACTIVE") {
-  Utils.toastMessage("Incative Account - Please Login Again");
+   Utils.toastMessage("Incative Account - Please Login Again"); sp?.putString(LocalConfig.token, "SignIn");
+        sp?.putBool(LocalConfig.token, false);
   Navigator.pushNamedAndRemoveUntil(
     navKey.currentContext!,
     AppRoutes.signin,
@@ -344,8 +346,7 @@ if (message == "ACCOUNT_INACTIVE") {
   Future<ThreadResponse?> joinLiveEvent(String eventId) async {
     final url = Uri.parse(BhamasaApiConstant.joinLiveEvent);
 
-    final sp = await SharedPreferences.getInstance();
-    final token = sp.getString(LocalConfig.token);
+       final token = sp?.getString(LocalConfig.token);
 
     if (token == null || token.isEmpty) {
       Utils.toastMessage("Authentication token not found");
@@ -365,7 +366,8 @@ final response = await http.post(url, headers: headers, body: jsonEncode(data));
 log("${response.statusCode} <== this is response");
 final message = jsonResponse["message"];
 if (message == "ACCOUNT_INACTIVE") {
-  Utils.toastMessage("Incative Account - Please Login Again");
+   Utils.toastMessage("Incative Account - Please Login Again"); sp?.putString(LocalConfig.token, "SignIn");
+        sp?.putBool(LocalConfig.token, false);
   Navigator.pushNamedAndRemoveUntil(
     navKey.currentContext!,
     AppRoutes.signin,
@@ -390,8 +392,7 @@ if (message == "ACCOUNT_INACTIVE") {
   Future<ThreadResponse?> submitRsvp(String status, String eventId) async {
     final url = Uri.parse(BhamasaApiConstant.submitRsvp + eventId);
 
-    final sp = await SharedPreferences.getInstance();
-    final token = sp.getString(LocalConfig.token);
+       final token = sp?.getString(LocalConfig.token);
 
     if (token == null || token.isEmpty) {
       Utils.toastMessage("Authentication token not found");
@@ -411,7 +412,8 @@ final response = await http.post(url, headers: headers, body: jsonEncode(data));
 log("${response.statusCode} <== this is response");
 final message = jsonResponse["message"];
 if (message == "ACCOUNT_INACTIVE") {
-  Utils.toastMessage("Incative Account - Please Login Again");
+   Utils.toastMessage("Incative Account - Please Login Again"); sp?.putString(LocalConfig.token, "SignIn");
+        sp?.putBool(LocalConfig.token, false);
   Navigator.pushNamedAndRemoveUntil(
     navKey.currentContext!,
     AppRoutes.signin,
@@ -438,8 +440,7 @@ if (message == "ACCOUNT_INACTIVE") {
   Future<EventDetailModel?> fetchEventDetails(String eventId) async {
     final url = Uri.parse(BhamasaApiConstant.eventDetail + eventId);
 
-    final sp = await SharedPreferences.getInstance();
-    final token = sp.getString(LocalConfig.token);
+       final token = sp?.getString(LocalConfig.token);
 
     if (token == null || token.isEmpty) {
       Utils.toastMessage("Authentication token not found");
@@ -459,7 +460,8 @@ final message = jsonResponse["message"];
 log("${jsonResponse['status']} <== response");
 
 if (message == "ACCOUNT_INACTIVE") {
-  Utils.toastMessage("Incative Account - Please Login Again");
+   Utils.toastMessage("Incative Account - Please Login Again"); sp?.putString(LocalConfig.token, "SignIn");
+        sp?.putBool(LocalConfig.token, false);
   Navigator.pushNamedAndRemoveUntil(
     navKey.currentContext!,
     AppRoutes.signin,
@@ -485,8 +487,7 @@ if (message == "ACCOUNT_INACTIVE") {
   Future<EventListModel?> fetchEventList(String key) async {
     final url = Uri.parse(BhamasaApiConstant.eventList + key);
 
-    final sp = await SharedPreferences.getInstance();
-    final token = sp.getString(LocalConfig.token);
+       final token = sp?.getString(LocalConfig.token);
 
     if (token == null || token.isEmpty) {
       Utils.toastMessage("Authentication token not found");
@@ -505,7 +506,8 @@ final response = await http.get(url, headers: headers);
 log("${response.statusCode} <== this is response response");
 final message = jsonResponse["message"];
 if (message == "ACCOUNT_INACTIVE") {
-  Utils.toastMessage("Incative Account - Please Login Again");
+   Utils.toastMessage("Incative Account - Please Login Again"); sp?.putString(LocalConfig.token, "SignIn");
+        sp?.putBool(LocalConfig.token, false);
   Navigator.pushNamedAndRemoveUntil(
     navKey.currentContext!,
     AppRoutes.signin,

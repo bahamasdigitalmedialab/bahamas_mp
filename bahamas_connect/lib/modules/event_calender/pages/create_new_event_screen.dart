@@ -126,6 +126,16 @@ String isLive = "No";
                       hintText: "Enter Event Title",
                     ),
                     SizedBox(height: 10.h),
+// BahamasDropDown(
+//     label: BahamasTextWidget(text: "Is Event Live",   fontSize: 14,
+//     fontWeight: FontWeight.w600,
+//     color: AppColors.blackBlue,),
+//     initialItem: "Yes",
+//     hintText: "Select Your Option",
+//     items: ["Yes", "No"], onChanged: (p0) {
+//
+//                     // isLive = p0!;
+                    ////// Live Event --> Is Live
                     // Row(mainAxisAlignment: MainAxisAlignment.start,
                     //   children: [
                     //     Checkbox(
@@ -158,19 +168,16 @@ String isLive = "No";
                     //     ),
                     //   ],
                     // ),
+                    // if(eventProvider.isLive)
+                    //   BahamasTextFormField(label: "Live Link",
+                    //   controller: eventProvider.liveLinkController,
+                    //   hintText: "Enter Facebook Or Youtube Live Url"
+                    //   ),
+//                     },),////// Live Event --> Is Live
 
-// BahamasDropDown(
-//     label: BahamasTextWidget(text: "Is Event Live",   fontSize: 14,
-//     fontWeight: FontWeight.w600,
-//     color: AppColors.blackBlue,),
-//     initialItem: "Yes",
-//     hintText: "Select Your Option",
-//     items: ["Yes", "No"], onChanged: (p0) {
-//
-//                     // isLive = p0!;
-//                     },),
-// if(!eventProvider.isLive)
-               BahamasTextFormField(
+                    if(!eventProvider.isLive)
+                     /// Place or Venue
+                    BahamasTextFormField(
                       readOnly: true,
                       controller: eventProvider.venueController,
                       label: "Place or Venue",
@@ -201,6 +208,8 @@ String isLive = "No";
                         ),
                       ),
                     ),
+                    /// Date & Time
+
                     BahamasTextFormField(
                       autoValidateMode: AutovalidateMode.disabled,
                       controller: eventProvider.eventDateController,
@@ -255,6 +264,8 @@ String isLive = "No";
                         ),
                       ),
                     ),
+                    /// Event Description
+
                     BahamasTextFormField(
                       controller: eventProvider.descriptionController,
                       autoValidateMode: AutovalidateMode.disabled,
@@ -271,6 +282,9 @@ String isLive = "No";
                         fontSize: 14.sp,
                         fontWeight: FontWeight.w600),
                     SizedBox(height: 10.h),
+
+                    /// Upload Image
+
                     Consumer<MyProfileProvider>(
                       builder:
                           (BuildContext context, controller, Widget? child) {

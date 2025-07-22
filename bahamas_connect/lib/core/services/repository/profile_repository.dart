@@ -17,8 +17,7 @@ class ProfileRepo {
   Future<ApiResponse?> updateProfile(dynamic data) async {
     final url = Uri.parse(BhamasaApiConstant.updateProfile);
 
-    final sp = await SharedPreferences.getInstance();
-    final token = sp.getString(LocalConfig.token); // Make sure token is saved correctly
+       final token = sp?.getString(LocalConfig.token); // Make sure token is saved correctly
 
     if (token == null || token.isEmpty) {
       Utils.toastMessage("Authentication token not found");
@@ -35,7 +34,8 @@ class ProfileRepo {
       final jsonResponse = jsonDecode(response.body);
       final message = jsonResponse["message"];
       if (message == "ACCOUNT_INACTIVE") {
-        Utils.toastMessage("Incative Account - Please Login Again");
+         Utils.toastMessage("Incative Account - Please Login Again"); sp?.putString(LocalConfig.token, "SignIn");
+        sp?.putBool(LocalConfig.token, false);
         Navigator.pushNamedAndRemoveUntil(
           navKey.currentContext!,
           AppRoutes.signin,

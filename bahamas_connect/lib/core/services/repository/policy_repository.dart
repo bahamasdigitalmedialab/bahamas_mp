@@ -19,8 +19,7 @@ class PolicyRepo {
   Future<PolicyListModel?> fetchPolicyList() async {
     final url = Uri.parse(BhamasaApiConstant.fetchPolicyList);
 
-    final sp = await SharedPreferences.getInstance();
-    final token = sp.getString(LocalConfig.token); // Make sure token is saved correctly
+       final token = sp?.getString(LocalConfig.token); // Make sure token is saved correctly
 
     if (token == null || token.isEmpty) {
       Utils.toastMessage("Authentication token not found");
@@ -38,7 +37,8 @@ class PolicyRepo {
 log("response status code in repo ==> ${response.statusCode}");
       final message = jsonResponse["message"];
       if (message == "ACCOUNT_INACTIVE") {
-        Utils.toastMessage("Incative Account - Please Login Again");
+         Utils.toastMessage("Incative Account - Please Login Again"); sp?.putString(LocalConfig.token, "SignIn");
+        sp?.putBool(LocalConfig.token, false);
         Navigator.pushNamedAndRemoveUntil(
           navKey.currentContext!,
           AppRoutes.signin,
@@ -64,8 +64,7 @@ log("response status code in repo ==> ${response.statusCode}");
   Future<PolicyDetailModel?> fetchPolicyDetail(String policyId) async {
     final url = Uri.parse(BhamasaApiConstant.fetchPolicyDetail + policyId);
 
-    final sp = await SharedPreferences.getInstance();
-    final token = sp.getString(LocalConfig.token); // Make sure token is saved correctly
+       final token = sp?.getString(LocalConfig.token); // Make sure token is saved correctly
 
     if (token == null || token.isEmpty) {
       Utils.toastMessage("Authentication token not found");
@@ -83,7 +82,8 @@ log("response status code in repo ==> ${response.statusCode}");
 log("response status code in repo ==> ${response.statusCode}");
       final message = jsonResponse["message"];
       if (message == "ACCOUNT_INACTIVE") {
-        Utils.toastMessage("Incative Account - Please Login Again");
+         Utils.toastMessage("Incative Account - Please Login Again"); sp?.putString(LocalConfig.token, "SignIn");
+        sp?.putBool(LocalConfig.token, false);
         Navigator.pushNamedAndRemoveUntil(
           navKey.currentContext!,
           AppRoutes.signin,
@@ -111,8 +111,7 @@ log("response status code in repo ==> ${response.statusCode}");
   Future<PolicyListModel?> changePolicyStatus(String policyId) async {
     final url = Uri.parse(BhamasaApiConstant.changePolicyStatus + policyId);
 
-    final sp = await SharedPreferences.getInstance();
-    final token = sp.getString(LocalConfig.token); // Make sure token is saved correctly
+       final token = sp?.getString(LocalConfig.token); // Make sure token is saved correctly
 
     if (token == null || token.isEmpty) {
       Utils.toastMessage("Authentication token not found");
@@ -130,7 +129,8 @@ log("response status code in repo ==> ${response.statusCode}");
 log("response status code in repo ==> ${response.statusCode}");
       final message = jsonResponse["message"];
       if (message == "ACCOUNT_INACTIVE") {
-        Utils.toastMessage("Incative Account - Please Login Again");
+         Utils.toastMessage("Incative Account - Please Login Again"); sp?.putString(LocalConfig.token, "SignIn");
+        sp?.putBool(LocalConfig.token, false);
         Navigator.pushNamedAndRemoveUntil(
           navKey.currentContext!,
           AppRoutes.signin,
@@ -157,8 +157,7 @@ log("response status code in repo ==> ${response.statusCode}");
   Future<ApiResponse?> createPolicy(dynamic data,) async {
     final url = Uri.parse(BhamasaApiConstant.createNewPolicy );
 
-    final sp = await SharedPreferences.getInstance();
-    final token = sp.getString(LocalConfig.token); // Make sure token is saved correctly
+       final token = sp?.getString(LocalConfig.token); // Make sure token is saved correctly
 
     if (token == null || token.isEmpty) {
       Utils.toastMessage("Authentication token not found");
@@ -176,7 +175,8 @@ log("response status code in repo ==> ${response.statusCode}");
 log("response status code in repo ==> ${response.statusCode}");
       final message = jsonResponse["message"];
       if (message == "ACCOUNT_INACTIVE") {
-        Utils.toastMessage("Incative Account - Please Login Again");
+         Utils.toastMessage("Incative Account - Please Login Again"); sp?.putString(LocalConfig.token, "SignIn");
+        sp?.putBool(LocalConfig.token, false);
         Navigator.pushNamedAndRemoveUntil(
           navKey.currentContext!,
           AppRoutes.signin,
@@ -202,8 +202,7 @@ log("response status code in repo ==> ${response.statusCode}");
   Future<ApiResponse?> editPolicy(dynamic data ,String policyId) async {
     final url = Uri.parse(BhamasaApiConstant.createNewPolicy + policyId);
 
-    final sp = await SharedPreferences.getInstance();
-    final token = sp.getString(LocalConfig.token); // Make sure token is saved correctly
+       final token = sp?.getString(LocalConfig.token); // Make sure token is saved correctly
 
     if (token == null || token.isEmpty) {
       Utils.toastMessage("Authentication token not found");
@@ -221,7 +220,8 @@ log("response status code in repo ==> ${response.statusCode}");
 log("response status code in repo ==> ${response.statusCode}");
       final message = jsonResponse["message"];
       if (message == "ACCOUNT_INACTIVE") {
-        Utils.toastMessage("Incative Account - Please Login Again");
+         Utils.toastMessage("Incative Account - Please Login Again"); sp?.putString(LocalConfig.token, "SignIn");
+        sp?.putBool(LocalConfig.token, false);
         Navigator.pushNamedAndRemoveUntil(
           navKey.currentContext!,
           AppRoutes.signin,

@@ -43,7 +43,6 @@ class _CommentReplyScreenState extends State<CommentReplyScreen> {
       threadProvider.fetchThreadDetail(widget.threadId);
     });
   }
-
   @override
   Widget build(BuildContext context) {
     final userId = sp?.getString(LocalConfig.mpId);
@@ -195,7 +194,9 @@ class _CommentReplyScreenState extends State<CommentReplyScreen> {
                                           Spacer(),
                                           BahamasTextWidget(
                                               text: timeAgoSinceDate(
-                                                  threadDetails.createdAt) ?? "",
+                                                      threadDetails
+                                                          .createdAt) ??
+                                                  "",
                                               color: AppColors.grey,
                                               fontSize: 13.sp,
                                               overflow: TextOverflow.ellipsis,
@@ -348,7 +349,6 @@ class _CommentReplyScreenState extends State<CommentReplyScreen> {
                                                                                   Image.asset(AppAssets.iconDeleteCircle, height: 100.w, width: 100.w),
                                                                                   InkWell(
                                                                                       onTap: () {
-
                                                                                         Navigator.of(context).pop();
                                                                                       },
                                                                                       child: Image.asset(AppAssets.iconClear, height: 35.w, width: 35.w, fit: BoxFit.fill)),
@@ -379,7 +379,7 @@ class _CommentReplyScreenState extends State<CommentReplyScreen> {
                                                                                         textStyle: GoogleFonts.montserrat(fontSize: 14.sp, fontWeight: FontWeight.w700, color: AppColors.white),
                                                                                         radius: BorderRadius.circular(50.r),
                                                                                         onTap: () {
-                                                                                          threadProvider.deleteThread(threadDetails?.id ?? widget.threadId);
+                                                                                          threadProvider.deleteThread(threadDetails.id ?? widget.threadId);
                                                                                           Navigator.of(context).pop();
                                                                                         },
                                                                                         buttonText: 'Yes, Confirm',
@@ -439,6 +439,13 @@ class _CommentReplyScreenState extends State<CommentReplyScreen> {
                                                                   ),
                                                                 ),
                                                               ),
+                                                              SizedBox(
+                                                                height: MediaQuery.of(
+                                                                            context)
+                                                                        .padding
+                                                                        .bottom +
+                                                                    25,
+                                                              )
                                                             ],
                                                           ),
                                                         );
@@ -523,34 +530,38 @@ class _CommentReplyScreenState extends State<CommentReplyScreen> {
                                                   //     CircularProgressIndicator(),
                                                   imageUrl:
                                                       replies?.userImage ?? "",
-                                                  placeholder: (context, url) => Center(
-                                                    child: Container(
-                                                    width: 35.w,
-                                                    height: 35.w,
-                                                    color: Color(0xffEAF7FB),
-                                                    child: Icon(
-                                                      Icons.person,
-                                                      size: 30.sp,
-                                                      color: AppColors.primary,
-                                                    ),
-                                                  ),
-                                                  ),
-                                                  errorWidget: (context, url, error) =>
-                                                      Container(
+                                                  placeholder: (context, url) =>
+                                                      Center(
+                                                        child: Container(
                                                           width: 35.w,
                                                           height: 35.w,
-                                                        color: Color(0xffEAF7FB),
+                                                          color:
+                                                              Color(0xffEAF7FB),
+                                                          child: Icon(
+                                                            Icons.person,
+                                                            size: 30.sp,
+                                                            color: AppColors
+                                                                .primary,
+                                                          ),
+                                                        ),
+                                                      ),
+                                                  errorWidget: (context, url,
+                                                          error) =>
+                                                      Container(
+                                                        width: 35.w,
+                                                        height: 35.w,
+                                                        color:
+                                                            Color(0xffEAF7FB),
                                                         child: Icon(
                                                           Icons.person,
                                                           size: 30.sp,
-
-                                                          color: AppColors.primary,
+                                                          color:
+                                                              AppColors.primary,
                                                         ),
                                                       ),
                                                   fit: BoxFit.cover,
                                                   width: 35.w,
-                                                  height: 35.w
-                                              ),
+                                                  height: 35.w),
                                             ),
                                             // Image.network(replies!.userImage ?? "", fit: BoxFit.cover, width: 40.w, height: 40.w)),
                                             title: Row(
@@ -569,7 +580,9 @@ class _CommentReplyScreenState extends State<CommentReplyScreen> {
                                                 SizedBox(width: 5.w),
                                                 BahamasTextWidget(
                                                     text: timeAgoSinceDate(
-                                                        replies!.createdAt) ?? "",
+                                                            replies!
+                                                                .createdAt) ??
+                                                        "",
                                                     color: AppColors.grey,
                                                     fontSize: 11.sp,
                                                     overflow:
@@ -736,8 +749,7 @@ class _CommentReplyScreenState extends State<CommentReplyScreen> {
                                                                                 Image.asset(AppAssets.iconDeleteCircle, height: 100.w, width: 100.w),
                                                                                 InkWell(
                                                                                     onTap: () {
-                                                                                      Navigator.of(context)
-                                                                                          .pop();
+                                                                                      Navigator.of(context).pop();
                                                                                     },
                                                                                     child: Image.asset(AppAssets.iconClear, height: 35.w, width: 35.w, fit: BoxFit.fill)),
                                                                               ],

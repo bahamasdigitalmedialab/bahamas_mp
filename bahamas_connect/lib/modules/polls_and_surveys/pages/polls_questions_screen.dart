@@ -18,7 +18,8 @@ import '../widgets/qna_question_widget.dart';
 
 class PollsQuestionScreen extends StatefulWidget {
   String pollSurveyId;
-  PollsQuestionScreen({super.key, required this.pollSurveyId});
+  String showResult;
+  PollsQuestionScreen({super.key, required this.pollSurveyId, required this.showResult});
 
   @override
   State<PollsQuestionScreen> createState() => _PollsQuestionScreenState();
@@ -69,9 +70,13 @@ class _PollsQuestionScreenState extends State<PollsQuestionScreen> {
                 pollsAndSurveysProvider.submitQnaResponse(widget.pollSurveyId).then((success) {
 
                   // Utils.greentoastMessage("Submitted successfully!");
+if(widget.showResult == "After Each Entry"){
                   Navigator.popAndPushNamed(context, AppRoutes.pollsDownloadScreen,arguments: {
                     "pollSurveyId" : widget.pollSurveyId,
-                  });
+                  });}
+else {
+  Navigator.popAndPushNamed(context, AppRoutes.pollsAndSurveysScreen);
+}
 
                   // Utils.toastMessage("Failed to submit");
 
@@ -98,6 +103,7 @@ class _PollsQuestionScreenState extends State<PollsQuestionScreen> {
             final qna = qnaData?.data[index];
           return Container(
             padding: EdgeInsets.all(10.w),
+            margin: EdgeInsets.only(bottom: 10),
             decoration: BoxDecoration(borderRadius: BorderRadius.circular(10.r), color: AppColors.white, boxShadow: [
               BoxShadow(
                 color: AppColors.black.withOpacity(.3),

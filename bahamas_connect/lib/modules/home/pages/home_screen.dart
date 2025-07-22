@@ -38,13 +38,12 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   final GlobalKey<ScaffoldState> _key = GlobalKey();
   final userId = sp?.getString("userId");
-
   @override
   void initState() {
     // TODO: implement initState
     final chatprovider = Provider.of<ChatProvider>(context, listen: false);
     chatprovider.getUserUnreadCount(userId);
-// WidgetsBinding.instance.addPostFrameCallback((_) async {
+    // WidgetsBinding.instance.addPostFrameCallback((_) async {
     //
     //   final profileProvider = Provider.of<ProfileProvider>(context, listen: false);
     //   final homeProvider = Provider.of<HomeProvider>(context, listen: false);

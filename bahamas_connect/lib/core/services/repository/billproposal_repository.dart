@@ -15,8 +15,7 @@ import 'package:flutter/material.dart';
 class ProposalRepo {
   Future<BillProposalModel?> proposalList() async {
     final url = Uri.parse(BhamasaApiConstant.billProposalList);
-    final sp = await SharedPreferences.getInstance();
-    final token = sp.getString(LocalConfig.token);
+       final token = sp?.getString(LocalConfig.token);
     final headers = {
       "Content-Type": "application/json",
       "Authorization": "Bearer $token",
@@ -28,7 +27,8 @@ class ProposalRepo {
       final jsonResponse = jsonDecode(response.body);
       final message = jsonResponse["message"];
       if (message == "ACCOUNT_INACTIVE") {
-        Utils.toastMessage("Incative Account - Please Login Again");
+         Utils.toastMessage("Incative Account - Please Login Again"); sp?.putString(LocalConfig.token, "SignIn");
+        sp?.putBool(LocalConfig.token, false);
         Navigator.pushNamedAndRemoveUntil(
           navKey.currentContext!,
           AppRoutes.signin,
@@ -52,8 +52,7 @@ class ProposalRepo {
 
   Future<BillProposalDetailModel?> proposalDetail(String id) async {
     final url = Uri.parse(BhamasaApiConstant.billProposalDetail + id);
-    final sp = await SharedPreferences.getInstance();
-    final token = sp.getString(LocalConfig.token);
+       final token = sp?.getString(LocalConfig.token);
     final headers = {
       "Content-Type": "application/json",
       "Authorization": "Bearer $token",
@@ -65,7 +64,8 @@ class ProposalRepo {
       final jsonResponse = jsonDecode(response.body);
       final message = jsonResponse["message"];
       if (message == "ACCOUNT_INACTIVE") {
-        Utils.toastMessage("Incative Account - Please Login Again");
+         Utils.toastMessage("Incative Account - Please Login Again"); sp?.putString(LocalConfig.token, "SignIn");
+        sp?.putBool(LocalConfig.token, false);
         Navigator.pushNamedAndRemoveUntil(
           navKey.currentContext!,
           AppRoutes.signin,
@@ -91,8 +91,7 @@ class ProposalRepo {
   Future<http.Response?> changeProposalStatus(String id, String stageName,
       [String? comment]) async {
     final url = Uri.parse(BhamasaApiConstant.changeProposalStatus + id);
-    final sp = await SharedPreferences.getInstance();
-    final token = sp.getString(LocalConfig.token);
+       final token = sp?.getString(LocalConfig.token);
     Map<String, String> data = {"stage": stageName, "comment": comment ?? ""};
 
     final headers = {
@@ -108,7 +107,8 @@ class ProposalRepo {
       print(jsonResponse);
       final message = jsonResponse["message"];
       if (message == "ACCOUNT_INACTIVE") {
-        Utils.toastMessage("Incative Account - Please Login Again");
+         Utils.toastMessage("Incative Account - Please Login Again"); sp?.putString(LocalConfig.token, "SignIn");
+        sp?.putBool(LocalConfig.token, false);
         Navigator.pushNamedAndRemoveUntil(
           navKey.currentContext!,
           AppRoutes.signin,
@@ -134,8 +134,7 @@ class ProposalRepo {
   Future<ApiResponse?> assignProposal(
       String proposalId, String memberId) async {
     final url = Uri.parse(BhamasaApiConstant.assignProposal + proposalId);
-    final sp = await SharedPreferences.getInstance();
-    final token = sp.getString(LocalConfig.token);
+       final token = sp?.getString(LocalConfig.token);
     Map<String, dynamic> data = {
       "assign_to": memberId,
     };
@@ -152,7 +151,8 @@ class ProposalRepo {
       final jsonResponse = jsonDecode(response.body);
       final message = jsonResponse["message"];
       if (message == "ACCOUNT_INACTIVE") {
-        Utils.toastMessage("Incative Account - Please Login Again");
+         Utils.toastMessage("Incative Account - Please Login Again"); sp?.putString(LocalConfig.token, "SignIn");
+        sp?.putBool(LocalConfig.token, false);
         Navigator.pushNamedAndRemoveUntil(
           navKey.currentContext!,
           AppRoutes.signin,

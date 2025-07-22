@@ -19,8 +19,7 @@ class PollsRepository {
   Future<PollsAndSurveysModel?> fetchPollsAndSurveysList(String type) async {
     final url = Uri.parse(BhamasaApiConstant.pollsSurveyListApi  + type);
 
-    final sp = await SharedPreferences.getInstance();
-    final token = sp.getString(LocalConfig.token);
+       final token = sp?.getString(LocalConfig.token);
 
 
     if (token == null || token.isEmpty) {
@@ -39,7 +38,8 @@ class PollsRepository {
       log("fetch polls status Text : ${jsonResponse['statusText']}");
       final message = jsonResponse["message"];
       if (message == "ACCOUNT_INACTIVE") {
-        Utils.toastMessage("Incative Account - Please Login Again");
+         Utils.toastMessage("Incative Account - Please Login Again"); sp?.putString(LocalConfig.token, "SignIn");
+        sp?.putBool(LocalConfig.token, false);
         Navigator.pushNamedAndRemoveUntil(
           navKey.currentContext!,
           AppRoutes.signin,
@@ -65,8 +65,7 @@ class PollsRepository {
   Future<PollsResponse?> editPollSurvey( dynamic data, String id) async {
     final url = Uri.parse(BhamasaApiConstant.editPollSurveyApi + id);
 
-    final sp = await SharedPreferences.getInstance();
-    final token = sp.getString(LocalConfig.token);
+       final token = sp?.getString(LocalConfig.token);
 
     if (token == null || token.isEmpty) {
       Utils.toastMessage("Authentication token not found");
@@ -84,7 +83,8 @@ class PollsRepository {
       final jsonResponse = jsonDecode(response.body);
       final message = jsonResponse["message"];
       if (message == "ACCOUNT_INACTIVE") {
-        Utils.toastMessage("Incative Account - Please Login Again");
+         Utils.toastMessage("Incative Account - Please Login Again"); sp?.putString(LocalConfig.token, "SignIn");
+        sp?.putBool(LocalConfig.token, false);
         Navigator.pushNamedAndRemoveUntil(
           navKey.currentContext!,
           AppRoutes.signin,
@@ -107,8 +107,7 @@ class PollsRepository {
   Future<PollsResponse?> createNewPoll( dynamic data) async {
     final url = Uri.parse(BhamasaApiConstant.createPollApi);
 
-    final sp = await SharedPreferences.getInstance();
-    final token = sp.getString(LocalConfig.token);
+       final token = sp?.getString(LocalConfig.token);
 
     if (token == null || token.isEmpty) {
       Utils.toastMessage("Authentication token not found");
@@ -126,7 +125,8 @@ class PollsRepository {
       final jsonResponse = jsonDecode(response.body);
       final message = jsonResponse["message"];
       if (message == "ACCOUNT_INACTIVE") {
-        Utils.toastMessage("Incative Account - Please Login Again");
+         Utils.toastMessage("Incative Account - Please Login Again"); sp?.putString(LocalConfig.token, "SignIn");
+        sp?.putBool(LocalConfig.token, false);
         Navigator.pushNamedAndRemoveUntil(
           navKey.currentContext!,
           AppRoutes.signin,
@@ -149,8 +149,7 @@ class PollsRepository {
   Future<PollsResponse?> deletePollAndSurvey(String pollsurveyId) async {
     final url = Uri.parse(BhamasaApiConstant.deletePollSurveyApi  + pollsurveyId);
 
-    final sp = await SharedPreferences.getInstance();
-    final token = sp.getString(LocalConfig.token);
+       final token = sp?.getString(LocalConfig.token);
 
     if (token == null || token.isEmpty) {
       Utils.toastMessage("Authentication token not found");
@@ -168,7 +167,8 @@ class PollsRepository {
       final jsonResponse = jsonDecode(response.body);
       final message = jsonResponse["message"];
       if (message == "ACCOUNT_INACTIVE") {
-        Utils.toastMessage("Incative Account - Please Login Again");
+         Utils.toastMessage("Incative Account - Please Login Again"); sp?.putString(LocalConfig.token, "SignIn");
+        sp?.putBool(LocalConfig.token, false);
         Navigator.pushNamedAndRemoveUntil(
           navKey.currentContext!,
           AppRoutes.signin,
@@ -193,8 +193,7 @@ class PollsRepository {
   Future<PollsResponse?> changeStatusPollAndSurvey(String pollsurveyId) async {
     final url = Uri.parse(BhamasaApiConstant.changeStatusPollSurveyApi  + pollsurveyId);
 
-    final sp = await SharedPreferences.getInstance();
-    final token = sp.getString(LocalConfig.token);
+       final token = sp?.getString(LocalConfig.token);
 
     if (token == null || token.isEmpty) {
       Utils.toastMessage("Authentication token not found");
@@ -211,7 +210,8 @@ class PollsRepository {
       final jsonResponse = jsonDecode(response.body);
       final message = jsonResponse["message"];
       if (message == "ACCOUNT_INACTIVE") {
-        Utils.toastMessage("Incative Account - Please Login Again");
+         Utils.toastMessage("Incative Account - Please Login Again"); sp?.putString(LocalConfig.token, "SignIn");
+        sp?.putBool(LocalConfig.token, false);
         Navigator.pushNamedAndRemoveUntil(
           navKey.currentContext!,
           AppRoutes.signin,
@@ -237,8 +237,7 @@ class PollsRepository {
   Future<PollResultModel?> fetchPollResult(String pollsurveyId) async {
     final url = Uri.parse(BhamasaApiConstant.pollResultApi  + pollsurveyId);
 
-    final sp = await SharedPreferences.getInstance();
-    final token = sp.getString(LocalConfig.token);
+       final token = sp?.getString(LocalConfig.token);
 
     if (token == null || token.isEmpty) {
       Utils.toastMessage("Authentication token not found");
@@ -255,7 +254,8 @@ class PollsRepository {
       final jsonResponse = jsonDecode(response.body);
       final message = jsonResponse["message"];
       if (message == "ACCOUNT_INACTIVE") {
-        Utils.toastMessage("Incative Account - Please Login Again");
+         Utils.toastMessage("Incative Account - Please Login Again"); sp?.putString(LocalConfig.token, "SignIn");
+        sp?.putBool(LocalConfig.token, false);
         Navigator.pushNamedAndRemoveUntil(
           navKey.currentContext!,
           AppRoutes.signin,
@@ -278,8 +278,7 @@ class PollsRepository {
   Future<PollQuestionListModel?> fetchPollSurveyQuestion(String pollsurveyId) async {
     final url = Uri.parse(BhamasaApiConstant.pollSurveyQuestionListApi  + pollsurveyId);
 
-    final sp = await SharedPreferences.getInstance();
-    final token = sp.getString(LocalConfig.token);
+       final token = sp?.getString(LocalConfig.token);
 
     if (token == null || token.isEmpty) {
       Utils.toastMessage("Authentication token not found");
@@ -296,7 +295,8 @@ class PollsRepository {
       final jsonResponse = jsonDecode(response.body);
       final message = jsonResponse["message"];
       if (message == "ACCOUNT_INACTIVE") {
-        Utils.toastMessage("Incative Account - Please Login Again");
+         Utils.toastMessage("Incative Account - Please Login Again"); sp?.putString(LocalConfig.token, "SignIn");
+        sp?.putBool(LocalConfig.token, false);
         Navigator.pushNamedAndRemoveUntil(
           navKey.currentContext!,
           AppRoutes.signin,
@@ -321,8 +321,7 @@ class PollsRepository {
 
     log("this is answer qna repo  ==> $url and answer response ==>> $answers");
 
-    final sp = await SharedPreferences.getInstance();
-    final token = sp.getString(LocalConfig.token);
+       final token = sp?.getString(LocalConfig.token);
     // final body = {
     //   "poll_id": pollsurveyId,
     //   "responses": answers,
@@ -344,7 +343,8 @@ class PollsRepository {
       final jsonResponse = jsonDecode(response.body);
       final message = jsonResponse["message"];
       if (message == "ACCOUNT_INACTIVE") {
-        Utils.toastMessage("Incative Account - Please Login Again");
+         Utils.toastMessage("Incative Account - Please Login Again"); sp?.putString(LocalConfig.token, "SignIn");
+        sp?.putBool(LocalConfig.token, false);
         Navigator.pushNamedAndRemoveUntil(
           navKey.currentContext!,
           AppRoutes.signin,

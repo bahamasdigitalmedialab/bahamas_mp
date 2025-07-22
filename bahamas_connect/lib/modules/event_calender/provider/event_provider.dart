@@ -33,6 +33,7 @@ class EventProvider extends ChangeNotifier {
   final eventTitleController = TextEditingController();
   final venueController = TextEditingController();
   final eventDateController = TextEditingController();
+  final liveLinkController = TextEditingController();
 
   bool isLive = false;
   setIsLive(){
@@ -88,11 +89,10 @@ class EventProvider extends ChangeNotifier {
   String ImageUrl = "";
   bool _isLoading = false;
   bool get isLoading => _isLoading;
-
   File? imageFile;
 
   void clearFormData() {
-    log("clearing form data");
+    // log("clearing form data");
     category = "";
     categoryId = "";
     eventTitleController.clear();
@@ -104,11 +104,9 @@ class EventProvider extends ChangeNotifier {
     eventDate == "";
     descriptionController.clear();
     imageFile = null;
-
     notifyListeners();
-    log("this is selected image address ==> ${imageFile?.path}");
+    // log("this is selected image address ==> ${imageFile?.path}");
   }
-
   void setStartEndDate(String value, String date, String time) {
     eventDate = value;
     eventStartTime = date;
@@ -244,14 +242,11 @@ class EventProvider extends ChangeNotifier {
     if (response?.status == 201 && response?.statusText == "SUCCESS") {
       sp?.putString(LocalConfig.feedbackEventId, response?.id);
       setLoading(false);
-
       // _eventListModel = response;
-
       Utils.greentoastMessage("Event Created Successfully");
       fetchUpcomingEvent().then(
         (value) => Navigator.pop(navKey.currentContext!),
       );
-
       clearFormData();
       notifyListeners();
     } else {
@@ -261,8 +256,6 @@ class EventProvider extends ChangeNotifier {
     setLoading(false);
     notifyListeners();
   }
-
-//
   Future<void> joinLiveEvent(String eventId) async {
     setLoading(true);
     final eventRepo = EventRepository();
@@ -278,7 +271,6 @@ class EventProvider extends ChangeNotifier {
     }
     notifyListeners();
   }
-
   Future<void> submitRsvp(String key, String eventId) async {
     setLoading(true);
     final eventRepo = EventRepository();
@@ -297,13 +289,13 @@ class EventProvider extends ChangeNotifier {
 
   Future<void> exportRSVPToExcel(List<Map<String, dynamic>> docs) async {
     final dir = await getApplicationDocumentsDirectory();
-    final filePath = "${dir.path}/rsvp_list${DateTime.now().microsecond}.xlsx";
+    final filePath = "${dir.path}/rsvp_list_${DateTime.now().microsecond}.xlsx";
     log('this is directory $dir $filePath');
     // final permission = await Permission.storage.request();
     // if (!permission.isGranted) return;
 
     final excel = Excel.createExcel();
-    final sheet = excel['RSVP List${DateTime.now().microsecond}'];
+    final sheet = excel['RSVP_List_${DateTime.now().microsecond}'];
 
     // Add header row
     sheet.appendRow([
@@ -414,7 +406,7 @@ class EventProvider extends ChangeNotifier {
           ]);
         }
         final dir = await getExternalStorageDirectory();
-        final filePath = '${dir!.path}/feedback_list${DateTime.now().microsecond}.xlsx';
+        final filePath = '${dir!.path}/feedback_list_${DateTime.now().microsecond}.xlsx';
         final file = File(filePath)
           ..createSync(recursive: true)
           ..writeAsBytesSync(excel.save()!);

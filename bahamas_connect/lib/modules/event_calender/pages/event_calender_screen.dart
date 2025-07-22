@@ -200,7 +200,6 @@ class _EventCalenderScreenState extends State<EventCalenderScreen>
                               : eventData.image?.first,
                           eventType: eventData.category?.name ?? "MP’s Public Appearance",
                           isCompleted: eventData.status == "Completed" ? true : false,
-
                           isRsvp: eventData.isRsvp, //? true : false
                           isLive: eventData.isLive,
                         );

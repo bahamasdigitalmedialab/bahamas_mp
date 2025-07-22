@@ -404,6 +404,8 @@ class _ProfileDrawerState extends State<ProfileDrawer> {
                                           onTap: () {
                                             sp?.putString(
                                                 LocalConfig.token, "SignIn");
+                                            sp?.putBool(
+                                                LocalConfig.isRememberMeChecked, false);
                                             Navigator.of(context).pop();
                                             Navigator.pushNamedAndRemoveUntil(
                                                 context,

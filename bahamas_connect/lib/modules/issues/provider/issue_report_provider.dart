@@ -8,6 +8,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:path/path.dart';
 
 import '../../../core/services/repository/event_repository.dart';
+import '../../../core/utils/app_date_time_formatter.dart';
 import '../../../core/utils/utils.dart';
 import '../../event_calender/models/category_model.dart';
 import '../models/issue_report_model.dart';
@@ -30,8 +31,8 @@ setLoading(bool value){
 
   XFile? imagePath;
   XFile? uploadImagePath;
-  String _selectedCategory = "";
-  String get selectedCategory => _selectedCategory;
+  String selectedCategory = "";
+  String get SelectedCategory => selectedCategory;
   List<Category> _categories = [];
   List<Category> get categories => _categories;
   List<String> get categoryIds {
@@ -57,7 +58,7 @@ setLoading(bool value){
 
   setSelectedCategory(String value) {
     print('$value selected');
-    _selectedCategory = value;
+    selectedCategory = value;
 
     notifyListeners();
   }
@@ -236,22 +237,186 @@ setLoading(bool value){
 
     notifyListeners();
   }
+// clearFilterQuery(){
+//   selectedCategory == "";
+//   selectedDate == "";
+//   notifyListeners();
+// }
 
+  void clearFilterQuery() {
+    startDate = "";
+    endDate = "";
+    selectedCategory = "";
+    // filterSelectedDate == null; // If you're using this
+    filterReports(); // Re-run filtering logic to reset
+    notifyListeners();
+  }
+  String selectedDate = "Select Date";
+  DateTime? filterDate;
+  String startDate = "";
+  String endDate = "";
+  setFilterStartEndDate(String start , String end){
+    startDate = start;
+    endDate= end;
+    log("this is filtered start and end date $startDate $endDate");
+    notifyListeners();
+  }
+  setSelectedDate(String value, DateTime date){
+    selectedDate = value;
+    filterDate = date;
+    notifyListeners();
+  }
+  // void filterReports() {
+  //   if (_issueReportModel == null) return;
+  //
+  //   if (selectedCategory.isEmpty || selectedCategory == "All" && selectedDate == "") {
+  //     _filteredIssueReportModel = _issueReportModel; // Reset to all issues
+  //   } else {
+  //     final docs = _issueReportModel!.data.docs;
+  //
+  //     final filteredList = docs?.where((issue) {
+  //       print(issue.status.toLowerCase());
+  //      final date =  changeDateYMD(issue.dateReported);
+  //   log("this is date in filter List :$date");
+  //       final idMatch = issue.status.toLowerCase().contains(
+  //           selectedCategory.toLowerCase() == 'received'
+  //               ? "open"
+  //               : selectedCategory.toLowerCase());
+  //       final dateMatch = date.contains(selectedDate);
+  //       return idMatch && dateMatch;
+  //     }).toList();
+  //
+  //     _filteredIssueReportModel = IssueReportModel(
+  //       status: _issueReportModel!.status,
+  //       statusText: _issueReportModel!.statusText,
+  //       message: _issueReportModel!.message,
+  //       exeTime: _issueReportModel!.exeTime,
+  //       data: IssueReportData(
+  //         docs: filteredList,
+  //         totalDocs: filteredList!.length,
+  //         limit: _issueReportModel!.data.limit,
+  //         page: _issueReportModel!.data.page,
+  //         totalPages: _issueReportModel!.data.totalPages,
+  //         pagingCounter: _issueReportModel!.data.pagingCounter,
+  //         hasPrevPage: _issueReportModel!.data.hasPrevPage,
+  //         hasNextPage: _issueReportModel!.data.hasNextPage,
+  //         prevPage: _issueReportModel!.data.prevPage,
+  //         nextPage: _issueReportModel!.data.nextPage,
+  //       ),
+  //     );
+  //   }
+  //
+  //   notifyListeners();
+  // }
+  // void filterReports() {
+  //   if (_issueReportModel == null) return;
+  //
+  //   if ((selectedCategory.isEmpty || selectedCategory == "All") && selectedDate == "") {
+  //     _filteredIssueReportModel = _issueReportModel; // Reset to all issues
+  //   } else {
+  //     final docs = _issueReportModel!.data.docs;
+  //
+  //     final filteredList = docs?.where((issue) {
+  //       final date = changeDateYMD(issue.dateReported);
+  //       log("this is date in filter List: $date");
+  //
+  //       final isAllCategory = selectedCategory == "All";
+  //       final hasDate = selectedDate.isNotEmpty;
+  //
+  //       final idMatch = issue.status.toLowerCase().contains(
+  //           selectedCategory.toLowerCase() == 'received'
+  //               ? "open"
+  //               : selectedCategory.toLowerCase()
+  //       );
+  //
+  //       final dateMatch = date.contains(selectedDate);
+  //
+  //       // NEW: If category is "All" and date is selected → only match date
+  //       if (isAllCategory && hasDate) {
+  //         return dateMatch;
+  //       }
+  //
+  //       return idMatch && (hasDate ? dateMatch : true); // Apply date if it's not empty
+  //     }).toList();
+  //
+  //     _filteredIssueReportModel = IssueReportModel(
+  //       status: _issueReportModel!.status,
+  //       statusText: _issueReportModel!.statusText,
+  //       message: _issueReportModel!.message,
+  //       exeTime: _issueReportModel!.exeTime,
+  //       data: IssueReportData(
+  //         docs: filteredList,
+  //         totalDocs: filteredList!.length,
+  //         limit: _issueReportModel!.data.limit,
+  //         page: _issueReportModel!.data.page,
+  //         totalPages: _issueReportModel!.data.totalPages,
+  //         pagingCounter: _issueReportModel!.data.pagingCounter,
+  //         hasPrevPage: _issueReportModel!.data.hasPrevPage,
+  //         hasNextPage: _issueReportModel!.data.hasNextPage,
+  //         prevPage: _issueReportModel!.data.prevPage,
+  //         nextPage: _issueReportModel!.data.nextPage,
+  //       ),
+  //     );
+  //   }
+  //
+  //   notifyListeners();
+  // }
   void filterReports() {
     if (_issueReportModel == null) return;
 
-    if (selectedCategory.isEmpty || selectedCategory == "All") {
-      _filteredIssueReportModel = _issueReportModel; // Reset to all issues
+    // Reset to all reports if no filters
+    if ((selectedCategory.isEmpty || selectedCategory == "All") &&
+        (startDate == "" || startDate == "") &&
+        (endDate == '' || endDate == "")) {
+      _filteredIssueReportModel = _issueReportModel;
     } else {
       final docs = _issueReportModel!.data.docs;
 
       final filteredList = docs?.where((issue) {
-        print(issue.status.toLowerCase());
-        final idMatch = issue.status.toLowerCase().contains(
-            selectedCategory.toLowerCase() == 'received'
-                ? "open"
-                : selectedCategory.toLowerCase());
-        return idMatch;
+        final issueDateStr = changeDateYMD(issue.dateReported); // Format: "YYYY-MM-DD"
+
+        // Parse issue date
+        final issueDate = DateTime.tryParse(issueDateStr);
+        if (issueDate == null) return false;
+
+        final isAllCategory = selectedCategory == "All";
+        final hasCategory = selectedCategory.isNotEmpty && selectedCategory != "All";
+
+        final statusMatch = issue.status.toLowerCase().contains(
+          selectedCategory.toLowerCase() == 'received'
+              ? "open"
+              : selectedCategory.toLowerCase(),
+        );
+
+        // Date filtering logic
+        bool dateMatch = true;
+
+        final selectedStartDate = startDate != "" && startDate.isNotEmpty
+            ? DateTime.tryParse(startDate)
+            : null;
+        final selectedEndDate = endDate != "" && endDate.isNotEmpty
+            ? DateTime.tryParse(endDate)
+            : null;
+
+        if (selectedStartDate != null || selectedEndDate != null) {
+          dateMatch = true;
+
+          if (selectedStartDate != null && issueDate.isBefore(selectedStartDate!)) {
+            dateMatch = false;
+          }
+
+          if (selectedEndDate != null && issueDate.isAfter(selectedEndDate!)) {
+            dateMatch = false;
+          }
+        }
+
+        // Special case: if category is "All", only check date
+        if (isAllCategory) {
+          return dateMatch;
+        }
+
+        // If category is selected, match both category and date
+        return statusMatch && dateMatch;
       }).toList();
 
       _filteredIssueReportModel = IssueReportModel(
@@ -261,7 +426,7 @@ setLoading(bool value){
         exeTime: _issueReportModel!.exeTime,
         data: IssueReportData(
           docs: filteredList,
-          totalDocs: filteredList!.length,
+          totalDocs: filteredList?.length ?? 0,
           limit: _issueReportModel!.data.limit,
           page: _issueReportModel!.data.page,
           totalPages: _issueReportModel!.data.totalPages,
@@ -272,8 +437,8 @@ setLoading(bool value){
           nextPage: _issueReportModel!.data.nextPage,
         ),
       );
-    }
 
-    notifyListeners();
+      notifyListeners();
+    }
   }
 }

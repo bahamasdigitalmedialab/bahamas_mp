@@ -2,7 +2,7 @@ import 'package:intl/intl.dart';
 
 changeDateFormat(String strDate) {
   var dateValue = DateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'").parse(strDate);
-  String formattedDate = DateFormat("HH:mm dd/MM/yyyy").format(dateValue.toLocal());
+  String formattedDate = DateFormat("hh:mm a dd/MM/yyyy").format(dateValue.toLocal());
   return formattedDate;
 }
 

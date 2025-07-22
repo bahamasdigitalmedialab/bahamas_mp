@@ -137,7 +137,13 @@ class RouteManager {
       },
       AppRoutes.addNewPollScreen: (context) => AddNewPollScreen(),
       AppRoutes.addNewSurveyScreen: (context) => const AddNewSurveyScreen(),
-      AppRoutes.editSurveysScreen: (context) => const EditSurveysScreen(),
+      AppRoutes.editSurveysScreen: (context){
+        Map argument = args as Map;
+
+        return   EditSurveysScreen(
+          dataModel : argument['dataModel'],
+        );
+      },
       AppRoutes.pollsAndSurveysScreen: (context) =>
           const PollsAndSurveysScreen(),
       // AppRoutes.createSurveyScreen: (context) => const CreateSurveyScreen(),
@@ -153,6 +159,7 @@ class RouteManager {
         Map argument = args as Map;
         return PollsQuestionScreen(
           pollSurveyId: argument['pollSurveyId'],
+          showResult: argument['showResult'],
         );
       },
       AppRoutes.pollsDownloadScreen: (context) {

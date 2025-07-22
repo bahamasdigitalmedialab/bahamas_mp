@@ -1,3 +1,5 @@
+
+
 class PollsResponse {
   final int status;
   final String statusText;
@@ -65,7 +67,6 @@ class PollsAndSurveysModel {
     };
   }
 }
-
 class PollsAndSurveysData {
   final List<PollOrSurvey> docs;
   final int totalDocs;
@@ -93,8 +94,7 @@ class PollsAndSurveysData {
 
   factory PollsAndSurveysData.fromJson(Map<String, dynamic> json) {
     var docList = json['docs'] as List;
-    List<PollOrSurvey> polls =
-        docList.map((item) => PollOrSurvey.fromJson(item)).toList();
+    List<PollOrSurvey> polls = docList.map((item) => PollOrSurvey.fromJson(item)).toList();
 
     return PollsAndSurveysData(
       docs: polls,
@@ -125,7 +125,6 @@ class PollsAndSurveysData {
     };
   }
 }
-
 class PollOrSurvey {
   final String id;
   final String title;
@@ -135,18 +134,20 @@ class PollOrSurvey {
   final String description;
   final String type; // "Polls" or "Surveys"
   final String status; // "Draft", "Active", "Completed"
+  final dynamic showResults; // "Draft", "Active", "Completed"
   final String startDate;
   final String endDate;
   final List<dynamic> targetAudience;
   final bool anonymous;
   final bool isActive;
   final bool isDelete;
-  final bool isVoted;
+  final dynamic isVoted;
   final String createdAt;
   final String updatedAt;
   final int v;
   final int totalResponse;
   final int filtered_questions;
+  final List<Question> questions; // New field
 
   PollOrSurvey({
     required this.id,
@@ -156,6 +157,7 @@ class PollOrSurvey {
     required this.description,
     required this.type,
     required this.status,
+    required this.showResults,
     required this.startDate,
     required this.endDate,
     required this.targetAudience,
@@ -168,6 +170,8 @@ class PollOrSurvey {
     required this.v,
     required this.totalResponse,
     required this.filtered_questions,
+    required this.questions
+
   });
   String get timeLeft {
     if (endDate.isEmpty || endDate == "") return "N/A";
@@ -215,31 +219,37 @@ class PollOrSurvey {
       return 0.0;
     }
   }
-
   factory PollOrSurvey.fromJson(Map<String, dynamic> json) {
     final createdByJson = json['created_by'];
-    print('Error fetching polls & surveys: $json');
+    var questionsJson = json['filtered_questions'] as List?;
+    List<Question> questions = questionsJson
+        ?.map((item) => Question.fromJson(item as Map<String, dynamic>))
+        .toList() ??
+        [];
+
     return PollOrSurvey(
       id: json['_id'],
       title: json['title'],
       constituencyId: json['constituency_id'],
-      // createdBy: CreatedBy.fromJson(createdByJson),
       createdBy: json['created_by'],
+      // createdBy: CreatedBy.fromJson(createdByJson),
       description: json['description'],
       type: json['type'],
       status: json['status'],
+      showResults: json['show_results'],
       startDate: json['start_date'] ?? "",
       endDate: json['end_date'] ?? "",
       targetAudience: json['target_audience'] ?? [],
       anonymous: json['anonymous'] ?? false,
-      isActive: json['is_active'] ?? true,
+      isActive: json['is_active'],
       isDelete: json['is_delete'] ?? false,
       isVoted: json['is_voted'] ?? false,
       createdAt: json['created_at'],
       updatedAt: json['updated_at'],
       v: json['__v'],
       totalResponse: json['total_response'] ?? 0,
-      filtered_questions: (json['filtered_questions'] as List).length,
+      filtered_questions:  (json['filtered_questions'] as List).length,
+      questions: questions,
     );
   }
 
@@ -248,10 +258,12 @@ class PollOrSurvey {
       '_id': id,
       'title': title,
       'constituency_id': constituencyId,
-      'created_by': createdBy.toJson(),
+      // 'created_by': createdBy.toJson(),
+      'created_by': createdBy,
       'description': description,
       'type': type,
       'status': status,
+      'show_results': showResults,
       'start_date': startDate,
       'end_date': endDate,
       'target_audience': targetAudience,
@@ -267,7 +279,40 @@ class PollOrSurvey {
     };
   }
 }
+class Question {
+  final String id;
+  final String text;
+  final String type; // e.g., "SingleChoice", "Text", etc.
+  final List<String> options;
 
+  Question({
+    required this.id,
+    required this.text,
+    required this.type,
+    required this.options,
+  });
+
+  factory Question.fromJson(Map<String, dynamic> json) {
+    var optionsList = json['options'] as List?;
+    List<String> options = optionsList?.map((item) => item.toString()).toList() ?? [];
+
+    return Question(
+      id: json['_id'],
+      text: json['text'],
+      type: json['type'],
+      options: options,
+    );
+  }
+
+  Map<String, dynamic> toJson() {
+    return {
+      '_id': id,
+      'text': text,
+      'type': type,
+      'options': options,
+    };
+  }
+}
 class CreatedBy {
   final String id;
   final String name;

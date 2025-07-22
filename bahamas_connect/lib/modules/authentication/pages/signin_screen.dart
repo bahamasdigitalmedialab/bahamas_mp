@@ -45,17 +45,17 @@ class _SigninScreenState extends State<SigninScreen> {
         final loginProvider = context.read<LoginProvider>();
         final bool? isremember = sp?.getBool(LocalConfig.isRememberMeChecked);
 
-        if (isremember ?? false) {
-          final email = sp?.getString(LocalConfig.rememberEmail);
-          final password = sp?.getString(LocalConfig.rememberPassword);
-
-          if (email != null && email.isNotEmpty) {
-            WidgetsBinding.instance.addPostFrameCallback((_) {
-              loginProvider.emailController.text = email;
-              loginProvider.passwordController.text = password ?? "";
-            });
-          }
-        }
+        // if (isremember ?? false) {
+        //   final email = sp?.getString(LocalConfig.rememberEmail);
+        //   final password = sp?.getString(LocalConfig.rememberPassword);
+        //
+        //   if (email != null && email.isNotEmpty) {
+        //     WidgetsBinding.instance.addPostFrameCallback((_) {
+        //       loginProvider.emailController.text = email;
+        //       loginProvider.passwordController.text = password ?? "";
+        //     });
+        //   }
+        // }
       });
 
       debugPrint(
@@ -127,7 +127,7 @@ class _SigninScreenState extends State<SigninScreen> {
                           hintText: "Enter Email address",
                           keyboardType: TextInputType.emailAddress,
                           inputFormatters: [
-                            LengthLimitingTextInputFormatter(25)
+                            LengthLimitingTextInputFormatter(35)
                           ],
                           prefixIcon: Container(
                             padding: EdgeInsets.symmetric(vertical: 14),

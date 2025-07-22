@@ -30,6 +30,10 @@ class BillProposalsProvider extends ChangeNotifier {
 
   BillProposalModel? _proposalList;
   BillProposalModel? get proposalList => _proposalList;
+  BillProposalModel? _filteredProposalList;
+  BillProposalModel? get filteredProposalList => _filteredProposalList;
+  BillProposalModel? _filteredIssueReport;
+  BillProposalModel? get filteredIssueReport => _filteredIssueReport;
   BillProposalDetailModel? _proposalDetail;
   BillProposalDetailModel? get proposalDetail => _proposalDetail;
 
@@ -63,12 +67,51 @@ class BillProposalsProvider extends ChangeNotifier {
 
     notifyListeners();
   }
+  void searchProposal(String query) {
+    final searchText = query.trim().toLowerCase();
+
+    if (_proposalList == null) return;
+
+    if (searchText.isEmpty) {
+      _filteredProposalList = _proposalList; // Reset to full list
+    } else {
+      final filteredDocs = _proposalList!.data.docs.where((proposal) {
+        final title = proposal.title.toLowerCase() ?? '';
+        final id = proposal.titleId.toLowerCase() ?? '';
+        final description = proposal.description.toLowerCase() ?? '';
+        final status = proposal.status.toLowerCase() ?? '';
+
+        return title.contains(searchText) || id.contains(searchText) || description.contains(searchText)|| status.contains(searchText);
+      }).toList();
+      _filteredProposalList = BillProposalModel(
+        status: _proposalList!.status,
+        statusText: _proposalList!.statusText,
+        message: _proposalList!.message,
+        exeTime: _proposalList!.exeTime,
+        data: BillProposalData(
+          docs: filteredDocs,
+          totalDocs: filteredDocs.length ?? 0,
+          limit: _proposalList!.data.limit,
+          page: _proposalList!.data.page,
+          totalPages: _proposalList!.data.totalPages,
+          pagingCounter: _proposalList!.data.pagingCounter,
+          hasPrevPage: _proposalList!.data.hasPrevPage,
+          hasNextPage: _proposalList!.data.hasNextPage,
+          prevPage: _proposalList!.data.prevPage,
+          nextPage: _proposalList!.data.nextPage,
+        ),
+      );
+    }
+
+    notifyListeners();
+  }
 
   Future<void> billProposalList() async {
     setLoading(true);
     final result = await ProposalRepo().proposalList();
     if (result != null && result.status == 200) {
       _proposalList = result;
+      _filteredProposalList = _proposalList;
       setLoading(false);
       notifyListeners();
     } else {

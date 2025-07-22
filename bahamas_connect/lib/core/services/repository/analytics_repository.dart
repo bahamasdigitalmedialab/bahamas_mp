@@ -12,8 +12,7 @@ import 'package:flutter/material.dart';
 class AnalyticsRepo {
   Future<DashboardAnalyticsModel?> fetchAnalytics() async {
     final url = Uri.parse(BhamasaApiConstant.analytics);
-    final sp = await SharedPreferences.getInstance();
-    final token = sp.getString(LocalConfig.token); // Make sure token is saved correctly
+       final token = sp?.getString(LocalConfig.token); // Make sure token is saved correctly
 
     if (token == null || token.isEmpty) {
       Utils.toastMessage("Authentication token not found");
@@ -30,7 +29,8 @@ class AnalyticsRepo {
       final jsonResponse = jsonDecode(response.body);
       final message = jsonResponse["message"];
       if (message == "ACCOUNT_INACTIVE") {
-        Utils.toastMessage("Incative Account - Please Login Again");
+         Utils.toastMessage("Incative Account - Please Login Again"); sp?.putString(LocalConfig.token, "SignIn");
+        sp?.putBool(LocalConfig.token, false);
         Navigator.pushNamedAndRemoveUntil(
           navKey.currentContext!,
           AppRoutes.signin,
@@ -53,8 +53,7 @@ class AnalyticsRepo {
   }
   Future<PerformanceMetricsModel?> fetchMetrics() async {
     final url = Uri.parse(BhamasaApiConstant. metrics);
-    final sp = await SharedPreferences.getInstance();
-    final token = sp.getString(LocalConfig.token); // Make sure token is saved correctly
+       final token = sp?.getString(LocalConfig.token); // Make sure token is saved correctly
 
     if (token == null || token.isEmpty) {
       Utils.toastMessage("Authentication token not found");
@@ -71,7 +70,8 @@ class AnalyticsRepo {
       final jsonResponse = jsonDecode(response.body);
       final message = jsonResponse["message"];
       if (message == "ACCOUNT_INACTIVE") {
-        Utils.toastMessage("Incative Account - Please Login Again");
+         Utils.toastMessage("Incative Account - Please Login Again"); sp?.putString(LocalConfig.token, "SignIn");
+        sp?.putBool(LocalConfig.token, false);
         Navigator.pushNamedAndRemoveUntil(
           navKey.currentContext!,
           AppRoutes.signin,

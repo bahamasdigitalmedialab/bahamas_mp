@@ -102,39 +102,227 @@ class MessageScreen extends StatelessWidget {
                     return GestureDetector(
                       onTap: () => Navigator.pushNamed(context, AppRoutes.myProfileScreen),
                       child:
-                      // CircleAvatar(
-                      //   radius: responsiveSize(25),
-                      //   // backgroundImage: CachedNetworkImageProvider(profile.profileImage
-                      //   //
-                      //   // ),
+                      CircleAvatar(
+                        radius: responsiveSize(25),
+                        // backgroundImage: CachedNetworkImageProvider(profile.profileImage
+                                         // ),
+                        child: Stack(
+                          children: [
+                            Center(
+                              child: ClipRRect(
+                                borderRadius: BorderRadius.circular(100),
+                                child: CachedNetworkImage(
+                                  imageUrl: profile?.image ?? '',
+                                  height: 100.sp,
+                                  width: 100.sp,
+                                  fit: BoxFit.cover,
+                                  placeholder: (context, url) => Container(
+                                    height: 100.sp,
+                                    width: 100.sp,
+                                    color: Color(0xffEAF7FB),
+                                    child: Icon(
+                                      Icons.person,
+                                      size: 80.sp,
+                                      color: AppColors.primary,
+                                    ),
+                                  ),
+                                  // placeholder:(context, url) => Center(
+                                  //       child: Padding(
+                                  //         padding: const EdgeInsets.all(8.0),
+                                  //         child: CircularProgressIndicator(),
+                                  //       ),
+                                  //     ),
+                                  errorWidget:
+                                      (context, url, error) => Container(
+                                    height: 100,
+                                    width: 100,
+                                    color: Color(0xffEAF7FB),
+                                    child: Icon(
+                                      Icons.person,
+                                      size: 25,
+                                      color: AppColors.primary,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                            Positioned(
+                              bottom: 2,
+                              right: 2,
+                              child: Container(
+                                width: responsiveSize(10),
+                                height: responsiveSize(10),
+                                decoration: BoxDecoration(
+                                  color: Colors.green,
+                                  shape: BoxShape.circle,
+                                  border: Border.all(
+                                    color: Colors.white,
+                                    width: 1,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      // SizedBox(
+                      //   height: 60.sp,
+                      //   width: 60.sp,
                       //   child: Stack(
                       //     children: [
-                      //       Center(
+                      //       Container(
+                      //         decoration: BoxDecoration(
+                      //           shape: BoxShape.circle,
+                      //           border: Border.all(
+                      //               color: AppColors.primary.withOpacity(0.3),
+                      //               width: 0),
+                      //         ),
                       //         child: ClipRRect(
                       //           borderRadius: BorderRadius.circular(100),
                       //           child: CachedNetworkImage(
-                      //             imageUrl: profile?.image ?? '',
-                      //             height: 100.sp,
-                      //             width: 100.sp,
-                      //             placeholder: (context, url) => Center(
-                      //               child: Padding(
-                      //                 padding: const EdgeInsets.all(8.0),
-                      //                 child: CircularProgressIndicator(),
-                      //               ),
-                      //             ),
-                      //             errorWidget: (context, url, error) => Container(
-                      //               height: 100,
-                      //               width: 100,
-                      //               color: Color(0xffEAF7FB),
-                      //               child: Icon(
-                      //                 Icons.person,
-                      //                 size: 25,
-                      //                 color: AppColors.primary,
-                      //               ),
-                      //             ),
+                      //             imageUrl: profile?.image ?? "",
+                      //             height: 60.sp,
+                      //             width: 60.sp,
+                      //             fit: BoxFit.cover,
+                      //             placeholder: (context, url) =>
+                      //                 Container(
+                      //                   height: 60.sp,
+                      //                   width: 60.sp,
+                      //                   color: Color(0xffEAF7FB),
+                      //                   child: Icon(
+                      //                     Icons.person,
+                      //                     size: 50.sp,
+                      //                     color: AppColors.primary,
+                      //                   ),
+                      //                 ),
+                      //             // placeholder: (context, url) => Center(
+                      //             //   child: Padding(
+                      //             //     padding: const EdgeInsets.all(8.0),
+                      //             //     child: CircularProgressIndicator(),
+                      //             //   ),
+                      //             // ),
+                      //             errorWidget: (context, url, error) =>
+                      //                 Container(
+                      //                   height: 60.sp,
+                      //                   width: 60.sp,
+                      //                   color: Color(0xffEAF7FB),
+                      //                   child: Icon(
+                      //                     Icons.person,
+                      //                     size: 50.sp,
+                      //                     color: AppColors.primary,
+                      //                   ),
+                      //                 ),
                       //           ),
                       //         ),
                       //       ),
+                      //       // Positioned(
+                      //       //   right: 0,
+                      //       //   bottom: 4,
+                      //       //   child: InkWell(
+                      //       //     onTap: () {
+                      //       //       showDialog(
+                      //       //         context: context,
+                      //       //         builder: (context) {
+                      //       //           return AlertDialog(
+                      //       //             contentPadding: EdgeInsets.symmetric(
+                      //       //                 horizontal: 15..w, vertical: 30.h),
+                      //       //             backgroundColor: AppColors.white,
+                      //       //             content: SizedBox(
+                      //       //               height: 130.h,
+                      //       //               child: Consumer<ProfileProvider>(
+                      //       //                 builder: (BuildContext context,
+                      //       //                     controller, Widget? child) {
+                      //       //                   return Column(
+                      //       //                     children: [
+                      //       //                       InkWell(
+                      //       //                         onTap: () {
+                      //       //                           controller.getImageCamera(
+                      //       //                               context);
+                      //       //                           Navigator.pop(context);
+                      //       //                         },
+                      //       //                         child: Container(
+                      //       //                           height: 55.h,
+                      //       //                           width: double.infinity,
+                      //       //                           decoration: BoxDecoration(
+                      //       //                               borderRadius:
+                      //       //                               BorderRadius
+                      //       //                                   .circular(
+                      //       //                                   10.r),
+                      //       //                               color:
+                      //       //                               AppColors.primary,
+                      //       //                               border: Border.all(
+                      //       //                                   color: AppColors
+                      //       //                                       .greyD0D0)),
+                      //       //                           child: Center(
+                      //       //                             child:
+                      //       //                             BahamasTextWidget(
+                      //       //                                 text: "Camera",
+                      //       //                                 fontSize: 15.sp,
+                      //       //                                 fontWeight:
+                      //       //                                 FontWeight
+                      //       //                                     .w700,
+                      //       //                                 color: AppColors
+                      //       //                                     .white),
+                      //       //                           ),
+                      //       //                         ),
+                      //       //                       ),
+                      //       //                       SizedBox(height: 20.h),
+                      //       //                       InkWell(
+                      //       //                         onTap: () {
+                      //       //                           controller
+                      //       //                               .getImageGallery(
+                      //       //                               context);
+                      //       //                           Navigator.pop(context);
+                      //       //                         },
+                      //       //                         child: Container(
+                      //       //                           height: 55.h,
+                      //       //                           width: double.infinity,
+                      //       //                           decoration: BoxDecoration(
+                      //       //                               borderRadius:
+                      //       //                               BorderRadius
+                      //       //                                   .circular(
+                      //       //                                   10.r),
+                      //       //                               color:
+                      //       //                               AppColors.primary,
+                      //       //                               border: Border.all(
+                      //       //                                   color: AppColors
+                      //       //                                       .greyD0D0)),
+                      //       //                           child: Center(
+                      //       //                             child:
+                      //       //                             BahamasTextWidget(
+                      //       //                                 text: "Gallery",
+                      //       //                                 fontSize: 15.sp,
+                      //       //                                 fontWeight:
+                      //       //                                 FontWeight
+                      //       //                                     .w700,
+                      //       //                                 color: AppColors
+                      //       //                                     .white),
+                      //       //                           ),
+                      //       //                         ),
+                      //       //                       )
+                      //       //                     ],
+                      //       //                   );
+                      //       //                 },
+                      //       //               ),
+                      //       //             ),
+                      //       //           );
+                      //       //         },
+                      //       //       );
+                      //       //     },
+                      //       //     child: Container(
+                      //       //       height: 30,
+                      //       //       width: 30,
+                      //       //       decoration: BoxDecoration(
+                      //       //           color: AppColors.primary,
+                      //       //           shape: BoxShape.circle),
+                      //       //       child: Icon(
+                      //       //         Icons.camera_alt_outlined,
+                      //       //         color: AppColors.white,
+                      //       //         size: 20,
+                      //       //       ),
+                      //       //     ),
+                      //       //   ),
+                      //       // ),
                       //       Positioned(
                       //         bottom: 2,
                       //         right: 2,
@@ -145,177 +333,13 @@ class MessageScreen extends StatelessWidget {
                       //             color: Colors.green,
                       //             shape: BoxShape.circle,
                       //             border:
-                      //                 Border.all(color: Colors.white, width: 1),
+                      //             Border.all(color: Colors.white, width: 1),
                       //           ),
                       //         ),
                       //       ),
                       //     ],
                       //   ),
                       // ),
-                      SizedBox(
-                        height: 60.sp,
-                        width: 60.sp,
-                        child: Stack(
-                          children: [
-                            Container(
-                              decoration: BoxDecoration(
-                                shape: BoxShape.circle,
-                                border: Border.all(
-                                    color: AppColors.primary.withOpacity(0.3),
-                                    width: 0),
-                              ),
-                              child: ClipRRect(
-                                borderRadius: BorderRadius.circular(100),
-                                child: CachedNetworkImage(
-                                  imageUrl: profile?.image ?? "",
-                                  height: 60.sp,
-                                  width: 60.sp,
-                                  fit: BoxFit.cover,
-                                  placeholder: (context, url) => Center(
-                                    child: Padding(
-                                      padding: const EdgeInsets.all(8.0),
-                                      child: CircularProgressIndicator(),
-                                    ),
-                                  ),
-                                  errorWidget: (context, url, error) =>
-                                      Container(
-                                        height: 60.sp,
-                                        width: 60.sp,
-                                        color: Color(0xffEAF7FB),
-                                        child: Icon(
-                                          Icons.person,
-                                          size: 50.sp,
-                                          color: AppColors.primary,
-                                        ),
-                                      ),
-                                ),
-                              ),
-                            ),
-                            // Positioned(
-                            //   right: 0,
-                            //   bottom: 4,
-                            //   child: InkWell(
-                            //     onTap: () {
-                            //       showDialog(
-                            //         context: context,
-                            //         builder: (context) {
-                            //           return AlertDialog(
-                            //             contentPadding: EdgeInsets.symmetric(
-                            //                 horizontal: 15..w, vertical: 30.h),
-                            //             backgroundColor: AppColors.white,
-                            //             content: SizedBox(
-                            //               height: 130.h,
-                            //               child: Consumer<ProfileProvider>(
-                            //                 builder: (BuildContext context,
-                            //                     controller, Widget? child) {
-                            //                   return Column(
-                            //                     children: [
-                            //                       InkWell(
-                            //                         onTap: () {
-                            //                           controller.getImageCamera(
-                            //                               context);
-                            //                           Navigator.pop(context);
-                            //                         },
-                            //                         child: Container(
-                            //                           height: 55.h,
-                            //                           width: double.infinity,
-                            //                           decoration: BoxDecoration(
-                            //                               borderRadius:
-                            //                               BorderRadius
-                            //                                   .circular(
-                            //                                   10.r),
-                            //                               color:
-                            //                               AppColors.primary,
-                            //                               border: Border.all(
-                            //                                   color: AppColors
-                            //                                       .greyD0D0)),
-                            //                           child: Center(
-                            //                             child:
-                            //                             BahamasTextWidget(
-                            //                                 text: "Camera",
-                            //                                 fontSize: 15.sp,
-                            //                                 fontWeight:
-                            //                                 FontWeight
-                            //                                     .w700,
-                            //                                 color: AppColors
-                            //                                     .white),
-                            //                           ),
-                            //                         ),
-                            //                       ),
-                            //                       SizedBox(height: 20.h),
-                            //                       InkWell(
-                            //                         onTap: () {
-                            //                           controller
-                            //                               .getImageGallery(
-                            //                               context);
-                            //                           Navigator.pop(context);
-                            //                         },
-                            //                         child: Container(
-                            //                           height: 55.h,
-                            //                           width: double.infinity,
-                            //                           decoration: BoxDecoration(
-                            //                               borderRadius:
-                            //                               BorderRadius
-                            //                                   .circular(
-                            //                                   10.r),
-                            //                               color:
-                            //                               AppColors.primary,
-                            //                               border: Border.all(
-                            //                                   color: AppColors
-                            //                                       .greyD0D0)),
-                            //                           child: Center(
-                            //                             child:
-                            //                             BahamasTextWidget(
-                            //                                 text: "Gallery",
-                            //                                 fontSize: 15.sp,
-                            //                                 fontWeight:
-                            //                                 FontWeight
-                            //                                     .w700,
-                            //                                 color: AppColors
-                            //                                     .white),
-                            //                           ),
-                            //                         ),
-                            //                       )
-                            //                     ],
-                            //                   );
-                            //                 },
-                            //               ),
-                            //             ),
-                            //           );
-                            //         },
-                            //       );
-                            //     },
-                            //     child: Container(
-                            //       height: 30,
-                            //       width: 30,
-                            //       decoration: BoxDecoration(
-                            //           color: AppColors.primary,
-                            //           shape: BoxShape.circle),
-                            //       child: Icon(
-                            //         Icons.camera_alt_outlined,
-                            //         color: AppColors.white,
-                            //         size: 20,
-                            //       ),
-                            //     ),
-                            //   ),
-                            // ),
-                            Positioned(
-                              bottom: 2,
-                              right: 2,
-                              child: Container(
-                                width: responsiveSize(10),
-                                height: responsiveSize(10),
-                                decoration: BoxDecoration(
-                                  color: Colors.green,
-                                  shape: BoxShape.circle,
-                                  border:
-                                  Border.all(color: Colors.white, width: 1),
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
 
                     );
                   },
@@ -878,12 +902,16 @@ class MessageScreen extends StatelessWidget {
                                                                       userSnapshot.data!.data()!['name'],
                                                                       parsedCount[userId] ?? 0,
                                                                       chatRoom['lastMessage'],
+                                                                      userSnapshot.data!
+                                                                          .data()!['type'] ??
+                                                                          "",
                                                                       formatChatTimestamp(((chatRoom['lastMessageTime'] is Timestamp)
                                                                               ? chatRoom['lastMessageTime']
                                                                               : (chatRoom['lastMessageTime'] is int)
                                                                                   ? Timestamp.fromMillisecondsSinceEpoch(chatRoom['lastMessageTime'])
                                                                                   : Timestamp.now())
                                                                           .toDate()),
+
                                                                       userSnapshot.data!.data()!['image'],
                                                                       value,
                                                                       userSnapshot
@@ -1010,6 +1038,7 @@ class MessageScreen extends StatelessWidget {
     String name,
     int unreadMessageCount,
     String lastMessage,
+    String type,
     String lastMessageTime,
     String image,
     ChatProvider chatProvider,
@@ -1238,7 +1267,25 @@ class MessageScreen extends StatelessWidget {
                           fontWeight: FontWeight.w500,
                         ),
                       ),
+                      if (type.isNotEmpty && type == "MP")
+                        Container(
+                          margin: EdgeInsets.only(left: 5),
+                          padding: EdgeInsets.all(2),
+                          decoration: BoxDecoration(
+                            color: Colors.orange,
+                            borderRadius: BorderRadius.circular(5),
+                          ),
+                          child: Text(
+                            type,
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontSize: responsiveSize(10.0),
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                        ),
                       const Spacer(),
+
                       Text(
                         lastMessageTime,
                         overflow: TextOverflow.ellipsis,

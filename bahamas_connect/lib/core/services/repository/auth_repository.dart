@@ -57,8 +57,7 @@ class AuthRepository {
       "old_password": oldPassword,
       "new_password": newPassword
     };
-    final sp = await SharedPreferences.getInstance();
-    final token = sp.getString(LocalConfig.token);
+       final token = sp?.getString(LocalConfig.token);
     final headers = {
       "Content-Type": "application/json",
       "Authorization": "Bearer $token",

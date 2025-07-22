@@ -56,27 +56,21 @@ class PollsAndSurveysProvider with ChangeNotifier {
     } else if (_closingDate.isEmpty) {
       Utils.toastMessage("Select A Closing Date");
     }
-
     return true;
   }
-
   bool _showResult = false;
   bool get showResult => _showResult;
-
   bool _buttonLoading = false;
   bool get buttonLoading => false;
-
   setShowResult(bool value) {
     _showResult = value;
     notifyListeners();
   }
-
   int textCount = 0;
   void descriptionMethodCall() {
     textCount = descriptionController.text.length;
     notifyListeners();
   }
-
   // drop down Que type
   List questionTypeList = ["SingleChoice", "MultipleChoice", "Text"];
 
@@ -339,36 +333,78 @@ class PollsAndSurveysProvider with ChangeNotifier {
   }
 
   String _questionType = "SingleChoice"; // Default
-  List<String> _options = [];
+
 
   String get selectedQuestionType => _questionType;
   List<String> get options => _options;
   optionsClear() {
     _options = [];
+    _options1 = [];
     notifyListeners();
   }
-
+  List<String> _options = [];
   void setQuestionType(String value) {
     _questionType = value;
     notifyListeners();
   }
-
   final List<CreatedPollQuestion> _questions = [];
-
   List<CreatedPollQuestion> get questions => _questions;
-
   void addQuestion(CreatedPollQuestion question) {
     _questions.add(question);
     log("questions ==> $questions");
     notifyListeners();
   }
-
   void removeQuestion(String questionId) {
     log("remove question removed");
     _questions.removeWhere(
       (element) => element.id == questionId,
     );
 
+    notifyListeners();
+  }
+  void addOption(String option) {
+    if (option.isNotEmpty && !_options.contains(option)) {
+      _options.add(option);
+      notifyListeners();
+    }
+  }
+  void removeOption(int index) {
+    _options.removeAt(index);
+    notifyListeners();
+  }
+
+
+  String _questionType1 = "SingleChoice"; // Default
+  List<String> _options1 = [];
+  List<String> get options1 => _options1;
+
+  void setQuestionType1(String value) {
+    _questionType1 = value;
+    notifyListeners();
+  }
+  final List<Question> _questions1 = [];
+  List<Question> get questions1 => _questions1;
+  void addQuestion1(Question question) {
+    _questions1.add(question);
+    log("questions ==> $questions");
+    notifyListeners();
+  }
+  void removeQuestion1(String questionId) {
+    log("remove question removed");
+    _questions1.removeWhere(
+      (element) => element.id == questionId,
+    );
+
+    notifyListeners();
+  }
+  void addOption1(String option) {
+    if (option.isNotEmpty && !_options1.contains(option)) {
+      _options1.add(option);
+      notifyListeners();
+    }
+  }
+  void removeOption1(int index) {
+    _options1.removeAt(index);
     notifyListeners();
   }
   // void addOption(String questionId, String option) {
@@ -387,20 +423,10 @@ class PollsAndSurveysProvider with ChangeNotifier {
   //   }
   // }
 
-  void addOption(String option) {
-    if (option.isNotEmpty && !_options.contains(option)) {
-      _options.add(option);
-      notifyListeners();
-    }
-  }
-
-  void removeOption(int index) {
-    _options.removeAt(index);
-    notifyListeners();
-  }
 
   void clearOptions() {
     _options.clear();
+    _options1.clear();
     pollNameController.text = "";
     pollNameController.clear();
     descriptionController.clear();
@@ -792,7 +818,6 @@ class PollsAndSurveysProvider with ChangeNotifier {
     }
     notifyListeners();
   }
-
   Future<void> fetchPollSurveyQuestion(String pollSurveyId) async {
     setLoading(true);
     final result =
@@ -804,10 +829,8 @@ class PollsAndSurveysProvider with ChangeNotifier {
       Utils.toastMessage("Failed to load Poll/Survey Question");
       setLoading(false);
     }
-
     notifyListeners();
   }
-
   Future<void> deletePollSurvey(String pollSurveyId) async {
     setButtonLoading(true);
     final result = await PollsRepository().deletePollAndSurvey(pollSurveyId);
@@ -820,21 +843,17 @@ class PollsAndSurveysProvider with ChangeNotifier {
       Utils.toastMessage("Failed to Deleted polls/surveys");
       setButtonLoading(false);
     }
-
     notifyListeners();
   }
-
   Future<void> createPoll(String type) async {
     // if (pollNameController.text.isEmpty) {
     //   Utils.toastMessage("Please enter poll title");
     //   return;
     // }
-
     // if (descriptionController.text.isEmpty) {
     //   Utils.toastMessage("Please enter poll description");
     //   return;
     // }
-
     // if (launchDate.isEmpty ||closingDate.isEmpty) {
     //   Utils.toastMessage("Please select both dates");
     //   return;
@@ -863,7 +882,6 @@ class PollsAndSurveysProvider with ChangeNotifier {
           "questions": _questions.map((q) => q.toJson()).toList(),
         };
       }
-
       final Map<String, dynamic> data = {
         "title": pollNameController.text,
         "description": descriptionController.text,
@@ -888,10 +906,8 @@ class PollsAndSurveysProvider with ChangeNotifier {
       notifyListeners();
     }
   }
-
   Future<void> editPollSurvey(String id) async {
     setButtonLoading(true);
-
     if (pollNameController.text.isEmpty) {
       Utils.toastMessage("Please enter poll title");
       return;
@@ -902,7 +918,6 @@ class PollsAndSurveysProvider with ChangeNotifier {
       Utils.toastMessage("Please select both dates");
       return;
     }
-
     // else if (questions.isEmpty) {
     //   Utils.toastMessage("Please add at least one question");
     //   return;
@@ -915,9 +930,8 @@ class PollsAndSurveysProvider with ChangeNotifier {
         "start_date": _launchDate,
         "end_date": _closingDate,
         "show_results": selectResult,
-        // "questions": _questions.map((q) => q.toJson()).toList(),
+        "questions": _questions1.map((q) => q.toJson()).toList(),
       };
-
       final result = await PollsRepository().editPollSurvey(data, id);
       if (result != null && result.status == 200) {
         fetchSurveys();
@@ -926,10 +940,8 @@ class PollsAndSurveysProvider with ChangeNotifier {
         Utils.greentoastMessage("Successfully Edited Poll-Survey");
       } else {
         setButtonLoading(false);
-
         Utils.toastMessage("Failed to Edited Poll-Survey");
       }
-
       notifyListeners();
     }
   }

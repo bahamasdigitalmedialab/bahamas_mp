@@ -19,9 +19,9 @@ class MpteamRepo {
     final url = Uri.parse(BhamasaApiConstant.mpTeamList);
     // final url1 = BhamasaApiConstant.mpTeamList;
     // final apiServices = NetworkApiService();
-    final sp = await SharedPreferences.getInstance();
+    // final sp = await SharedPreferences.getInstance();
     final token =
-        sp.getString(LocalConfig.token); // Make sure token is saved correctly
+        sp?.getString(LocalConfig.token); // Make sure token is saved correctly
 
     if (token == null || token.isEmpty) {
       Utils.toastMessage("Authentication token not found");
@@ -40,7 +40,8 @@ class MpteamRepo {
       final jsonResponse = jsonDecode(response.body);
       final message = jsonResponse["message"];
       if (message == "ACCOUNT_INACTIVE") {
-        Utils.toastMessage("Incative Account - Please Login Again");
+         Utils.toastMessage("Incative Account - Please Login Again"); sp?.putString(LocalConfig.token, "SignIn");
+        sp?.putBool(LocalConfig.token, false);
         Navigator.pushNamedAndRemoveUntil(
           navKey.currentContext!,
           AppRoutes.signin,
@@ -66,9 +67,8 @@ class MpteamRepo {
 
   Future<DeleteTeamMemberResponse?> addMpTeamMember(
       MpTeamAddEditModel model) async {
-    final sp = await SharedPreferences.getInstance();
-    final token = sp.getString(LocalConfig.token);
-    final mpid = sp.getString(LocalConfig.mpId);
+       final token = sp?.getString(LocalConfig.token);
+    final mpid = sp?.getString(LocalConfig.mpId);
     final url = Uri.parse(BhamasaApiConstant.addEditMpTeam);
     log("this is add api Endpoint $url");
 
@@ -92,7 +92,8 @@ class MpteamRepo {
       final jsonResponse = jsonDecode(response.body);
       final message = jsonResponse["message"];
       if (message == "ACCOUNT_INACTIVE") {
-        Utils.toastMessage("Incative Account - Please Login Again");
+         Utils.toastMessage("Incative Account - Please Login Again"); sp?.putString(LocalConfig.token, "SignIn");
+        sp?.putBool(LocalConfig.token, false);
         Navigator.pushNamedAndRemoveUntil(
           navKey.currentContext!,
           AppRoutes.signin,
@@ -117,8 +118,7 @@ class MpteamRepo {
 
   Future<DeleteTeamMemberResponse?> editMpTeamMember(
       MpTeamAddEditModel model, dynamic memberId) async {
-    final sp = await SharedPreferences.getInstance();
-    final token = sp.getString(LocalConfig.token);
+       final token = sp?.getString(LocalConfig.token);
     // final mpid = sp.getString(LocalConfig.mpId);
     final url = Uri.parse(BhamasaApiConstant.addEditMpTeam + memberId);
     log("this is edit api Endpoint $url");
@@ -146,7 +146,8 @@ class MpteamRepo {
       final jsonResponse = jsonDecode(response.body);
       final message = jsonResponse["message"];
       if (message == "ACCOUNT_INACTIVE") {
-        Utils.toastMessage("Incative Account - Please Login Again");
+         Utils.toastMessage("Incative Account - Please Login Again"); sp?.putString(LocalConfig.token, "SignIn");
+        sp?.putBool(LocalConfig.token, false);
         Navigator.pushNamedAndRemoveUntil(
           navKey.currentContext!,
           AppRoutes.signin,
@@ -171,9 +172,9 @@ class MpteamRepo {
   Future<DeleteTeamMemberResponse?> deleteMpTeamMember(dynamic memberId) async {
     final url = Uri.parse(BhamasaApiConstant.deleteMpTeamMember + memberId);
     log("this is deleteMpmember url ==> $url");
-    final sp = await SharedPreferences.getInstance();
+    // final sp = await SharedPreferences.getInstance();
     final token =
-        sp.getString(LocalConfig.token); // Make sure token is saved correctly
+        sp?.getString(LocalConfig.token); // Make sure token is saved correctly
 
     if (token == null || token.isEmpty) {
       Utils.toastMessage("Authentication token not found");
@@ -190,7 +191,8 @@ class MpteamRepo {
       final jsonResponse = jsonDecode(response.body);
       final message = jsonResponse["message"];
       if (message == "ACCOUNT_INACTIVE") {
-        Utils.toastMessage("Incative Account - Please Login Again");
+         Utils.toastMessage("Incative Account - Please Login Again"); sp?.putString(LocalConfig.token, "SignIn");
+        sp?.putBool(LocalConfig.token, false);
         Navigator.pushNamedAndRemoveUntil(
           navKey.currentContext!,
           AppRoutes.signin,
@@ -214,9 +216,9 @@ class MpteamRepo {
   Future<DeleteTeamMemberResponse?> memberStatusChange(dynamic memberId) async {
     final url = Uri.parse(BhamasaApiConstant.memberStatusChange + memberId);
     log("this is memberStatusChange url ==> $url");
-    final sp = await SharedPreferences.getInstance();
+    // final sp = await SharedPreferences.getInstance();
     final token =
-        sp.getString(LocalConfig.token); // Make sure token is saved correctly
+        sp?.getString(LocalConfig.token); // Make sure token is saved correctly
 
     if (token == null || token.isEmpty) {
       Utils.toastMessage("Authentication token not found");
@@ -233,7 +235,8 @@ class MpteamRepo {
       final jsonResponse = jsonDecode(response.body);
       final message = jsonResponse["message"];
       if (message == "ACCOUNT_INACTIVE") {
-        Utils.toastMessage("Incative Account - Please Login Again");
+         Utils.toastMessage("Incative Account - Please Login Again"); sp?.putString(LocalConfig.token, "SignIn");
+        sp?.putBool(LocalConfig.token, false);
         Navigator.pushNamedAndRemoveUntil(
           navKey.currentContext!,
           AppRoutes.signin,
@@ -257,9 +260,9 @@ class MpteamRepo {
   Future<DeleteTeamMemberResponse?> addEditMember(dynamic mpId) async {
     final url = Uri.parse(BhamasaApiConstant.memberStatusChange + mpId);
     log("this is memberStatusChange url ==> $url");
-    final sp = await SharedPreferences.getInstance();
+    // final sp = await SharedPreferences.getInstance();
     final token =
-        sp.getString(LocalConfig.token); // Make sure token is saved correctly
+        sp?.getString(LocalConfig.token); // Make sure token is saved correctly
 
     if (token == null || token.isEmpty) {
       Utils.toastMessage("Authentication token not found");
@@ -276,7 +279,8 @@ class MpteamRepo {
       final jsonResponse = jsonDecode(response.body);
       final message = jsonResponse["message"];
       if (message == "ACCOUNT_INACTIVE") {
-        Utils.toastMessage("Incative Account - Please Login Again");
+         Utils.toastMessage("Incative Account - Please Login Again"); sp?.putString(LocalConfig.token, "SignIn");
+        sp?.putBool(LocalConfig.token, false);
         Navigator.pushNamedAndRemoveUntil(
           navKey.currentContext!,
           AppRoutes.signin,

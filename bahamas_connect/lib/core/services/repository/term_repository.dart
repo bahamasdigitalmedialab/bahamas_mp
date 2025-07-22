@@ -16,7 +16,7 @@ class TermRepo {
 
   Future<ContentModel?> getContent(String slug) async {
     final url = Uri.parse(BhamasaApiConstant.termContent + slug);
-    final sp = await SharedPreferences.getInstance();
+    // final sp = await SharedPreferences.getInstance();
     final headers = {
       "Content-Type": "application/json",
       // "Authorization": "Bearer $token",
@@ -28,7 +28,8 @@ class TermRepo {
       final jsonResponse = jsonDecode(response.body);
       final message = jsonResponse["message"];
       if (message == "ACCOUNT_INACTIVE") {
-        Utils.toastMessage("Incative Account - Please Login Again");
+         Utils.toastMessage("Incative Account - Please Login Again"); sp?.putString(LocalConfig.token, "SignIn");
+        sp?.putBool(LocalConfig.token, false);
         Navigator.pushNamedAndRemoveUntil(
           navKey.currentContext!,
           AppRoutes.signin,
