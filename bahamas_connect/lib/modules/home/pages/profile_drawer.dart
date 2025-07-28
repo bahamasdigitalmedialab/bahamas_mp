@@ -281,7 +281,6 @@ class _ProfileDrawerState extends State<ProfileDrawer> {
                           );
                         },
                       ),
-
                       if(roles.contains("Manage Polls & Surveys"))
                       profileTile(
                         title: "Polls & Surveys",

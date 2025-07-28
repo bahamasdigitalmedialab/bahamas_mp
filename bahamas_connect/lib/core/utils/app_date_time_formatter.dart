@@ -44,6 +44,32 @@ changeDateFormatLocalHr(String strDate) {
 
   return formattedDate;
 }
+String getTimeAgoShort(String? startDate, String? completeDate) {
+  if (startDate == null || startDate.isEmpty) return "Unknown";
+
+  try {
+    final parsedstartDate = DateTime.parse(startDate);
+    final parsedCompleteDate = DateTime.parse(completeDate!);
+
+    final now = DateTime.now();
+    final diff = parsedCompleteDate.difference(parsedstartDate);
+
+    if (diff.inDays >= 1) {
+      int days = diff.inDays;
+      return "$days ${days == 1 ? 'day' : 'days'}";
+    } else if(diff.inMinutes >= 60){
+      int hours = diff.inHours;
+      return "$hours ${hours == 1 ? 'hour' : 'hours'} ";
+    }else {
+      int minutes = diff.inMinutes;
+      return "$minutes ${minutes == 1 ? 'minute' : 'minutes'} ";
+    }
+
+  } catch (e) {
+    return "Invalid date";
+  }
+}
+
 String changeDateFormatDHA(String? strDate) {
   print(strDate);
   if (strDate == null || strDate.isEmpty) return "N/A";

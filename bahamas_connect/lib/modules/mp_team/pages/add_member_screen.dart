@@ -65,7 +65,7 @@ return Form(
         inputFormatters: [LengthLimitingTextInputFormatter(25)],
         validator: (value) {
           if (value == null || value.isEmpty) {
-            return "Name is required";
+            return "Please Enter full name";
           }
           return null;
         },
@@ -90,7 +90,7 @@ return Form(
         inputFormatters: [LengthLimitingTextInputFormatter(50)],
         validator: (val) {
           if ((val ?? "").isEmpty) {
-            return "Please enter your email";
+            return "Please enter email";
           }
           if (!RegExp(
               r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$')
@@ -191,7 +191,6 @@ hintText: "Select Role",
         radius: BorderRadius.circular(98),
         width: MediaQuery.of(context).size.width,
         onTap: () {
-
           // _formKey.currentState?.validate();
           // log(mpTeamProvider.selectedRole);
           if(_formKey.currentState?.validate() ?? false) {
@@ -203,7 +202,6 @@ hintText: "Select Role",
             );
             if(mpTeamProvider.selectedMultiRole.isEmpty) {
               Utils.toastMessage("Please Select Role for Member");
-
             }
             if(mpTeamProvider.selectedMultiRole.isNotEmpty){
               mpTeamProvider.addTeamMember(model);

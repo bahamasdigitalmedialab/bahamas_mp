@@ -343,11 +343,9 @@
       // Not voted yet → go to question screen
       Navigator.pushNamed(context, AppRoutes.pollsQuestionScreen, arguments: {
       "pollSurveyId": data?.id,
-      "showResult": data?.showResults
-      });
-      }
-      }
-      },
+      "showResult": data?.showResults ?? "After Each Entry"
+      });}}      },
+
                   // onTap: canClick == false ? (){Utils.toastMessage("${data?.type} Ended");}:data?.type== "Polls" ? () {
                   //   data!.isVoted  ?Navigator.pushNamed(context, AppRoutes.pollsDownloadScreen, arguments: {"pollSurveyId": data?.id}) :
                   //   Navigator.pushNamed(context, AppRoutes.pollsQuestionScreen, arguments: {

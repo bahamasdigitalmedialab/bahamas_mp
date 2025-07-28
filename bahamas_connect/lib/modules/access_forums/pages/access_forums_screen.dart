@@ -90,6 +90,7 @@ accessForumsProvider.queryController.clear();
                      membersNumber: "${forumdata.totalMembers}",
                      threadsNumber: "${forumdata.totalThreads}",
                      title: forumdata.name,
+                     category: forumdata.categoryId.name,
                    );
                  },),
                )

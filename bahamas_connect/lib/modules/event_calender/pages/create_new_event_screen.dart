@@ -179,6 +179,7 @@ String isLive = "No";
                      /// Place or Venue
                     BahamasTextFormField(
                       readOnly: true,
+                      autoValidateMode: AutovalidateMode.disabled,
                       controller: eventProvider.venueController,
                       label: "Place or Venue",
                       hintText: eventProvider.venue.isNotEmpty
@@ -209,7 +210,6 @@ String isLive = "No";
                       ),
                     ),
                     /// Date & Time
-
                     BahamasTextFormField(
                       autoValidateMode: AutovalidateMode.disabled,
                       controller: eventProvider.eventDateController,
@@ -265,7 +265,6 @@ String isLive = "No";
                       ),
                     ),
                     /// Event Description
-
                     BahamasTextFormField(
                       controller: eventProvider.descriptionController,
                       autoValidateMode: AutovalidateMode.disabled,
@@ -282,9 +281,7 @@ String isLive = "No";
                         fontSize: 14.sp,
                         fontWeight: FontWeight.w600),
                     SizedBox(height: 10.h),
-
                     /// Upload Image
-
                     Consumer<MyProfileProvider>(
                       builder:
                           (BuildContext context, controller, Widget? child) {

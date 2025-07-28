@@ -44,7 +44,8 @@ class _AddNewPolicyScreenState extends State<AddNewPolicyScreen> {
   void _toggleEmojiPicker() {
     if (_emojiShowing) {
       // Show keyboard
-      FocusScope.of(context).requestFocus(_focusNode);
+      // FocusScope.of(context).requestFocus(_focusNode);
+
     } else {
       // Hide keyboard
       FocusScope.of(context).unfocus();
@@ -56,17 +57,19 @@ class _AddNewPolicyScreenState extends State<AddNewPolicyScreen> {
     });
   }
 
+  void _onEmojiSelected(Emoji emoji) {
+    final policyProvider = Provider.of<PolicyProvider>(context, listen: false);
+
+    policyProvider.policyContentController
+      ..text += emoji.emoji
+      ..selection = TextSelection.fromPosition(
+        TextPosition(offset: policyProvider.policyContentController.text.length),
+      );
+  }
+
   @override
   Widget build(BuildContext context) {
     final policyProvider = Provider.of<PolicyProvider>(context, listen: false);
-
-    void _onEmojiSelected(Emoji emoji) {
-      policyProvider.contentController
-        ..text += emoji.emoji
-        ..selection = TextSelection.fromPosition(
-          TextPosition(offset: policyProvider.contentController.text.length),
-        );
-    }
 
     return PopScope(
       canPop: !_emojiShowing,
@@ -222,7 +225,7 @@ class _AddNewPolicyScreenState extends State<AddNewPolicyScreen> {
                                     padding:
                                         EdgeInsets.symmetric(horizontal: 15.w),
                                     child: CustomDropdown<String>.multiSelect(
-                                      hintText: "Select Role",
+                                      hintText: "Select Category",
 
                                       onListChanged: (values) {
                                         log("Selected roles: $values");
@@ -346,7 +349,7 @@ class _AddNewPolicyScreenState extends State<AddNewPolicyScreen> {
             Offstage(
               offstage: !_emojiShowing,
               child: EmojiPicker(
-                textEditingController: policyProvider.contentController,
+                textEditingController: policyProvider.policyContentController,
                 config: Config(
                   height: 256,
                   checkPlatformCompatibility: true,

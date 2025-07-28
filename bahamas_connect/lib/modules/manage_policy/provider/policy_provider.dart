@@ -21,7 +21,6 @@ import '../models/policydetail_model.dart';
 import '../models/policylist_model.dart';
 
 class PolicyProvider extends ChangeNotifier {
-  TextEditingController policyContentController = TextEditingController();
 
   List<PolicyItem?> _policyList = [];
   List<PolicyItem?> get policyList => _policyList;
@@ -30,6 +29,7 @@ class PolicyProvider extends ChangeNotifier {
   PolicyDetailData? _policyDetails;
   PolicyDetailData? get policyDetails => _policyDetails;
 
+  TextEditingController policyContentController = TextEditingController();
   TextEditingController titleController = TextEditingController();
   TextEditingController descriptionController = TextEditingController();
   TextEditingController contentController = TextEditingController();
@@ -153,7 +153,7 @@ class PolicyProvider extends ChangeNotifier {
   Future<void> pickDate(BuildContext context) async {
     final DateTime? picked = await showOmniDateTimePicker(
       context: context,
-      initialDate: selectedDate ?? DateTime.now(),
+      initialDate: DateTime.now(),
       firstDate: DateTime.now(),
       lastDate: DateTime(2100),
     );
@@ -313,7 +313,8 @@ class PolicyProvider extends ChangeNotifier {
       print(response.data.attachment);
       _imageUrl = response.data.attachment;
       _imageFile = null;
-      selectedDate = null;
+      selectedDate = DateTime.tryParse(response.data.effectiveDate);
+
       contentController.text = response.data.content;
       titleController.text = response.data.title;
       categoryTags = response.data.categoryTags;

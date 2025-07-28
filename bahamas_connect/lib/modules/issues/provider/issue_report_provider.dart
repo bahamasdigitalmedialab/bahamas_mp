@@ -167,6 +167,7 @@ setLoading(bool value){
       Navigator.pop(navKey.currentContext!);
       descriptionController.clear();
       _isLoading = false;
+      fetchIssueDetail();
       notifyListeners();
     } else {
       Utils.toastMessage("Error changing issue status");

@@ -77,7 +77,7 @@ class _PolicyDetailsScreenState extends State<PolicyDetailsScreen> {
                               SizedBox(width: 10.w),
                               BahamasTextWidget(text: policydata?.userId.name, color: AppColors.blackBlue, fontSize: 12.sp, fontWeight: FontWeight.w600),
                               Spacer(),
-                              BahamasTextWidget(text: "(Transport Department)", color: AppColors.grey, fontSize: 10.sp, fontWeight: FontWeight.w500),
+                              // BahamasTextWidget(text: "(Transport Department)", color: AppColors.grey, fontSize: 10.sp, fontWeight: FontWeight.w500),
                             ],
                           ),
                           SizedBox(height: 20.h),
@@ -110,11 +110,11 @@ class _PolicyDetailsScreenState extends State<PolicyDetailsScreen> {
                               itemBuilder: (context, index) {
                                 var categoryData = policydata?.categoryTags[index];
                                 return Container(
-                                  padding: EdgeInsets.symmetric(horizontal: 21.w),
+                                  padding: EdgeInsets.symmetric(horizontal: 20.w),
                                   margin: EdgeInsets.only(right: 10.w),
                                   decoration: BoxDecoration(borderRadius: BorderRadius.circular(30.r), color: AppColors.white),
                                   child: Center(
-                                    child: BahamasTextWidget(text: categoryData, color: AppColors.blackBlue, fontSize: 14.sp, fontWeight: FontWeight.w600),
+                                    child: BahamasTextWidget(text: categoryData, color: AppColors.blackBlue, fontSize: 13.sp, fontWeight: FontWeight.w600),
                                   ),
                                 );
                               },

@@ -81,7 +81,7 @@ final String? lastLogin;
                   borderRadius: BorderRadius.circular(28),
                 ),
                 child: BahamasTextWidget(
-                  text: isActivated ? "Activate" : "Deactivate",
+                  text: isActivated ? "Active" : "DeActive",
                   fontSize: 10,
                   fontWeight: FontWeight.w700,
                   color: AppColors.white,

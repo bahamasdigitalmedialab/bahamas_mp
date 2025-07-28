@@ -113,7 +113,7 @@ Future<void> main() async {
   await messaging.requestPermission(alert: true, badge: true, sound: true);
   await NotificationService.instance.registerNotification();
   String? token = await messaging.getToken();
-  log("fcmToken ==> $token");
+  // log("fcmToken ==> $token");
   sp?.putString(LocalConfig.fcmToken, token ?? '');
   // String? token = await messaging.getToken();
   // print("fcmToken ==> $token");

@@ -64,7 +64,7 @@ class ForumRepository {
       final jsonResponse = jsonDecode(response.body);
       final message = jsonResponse["message"];
       if (message == "ACCOUNT_INACTIVE") {
-         Utils.toastMessage("Incative Account - Please Login Again"); sp?.putString(LocalConfig.token, "SignIn");
+         Utils.toastMessage("Inactive Account - Please Login Again"); sp?.putString(LocalConfig.token, "SignIn");
         sp?.putBool(LocalConfig.token, false);
         Navigator.pushNamedAndRemoveUntil(
           navKey.currentContext!,
@@ -108,7 +108,7 @@ class ForumRepository {
       final jsonResponse = jsonDecode(response.body);
       final message = jsonResponse["message"];
       if (message == "ACCOUNT_INACTIVE") {
-         Utils.toastMessage("Incative Account - Please Login Again"); sp?.putString(LocalConfig.token, "SignIn");
+         Utils.toastMessage("Inactive Account - Please Login Again"); sp?.putString(LocalConfig.token, "SignIn");
         sp?.putBool(LocalConfig.token, false);
         Navigator.pushNamedAndRemoveUntil(
           navKey.currentContext!,
@@ -152,7 +152,7 @@ class ForumRepository {
       final jsonResponse = jsonDecode(response.body);
       final message = jsonResponse["message"];
       if (message == "ACCOUNT_INACTIVE") {
-         Utils.toastMessage("Incative Account - Please Login Again"); sp?.putString(LocalConfig.token, "SignIn");
+         Utils.toastMessage("Inactive Account - Please Login Again"); sp?.putString(LocalConfig.token, "SignIn");
         sp?.putBool(LocalConfig.token, false);
         Navigator.pushNamedAndRemoveUntil(
           navKey.currentContext!,
@@ -196,7 +196,7 @@ class ForumRepository {
       final jsonResponse = jsonDecode(response.body);
       final message = jsonResponse["message"];
       if (message == "ACCOUNT_INACTIVE") {
-         Utils.toastMessage("Incative Account - Please Login Again"); sp?.putString(LocalConfig.token, "SignIn");
+         Utils.toastMessage("Inactive Account - Please Login Again"); sp?.putString(LocalConfig.token, "SignIn");
         sp?.putBool(LocalConfig.token, false);
         Navigator.pushNamedAndRemoveUntil(
           navKey.currentContext!,
@@ -252,7 +252,7 @@ class ForumRepository {
       final jsonResponse = jsonDecode(response.body);
       final message = jsonResponse["message"];
       if (message == "ACCOUNT_INACTIVE") {
-         Utils.toastMessage("Incative Account - Please Login Again"); sp?.putString(LocalConfig.token, "SignIn");
+         Utils.toastMessage("Inactive Account - Please Login Again"); sp?.putString(LocalConfig.token, "SignIn");
         sp?.putBool(LocalConfig.token, false);
         Navigator.pushNamedAndRemoveUntil(
           navKey.currentContext!,
@@ -304,7 +304,7 @@ class ForumRepository {
       final jsonResponse = jsonDecode(response.body);
       final message = jsonResponse["message"];
       if (message == "ACCOUNT_INACTIVE") {
-         Utils.toastMessage("Incative Account - Please Login Again"); sp?.putString(LocalConfig.token, "SignIn");
+         Utils.toastMessage("Inactive Account - Please Login Again"); sp?.putString(LocalConfig.token, "SignIn");
         sp?.putBool(LocalConfig.token, false);
         Navigator.pushNamedAndRemoveUntil(
           navKey.currentContext!,
@@ -352,7 +352,7 @@ class ForumRepository {
       final jsonResponse = jsonDecode(response.body);
       final message = jsonResponse["message"];
       if (message == "ACCOUNT_INACTIVE") {
-         Utils.toastMessage("Incative Account - Please Login Again"); sp?.putString(LocalConfig.token, "SignIn");
+         Utils.toastMessage("Inactive Account - Please Login Again"); sp?.putString(LocalConfig.token, "SignIn");
         sp?.putBool(LocalConfig.token, false);
         Navigator.pushNamedAndRemoveUntil(
           navKey.currentContext!,
@@ -401,7 +401,7 @@ class ForumRepository {
       final jsonResponse = jsonDecode(response.body);
       final message = jsonResponse["message"];
       if (message == "ACCOUNT_INACTIVE") {
-         Utils.toastMessage("Incative Account - Please Login Again"); sp?.putString(LocalConfig.token, "SignIn");
+         Utils.toastMessage("Inactive Account - Please Login Again"); sp?.putString(LocalConfig.token, "SignIn");
         sp?.putBool(LocalConfig.token, false);
         Navigator.pushNamedAndRemoveUntil(
           navKey.currentContext!,
@@ -449,7 +449,7 @@ class ForumRepository {
       final jsonResponse = jsonDecode(response.body);
       final message = jsonResponse["message"];
       if (message == "ACCOUNT_INACTIVE") {
-         Utils.toastMessage("Incative Account - Please Login Again"); sp?.putString(LocalConfig.token, "SignIn");
+         Utils.toastMessage("Inactive Account - Please Login Again"); sp?.putString(LocalConfig.token, "SignIn");
         sp?.putBool(LocalConfig.token, false);
         Navigator.pushNamedAndRemoveUntil(
           navKey.currentContext!,

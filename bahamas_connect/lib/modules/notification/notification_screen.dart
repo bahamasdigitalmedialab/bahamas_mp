@@ -145,7 +145,6 @@ class _NotificationScreenState extends State<NotificationScreen> {
           if (provider.isLoading) {
             return Center(child: CircularProgressIndicator());
           }
-
           return RefreshIndicator(
             onRefresh: () {
               return provider.fetchNotifications();
@@ -175,12 +174,22 @@ class _NotificationScreenState extends State<NotificationScreen> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            BahamasTextWidget(
-                              text: group.id,
-                              fontSize: 14.sp,
-                              fontWeight: FontWeight.w600,
-                              color: AppColors.black,
+                            Container(
+                              margin : EdgeInsets.only(left : 15.sp, bottom : 10.sp
+                              ),
+                              child: BahamasTextWidget(
+                                text: group.id ?? "",
+                                fontSize: 15.sp,
+                                fontWeight: FontWeight.w700,
+                                color: AppColors.black,
+                              ),
                             ),
+                            // BahamasTextWidget(
+                            //   text: group.id,
+                            //   fontSize: 14.sp,
+                            //   fontWeight: FontWeight.w600,
+                            //   color: AppColors.black,
+                            // ),
                             Column(
                               children: items.map(
                                 (noti) {
@@ -214,11 +223,10 @@ class _NotificationScreenState extends State<NotificationScreen> {
                                       onTap: () => provider.readNotification(
                                           notificationId: noti.id),
                                       child: Container(
-                                        margin: EdgeInsets.only(bottom: 5),
+                                        // margin: EdgeInsets.only(bottom: 5),
                                         padding: EdgeInsets.symmetric(horizontal: 15.w,),
                                         color: noti.isRead ?  AppColors.white:AppColors.light2Blue ,
                                         child: ListTile(
-
                                           contentPadding: EdgeInsets.zero,
                                           leading: Image.asset(
                                               AppAssets.iconTemple,
@@ -239,8 +247,8 @@ class _NotificationScreenState extends State<NotificationScreen> {
                                                 text: noti.message,
                                                 fontSize: 11.sp,
                                                 textAlign: TextAlign.start,
-                                                maxLines: null,
-                                                overflow: TextOverflow.ellipsis,
+                                                maxLines: noti.isRead ? null : 2,
+                                                overflow:noti.isRead ? TextOverflow.visible : TextOverflow.ellipsis,
                                                 fontWeight: FontWeight.w400,
                                                 color: AppColors.black2424,
                                               ),

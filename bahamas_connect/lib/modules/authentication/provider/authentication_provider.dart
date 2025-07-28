@@ -418,13 +418,13 @@ class AuthenticationProvider extends ChangeNotifier {
   }
 
   //get stored Remember me Credentials
-  Future<void> getRememberCred() async {
-    final prefs = await SharedPreferences.getInstance();
-    // final email = emailController.text;
-    // final password = passwordController.text;
-    log("this is remember email ${prefs.getString(LocalConfig.rememberEmail)}");
-    log("this is remember password ${prefs.getString(LocalConfig.rememberPassword)}");
-  }
+  // Future<void> getRememberCred() async {
+  //   final prefs = await SharedPreferences.getInstance();
+  //   // final email = emailController.text;
+  //   // final password = passwordController.text;
+  //   log("this is remember email ${prefs.getString(LocalConfig.rememberEmail)}");
+  //   log("this is remember password ${prefs.getString(LocalConfig.rememberPassword)}");
+  // }
 
   // Set/Change Password
   Future<void> setPassword() async {
@@ -583,7 +583,7 @@ class AuthenticationProvider extends ChangeNotifier {
       );
       if (response.status) {
         log("sign up else status ${response.status}");
-        log("${response.token} in login provider");
+        // log("${response.token} in login provider");
         // sp?.putString(LocalConfig.token, response.token ?? "");
         sp?.putString(LocalConfig.token, "SignIn");
         sp?.putString(LocalConfig.rememberEmail, email);

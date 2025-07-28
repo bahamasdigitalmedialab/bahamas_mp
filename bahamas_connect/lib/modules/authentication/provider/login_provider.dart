@@ -74,16 +74,14 @@ class LoginProvider extends ChangeNotifier {
     await prefs.setString(LocalConfig.rememberEmail, "");
     await prefs.setString(LocalConfig.rememberPassword, "");
   }
-
   //get stored Remember me Credentials
-  Future<void> getRememberCred() async {
-    final prefs = await SharedPreferences.getInstance();
-    // final email = emailController.text;
-    // final password = passwordController.text;
-    log("this is remember email ${prefs.getString(LocalConfig.rememberEmail)}");
-    log("this is remember password ${prefs.getString(LocalConfig.rememberPassword)}");
-  }
-
+  // Future<void> getRememberCred() async {
+  //   final prefs = await SharedPreferences.getInstance();
+  //   // final email = emailController.text;
+  //   // final password = passwordController.text;
+  //   log("this is remember email ${prefs.getString(LocalConfig.rememberEmail)}");
+  //   log("this is remember password ${prefs.getString(LocalConfig.rememberPassword)}");
+  // }
   Future<void> saveUserToFirestore(User user, String fcmToken) async {
     log("save to firestore called");
     FirebaseFirestore.instance.collection('users').doc(user.id).set({
@@ -124,7 +122,7 @@ class LoginProvider extends ChangeNotifier {
       };
       final response = await authRepo.login(data);
       if (response.status) {
-        log("${response.token} in login provider");
+        // log("${response.token} in login provider");
         sp?.putString(LocalConfig.token, response.token ?? "");
         sp?.putString(LocalConfig.rememberEmail, email);
         sp?.putString(LocalConfig.rememberPassword, password);

@@ -40,7 +40,7 @@ class MpteamRepo {
       final jsonResponse = jsonDecode(response.body);
       final message = jsonResponse["message"];
       if (message == "ACCOUNT_INACTIVE") {
-         Utils.toastMessage("Incative Account - Please Login Again"); sp?.putString(LocalConfig.token, "SignIn");
+         Utils.toastMessage("Inactive Account - Please Login Again"); sp?.putString(LocalConfig.token, "SignIn");
         sp?.putBool(LocalConfig.token, false);
         Navigator.pushNamedAndRemoveUntil(
           navKey.currentContext!,
@@ -51,7 +51,7 @@ class MpteamRepo {
       } else
       if (response.statusCode == 200 && jsonResponse['status'] == 200) {
         final res = MpTeamListModel.fromJson(jsonResponse).statusText;
-        log("$res fetchMpTeamList called ==> Token $token");
+        // log("$res fetchMpTeamList called ==> Token $token");
         return MpTeamListModel.fromJson(jsonResponse);
       } else {
         // Utils.toastMessage(
@@ -92,7 +92,7 @@ class MpteamRepo {
       final jsonResponse = jsonDecode(response.body);
       final message = jsonResponse["message"];
       if (message == "ACCOUNT_INACTIVE") {
-         Utils.toastMessage("Incative Account - Please Login Again"); sp?.putString(LocalConfig.token, "SignIn");
+         Utils.toastMessage("Inactive Account - Please Login Again"); sp?.putString(LocalConfig.token, "SignIn");
         sp?.putBool(LocalConfig.token, false);
         Navigator.pushNamedAndRemoveUntil(
           navKey.currentContext!,
@@ -146,7 +146,7 @@ class MpteamRepo {
       final jsonResponse = jsonDecode(response.body);
       final message = jsonResponse["message"];
       if (message == "ACCOUNT_INACTIVE") {
-         Utils.toastMessage("Incative Account - Please Login Again"); sp?.putString(LocalConfig.token, "SignIn");
+         Utils.toastMessage("Inactive Account - Please Login Again"); sp?.putString(LocalConfig.token, "SignIn");
         sp?.putBool(LocalConfig.token, false);
         Navigator.pushNamedAndRemoveUntil(
           navKey.currentContext!,
@@ -191,7 +191,7 @@ class MpteamRepo {
       final jsonResponse = jsonDecode(response.body);
       final message = jsonResponse["message"];
       if (message == "ACCOUNT_INACTIVE") {
-         Utils.toastMessage("Incative Account - Please Login Again"); sp?.putString(LocalConfig.token, "SignIn");
+         Utils.toastMessage("Inactive Account - Please Login Again"); sp?.putString(LocalConfig.token, "SignIn");
         sp?.putBool(LocalConfig.token, false);
         Navigator.pushNamedAndRemoveUntil(
           navKey.currentContext!,
@@ -235,7 +235,7 @@ class MpteamRepo {
       final jsonResponse = jsonDecode(response.body);
       final message = jsonResponse["message"];
       if (message == "ACCOUNT_INACTIVE") {
-         Utils.toastMessage("Incative Account - Please Login Again"); sp?.putString(LocalConfig.token, "SignIn");
+         Utils.toastMessage("Inactive Account - Please Login Again"); sp?.putString(LocalConfig.token, "SignIn");
         sp?.putBool(LocalConfig.token, false);
         Navigator.pushNamedAndRemoveUntil(
           navKey.currentContext!,
@@ -279,7 +279,7 @@ class MpteamRepo {
       final jsonResponse = jsonDecode(response.body);
       final message = jsonResponse["message"];
       if (message == "ACCOUNT_INACTIVE") {
-         Utils.toastMessage("Incative Account - Please Login Again"); sp?.putString(LocalConfig.token, "SignIn");
+         Utils.toastMessage("Inactive Account - Please Login Again"); sp?.putString(LocalConfig.token, "SignIn");
         sp?.putBool(LocalConfig.token, false);
         Navigator.pushNamedAndRemoveUntil(
           navKey.currentContext!,

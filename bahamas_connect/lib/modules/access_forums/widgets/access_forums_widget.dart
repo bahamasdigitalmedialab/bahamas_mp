@@ -96,6 +96,8 @@ class AccessForumsWidget extends StatelessWidget {
                     ],
                   ),
                 ),
+
+                if(newThreadsNumber != "0")
                 Container(
                   padding: EdgeInsets.symmetric(vertical: 2, horizontal: 10),
                   decoration: BoxDecoration(
@@ -128,7 +130,8 @@ class AccessForumsWidget extends StatelessWidget {
               ],
             ),
             hSizedBox1,
-            Row(
+           if(  time != "" && time != null)
+           Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 BahamasTextWidget(

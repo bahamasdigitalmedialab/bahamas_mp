@@ -20,6 +20,7 @@ class MpTeamProvider with ChangeNotifier {
   final List<String> memberRole = [
     'Forum Manager',
     'Issue Manager',
+    'Bill Manager',
     'Message Access',
     'Manage Events & Projects',
     'Manage Polls & Surveys',

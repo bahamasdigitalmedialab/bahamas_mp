@@ -43,7 +43,7 @@ class EventRepository {
       // if (jsonResponse['status'] == 200) {
       final message = jsonResponse["message"];
       if (message == "ACCOUNT_INACTIVE") {
-         Utils.toastMessage("Incative Account - Please Login Again"); sp?.putString(LocalConfig.token, "SignIn");
+         Utils.toastMessage("Inactive Account - Please Login Again"); sp?.putString(LocalConfig.token, "SignIn");
         sp?.putBool(LocalConfig.token, false);
         Navigator.pushNamedAndRemoveUntil(
           navKey.currentContext!,
@@ -85,7 +85,7 @@ class EventRepository {
       // if (jsonResponse['status'] == 200) {
       final message = jsonResponse["message"];
       if (message == "ACCOUNT_INACTIVE") {
-         Utils.toastMessage("Incative Account - Please Login Again"); sp?.putString(LocalConfig.token, "SignIn");
+         Utils.toastMessage("Inactive Account - Please Login Again"); sp?.putString(LocalConfig.token, "SignIn");
         sp?.putBool(LocalConfig.token, false);
         Navigator.pushNamedAndRemoveUntil(
           navKey.currentContext!,
@@ -153,7 +153,7 @@ final response = await http.get(url, headers: headers);
       final jsonResponse = jsonDecode(response.body);
 final message = jsonResponse["message"];
 if (message == "ACCOUNT_INACTIVE") {
-   Utils.toastMessage("Incative Account - Please Login Again"); sp?.putString(LocalConfig.token, "SignIn");
+   Utils.toastMessage("Inactive Account - Please Login Again"); sp?.putString(LocalConfig.token, "SignIn");
         sp?.putBool(LocalConfig.token, false);
   Navigator.pushNamedAndRemoveUntil(
     navKey.currentContext!,
@@ -206,7 +206,7 @@ final response = await http.post(url, headers: headers, body: jsonEncode(data));
 log("${response.statusCode} <== this is response response");
 final message = jsonResponse["message"];
 if (message == "ACCOUNT_INACTIVE") {
-   Utils.toastMessage("Incative Account - Please Login Again"); sp?.putString(LocalConfig.token, "SignIn");
+   Utils.toastMessage("Inactive Account - Please Login Again"); sp?.putString(LocalConfig.token, "SignIn");
         sp?.putBool(LocalConfig.token, false);
   Navigator.pushNamedAndRemoveUntil(
     navKey.currentContext!,
@@ -270,7 +270,7 @@ final response = await http.post(url, headers: headers, body: jsonEncode(data));
 log("${response.statusCode} <== this is response response");
 final message = jsonResponse["message"];
 if (message == "ACCOUNT_INACTIVE") {
-   Utils.toastMessage("Incative Account - Please Login Again"); sp?.putString(LocalConfig.token, "SignIn");
+   Utils.toastMessage("Inactive Account - Please Login Again"); sp?.putString(LocalConfig.token, "SignIn");
         sp?.putBool(LocalConfig.token, false);
   Navigator.pushNamedAndRemoveUntil(
     navKey.currentContext!,
@@ -316,7 +316,7 @@ final response = await http.post(url, headers: headers, body: data);
 log("${response.statusCode} <== this is response");
 final message = jsonResponse["message"];
 if (message == "ACCOUNT_INACTIVE") {
-   Utils.toastMessage("Incative Account - Please Login Again"); sp?.putString(LocalConfig.token, "SignIn");
+   Utils.toastMessage("Inactive Account - Please Login Again"); sp?.putString(LocalConfig.token, "SignIn");
         sp?.putBool(LocalConfig.token, false);
   Navigator.pushNamedAndRemoveUntil(
     navKey.currentContext!,
@@ -366,7 +366,7 @@ final response = await http.post(url, headers: headers, body: jsonEncode(data));
 log("${response.statusCode} <== this is response");
 final message = jsonResponse["message"];
 if (message == "ACCOUNT_INACTIVE") {
-   Utils.toastMessage("Incative Account - Please Login Again"); sp?.putString(LocalConfig.token, "SignIn");
+   Utils.toastMessage("Inactive Account - Please Login Again"); sp?.putString(LocalConfig.token, "SignIn");
         sp?.putBool(LocalConfig.token, false);
   Navigator.pushNamedAndRemoveUntil(
     navKey.currentContext!,
@@ -412,7 +412,7 @@ final response = await http.post(url, headers: headers, body: jsonEncode(data));
 log("${response.statusCode} <== this is response");
 final message = jsonResponse["message"];
 if (message == "ACCOUNT_INACTIVE") {
-   Utils.toastMessage("Incative Account - Please Login Again"); sp?.putString(LocalConfig.token, "SignIn");
+   Utils.toastMessage("Inactive Account - Please Login Again"); sp?.putString(LocalConfig.token, "SignIn");
         sp?.putBool(LocalConfig.token, false);
   Navigator.pushNamedAndRemoveUntil(
     navKey.currentContext!,
@@ -460,7 +460,7 @@ final message = jsonResponse["message"];
 log("${jsonResponse['status']} <== response");
 
 if (message == "ACCOUNT_INACTIVE") {
-   Utils.toastMessage("Incative Account - Please Login Again"); sp?.putString(LocalConfig.token, "SignIn");
+   Utils.toastMessage("Inactive Account - Please Login Again"); sp?.putString(LocalConfig.token, "SignIn");
         sp?.putBool(LocalConfig.token, false);
   Navigator.pushNamedAndRemoveUntil(
     navKey.currentContext!,
@@ -506,7 +506,7 @@ final response = await http.get(url, headers: headers);
 log("${response.statusCode} <== this is response response");
 final message = jsonResponse["message"];
 if (message == "ACCOUNT_INACTIVE") {
-   Utils.toastMessage("Incative Account - Please Login Again"); sp?.putString(LocalConfig.token, "SignIn");
+   Utils.toastMessage("Inactive Account - Please Login Again"); sp?.putString(LocalConfig.token, "SignIn");
         sp?.putBool(LocalConfig.token, false);
   Navigator.pushNamedAndRemoveUntil(
     navKey.currentContext!,

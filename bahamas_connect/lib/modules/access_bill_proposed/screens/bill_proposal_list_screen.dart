@@ -38,74 +38,84 @@ class _BillProposalListScreenState extends State<BillProposalListScreen> {
       body: Consumer<BillProposalsProvider>(builder: (context, billProposalsProvider, child) {
         final proposalsList = billProposalsProvider.filteredProposalList?.data.docs;
         log(proposalsList?.length.toString() ?? "No Value Found");
-        return billProposalsProvider.isLoading ? Center(child: CircularProgressIndicator(),) :
+        return
 
-        Column(
-          children: [
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 10.0, vertical: 10),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: BahamasTextFormField(
-                      onChanged: (value) {
-                        billProposalsProvider.searchProposal(value);
-                      },
-                      controller: queryController,
-                      isValidator: false,
-                      prefixIcon: Icon(Icons.search),
-                      suffixIcon:
-                     queryController.text != ''
-                          ? InkWell(
-                          onTap: () {
-                           queryController
-                                .clear();
-                           billProposalsProvider
-                                .searchProposal("");
-                            FocusManager.instance.primaryFocus
-                                ?.unfocus();
-                          },
-                          child: Icon(Icons.cancel_outlined))
-                          : SizedBox(),
-                      hintText:
-                      "Search by title, Status, or description",
+        RefreshIndicator(
+
+          onRefresh: () {
+            return billProposalsProvider.billProposalList();
+
+          },
+          child: ListView(
+            physics: AlwaysScrollableScrollPhysics(),
+            children: [
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 10.0, vertical: 10),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: BahamasTextFormField(
+                        onChanged: (value) {
+                          billProposalsProvider.searchProposal(value);
+                        },
+                        controller: queryController,
+                        isValidator: false,
+                        prefixIcon: Icon(Icons.search),
+                        suffixIcon:
+                       queryController.text != ''
+                            ? InkWell(
+                            onTap: () {
+                             queryController
+                                  .clear();
+                             billProposalsProvider
+                                  .searchProposal("");
+                              FocusManager.instance.primaryFocus
+                                  ?.unfocus();
+                            },
+                            child: Icon(Icons.cancel_outlined))
+                            : SizedBox(),
+                        hintText:
+                        "Search by title, Status, or description",
+                      ),
                     ),
-                  ),
-                  // wSizedBox1,
-                  // InkWell(
-                  //   onTap: () {
-                  //     // showFilterDialog(context);
-                  //   },
-                  //   child: Container(
-                  //     height: 48,
-                  //     width: 48,
-                  //     decoration: BoxDecoration(
-                  //       color: AppColors.primary,
-                  //       shape: BoxShape.circle,
-                  //     ),
-                  //     padding: EdgeInsets.all(15),
-                  //     child: Image.asset(AppAssets.filterIcon),
-                  //   ),
-                  // ),
-                ],
+                    // wSizedBox1,
+                    // InkWell(
+                    //   onTap: () {
+                    //     // showFilterDialog(context);
+                    //   },
+                    //   child: Container(
+                    //     height: 48,
+                    //     width: 48,
+                    //     decoration: BoxDecoration(
+                    //       color: AppColors.primary,
+                    //       shape: BoxShape.circle,
+                    //     ),
+                    //     padding: EdgeInsets.all(15),
+                    //     child: Image.asset(AppAssets.filterIcon),
+                    //   ),
+                    // ),
+                  ],
+                ),
               ),
-            ),
-            hSizedBox1,
-            proposalsList?.isEmpty ?? true? Center(child: BahamasTextWidget(text: "No Bill Proposal Found"),): Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 10.0, vertical: 10),
-              child: ListView.builder(
-                shrinkWrap: true,
-                physics: NeverScrollableScrollPhysics(),
-                itemCount: proposalsList?.length ?? 0,
-                itemBuilder: (context, index) {
-                final proposal = proposalsList?[index];
-                return  BillProposalWidget(status: proposal?.status ?? "N/a",
-                  title: proposal?.title ?? "N/a",
-                  id: proposal?.titleId ?? "N/a",
-                  proposalId: proposal?.id ?? "N/a",dateTime: changeDateYMD(proposal!.dateProposed.toString()),);
-              },),
-            ),
-          ],
+              hSizedBox1,
+              if(billProposalsProvider.isLoading)
+                Center(child: CircularProgressIndicator(),) ,
+              proposalsList?.isEmpty ?? true? Center(child: BahamasTextWidget(text: "No Bill Proposal Found"),): Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 10.0, vertical: 10),
+                child: ListView.builder(
+                  shrinkWrap: true,
+                  physics: NeverScrollableScrollPhysics(),
+                  itemCount: proposalsList?.length ?? 0,
+                  itemBuilder: (context, index) {
+                  final proposal = proposalsList?[index];
+                  return  BillProposalWidget(status: proposal?.status ?? "N/a",
+                    title: proposal?.title ?? "N/a",
+                    id: proposal?.titleId ?? "N/a",
+                    proposalId: proposal?.id ?? "N/a",dateTime: changeDateYMD(proposal!.dateProposed.toString()),);
+                },),
+              ),
+            ],
+          ),
         );
 
 

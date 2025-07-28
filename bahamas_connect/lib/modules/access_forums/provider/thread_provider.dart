@@ -149,16 +149,12 @@ class ThreadProvider with ChangeNotifier {
   }
   Future<void> editThread(String threadId) async {
     setLoading(true);
-
     final content = contentController.text;
     final result = await ForumRepository()
         .editThread(threadId, selectedThreadTitle, content);
-
     if (result != null && result.status == 200) {
       setLoading(false);
-
       Utils.greentoastMessage("Successfully Saved Thread Details");
-
       Navigator.pop(navKey.currentContext!);
       // Navigator.pop(navKey.currentContext!);
     } else {

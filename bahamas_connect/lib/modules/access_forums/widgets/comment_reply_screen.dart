@@ -162,7 +162,7 @@ class _CommentReplyScreenState extends State<CommentReplyScreen> {
                                           ClipRRect(
                                             borderRadius:
                                                 BorderRadius.circular(35.r),
-                                            child: threadDetails?.createdBy
+                                            child: threadDetails.createdBy
                                                         .image.isEmpty ??
                                                     false
                                                 ? Center(
@@ -170,12 +170,32 @@ class _CommentReplyScreenState extends State<CommentReplyScreen> {
                                                         .person_outline_rounded),
                                                   )
                                                 : CachedNetworkImage(
-                                                    placeholder: (context,
-                                                            url) =>
-                                                        CircularProgressIndicator(),
+                                                    // placeholder: (context,
+                                                    //         url) =>
+                                                    //     CircularProgressIndicator(),
                                                     imageUrl: threadDetails
-                                                            ?.createdBy.image ??
-                                                        "",
+                                                            .createdBy.image,
+                                                placeholder: (context, url) => Container(
+                                                  width: 35.w,
+                                                  height: 35.w,
+                                                  color: Color(0xffEAF7FB),
+                                                  child: Icon(
+                                                    Icons.person,
+                                                    size: 30.w,
+                                                    color: AppColors.primary,
+                                                  ),
+                                                ),
+                                                errorWidget: (context, url, error) =>
+                                                    Container(
+                                                      width: 35.w,
+                                                      height: 35.w,
+                                                      color: Color(0xffEAF7FB),
+                                                      child: Icon(
+                                                        Icons.person,
+                                                        size: 30.w,
+                                                        color: AppColors.primary,
+                                                      ),
+                                                    ),
                                                     fit: BoxFit.cover,
                                                     width: 35.w,
                                                     height: 35.w),
@@ -183,7 +203,7 @@ class _CommentReplyScreenState extends State<CommentReplyScreen> {
                                           SizedBox(width: 7.w),
                                           BahamasTextWidget(
                                               text: threadDetails
-                                                      ?.createdBy.name ??
+                                                      .createdBy.name ??
                                                   "N/a",
                                               color: AppColors.blackBlue,
                                               fontSize: 15.sp,
@@ -251,10 +271,7 @@ class _CommentReplyScreenState extends State<CommentReplyScreen> {
                                                                   Navigator.of(
                                                                           context)
                                                                       .pop();
-                                                                  await Navigator
-                                                                      .pushNamed(
-                                                                    context,
-                                                                    AppRoutes
+                                                                  await Navigator.pushNamed(context,AppRoutes
                                                                         .editThreadScreen,
                                                                   ).then(
                                                                     (value) {
@@ -592,7 +609,7 @@ class _CommentReplyScreenState extends State<CommentReplyScreen> {
                                               ],
                                             ),
                                             subtitle: BahamasTextWidget(
-                                                text: replies?.content,
+                                                text: replies.content,
                                                 textAlign: TextAlign.start,
                                                 color: AppColors.blackBlue,
                                                 fontSize: 12.sp,
@@ -639,7 +656,7 @@ class _CommentReplyScreenState extends State<CommentReplyScreen> {
                                                                 threadProvider
                                                                         .commentController
                                                                         .text =
-                                                                    replies!
+                                                                    replies
                                                                         .content;
                                                                 threadProvider
                                                                         .selectedCommentId =
@@ -777,7 +794,7 @@ class _CommentReplyScreenState extends State<CommentReplyScreen> {
                                                                                 onTap: () {
                                                                                   log("confirm Delete comment");
                                                                                   // log(replies.id);
-                                                                                  threadProvider.deleteComment(replies!.id);
+                                                                                  threadProvider.deleteComment(replies.id);
                                                                                   Navigator.of(context).pop();
                                                                                 },
                                                                                 buttonText: 'Yes, Confirm',

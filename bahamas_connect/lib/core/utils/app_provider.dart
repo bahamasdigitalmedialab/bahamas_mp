@@ -39,7 +39,7 @@ class AppProvider {
     ChangeNotifierProvider(create: (context) => AuthenticationProvider()),
     ChangeNotifierProvider(create: (context) => ChangePasswordProvider()),
     ChangeNotifierProvider(create: (context) => ImagePickerProvider()),
-//SignIn and SignUp Provider
+    //SignIn and SignUp Provider
     ChangeNotifierProvider(create: (context) => LoginProvider()),
     //Access Forum/Thread Provider
     ChangeNotifierProvider(create: (context) => AccessForumsProvider()),

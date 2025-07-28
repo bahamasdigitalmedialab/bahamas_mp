@@ -597,12 +597,12 @@ class _ManagePolicyScreenState extends State<ManagePolicyScreen> {
                                                 color: AppColors.blackBlue,
                                                 fontSize: 12.sp,
                                                 fontWeight: FontWeight.w600),
-                                            Spacer(),
-                                            BahamasTextWidget(
-                                                text: "(Transport Department)",
-                                                color: AppColors.grey,
-                                                fontSize: 10.sp,
-                                                fontWeight: FontWeight.w500),
+                                            // Spacer(),
+                                            // BahamasTextWidget(
+                                            //     text: "(Transport Department)",
+                                            //     color: AppColors.grey,
+                                            //     fontSize: 10.sp,
+                                            //     fontWeight: FontWeight.w500),
                                           ],
                                         )
                                       ],

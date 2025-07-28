@@ -504,6 +504,21 @@ class _IssueDetailedScreenState extends State<IssueDetailedScreen> {
                                           textColor: AppColors.white,
                                           buttonColor: AppColors.green,
                                         )
+                                      else BahamasButton(
+                                            height: 50,
+                                            textSize: 15,
+                                            radius: BorderRadius.circular(100),
+                                            onTap: () {
+                                              // Utils.greentoastMessage(
+                                              //     "Issue Already Resolved");
+                                              // Navigator.pushNamed(context, AppRoutes.issueUpdates);
+                                            },
+                                            buttonText: "Issue Closed",
+                                            fontWeight: FontWeight.w700,
+                                            textColor: AppColors.white,
+                                            buttonColor: AppColors.green,
+                                          )
+
                                     ],
                                   ),
                                 )) : Utils.unAuthtoastMessage();

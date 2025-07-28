@@ -302,7 +302,7 @@ class _ProposalDetailScreenState extends State<ProposalDetailScreen> {
                                                 BorderRadius.circular(28),
                                           ),
                                           child: BahamasTextWidget(
-                                            text: proposalData?.status ?? "",
+                                            text: proposalData.status == "Open" ? "Recieved": proposalData.status,
                                             fontSize: 10,
                                             fontWeight: FontWeight.w700,
                                             color: AppColors.black,
@@ -336,17 +336,19 @@ class _ProposalDetailScreenState extends State<ProposalDetailScreen> {
                                       children: [
                                         issueProgressWidget(
                                             title: "Received",
-                                            time: "",
+                                            time: changeDateFormatDHA(proposalData.createdAt),
                                             status: "Received",
                                             dotColor: AppColors.primary),
                                         issueProgressWidget(
                                             title: "In Progress",
                                             time: "",
-                                            status: proposalData?.status ==
+                                            // time:  proposalData.status == "In Progress" ?getTimeAgoShort(proposalData.createdAt, proposalData.logs['In Progress']) : "",
+
+                                            status: proposalData.status ==
                                                     'In Progress'
                                                 ? "In Progress"
                                                 : "Pending",
-                                            dotColor: proposalData?.status ==
+                                            dotColor: proposalData.status ==
                                                     'In Progress'
                                                 ? AppColors.primary
                                                 : AppColors.greenLight,
@@ -354,11 +356,13 @@ class _ProposalDetailScreenState extends State<ProposalDetailScreen> {
                                         issueProgressWidget(
                                             title: "Resolved",
                                             time: "",
-                                            status: proposalData?.status ==
+                                            // time:  proposalData.status == "Resolved" ?getTimeAgoShort(proposalData.createdAt, proposalData.logs.created) : "",
+
+                                            status: proposalData.status ==
                                                     'Resolved'
                                                 ? "Resolved"
                                                 : "Pending",
-                                            dotColor: proposalData?.status ==
+                                            dotColor: proposalData.status ==
                                                     'Resolved'
                                                 ? AppColors.primary
                                                 : AppColors.greenLight,
@@ -400,7 +404,7 @@ class _ProposalDetailScreenState extends State<ProposalDetailScreen> {
                                             ),
                                             placeholder: (context, url) =>
                                                 Icon(Icons.person),
-                                            imageUrl: proposalData!
+                                            imageUrl: proposalData
                                                 .billProposedBy.image,
                                             height: 40,
                                             width: 40,
@@ -410,7 +414,7 @@ class _ProposalDetailScreenState extends State<ProposalDetailScreen> {
                                         wSizedBox1,
                                         BahamasTextWidget(
                                           text: proposalData
-                                                  ?.billProposedBy.name ??
+                                                  .billProposedBy.name ??
                                               "",
                                           fontSize: 14,
                                           fontWeight: FontWeight.w700,
@@ -419,7 +423,7 @@ class _ProposalDetailScreenState extends State<ProposalDetailScreen> {
                                     ),
 
                                     hSizedBox1,
-                                    if (proposalData.media.isNotEmpty)
+                                    if (proposalData.attachments.isNotEmpty)
                                       Column(
                                         crossAxisAlignment:
                                             CrossAxisAlignment.start,
@@ -429,12 +433,12 @@ class _ProposalDetailScreenState extends State<ProposalDetailScreen> {
                                             fontSize: 14,
                                             fontWeight: FontWeight.w700,
                                           ),
-                                          proposalData.media.isNotEmpty
+                                          proposalData.attachments.isNotEmpty
                                               ? Column(
-                                                  children: proposalData.media
+                                                  children: proposalData.attachments
                                                       .map((image) {
                                                     return uploadedImageWidget(
-                                                        image.toString());
+                                                          image.toString());
                                                   }).toList(),
                                                 )
                                               : BahamasTextWidget(
@@ -442,28 +446,28 @@ class _ProposalDetailScreenState extends State<ProposalDetailScreen> {
                                         ],
                                       ),
 
-                                    if (proposalData.attachments.isNotEmpty)
-                                      Column(
-                                        crossAxisAlignment:CrossAxisAlignment.start,
-                                        children: [
-                                          BahamasTextWidget(
-                                            text: "Uploaded Attachments",
-                                            fontSize: 14,
-                                            fontWeight: FontWeight.w700,
-                                          ),
-                                          proposalData.attachments.isNotEmpty
-                                              ? Column(
-                                                  children: proposalData
-                                                      .attachments
-                                                      .map((attachment) {
-                                                    return uploadedAttachmentWidget(
-                                                        "https://morth.nic.in/sites/default/files/dd12-13_0.pdf");
-                                                  }).toList(),
-                                                )
-                                              : BahamasTextWidget(
-                                                  text: "No Attachment Found"),
-                                        ],
-                                      ),
+                                    // if (proposalData.attachments.isNotEmpty)
+                                    //   Column(
+                                    //     crossAxisAlignment:CrossAxisAlignment.start,
+                                    //     children: [
+                                    //       BahamasTextWidget(
+                                    //         text: "Uploaded Attachments",
+                                    //         fontSize: 14,
+                                    //         fontWeight: FontWeight.w700,
+                                    //       ),
+                                    //       proposalData.attachments.isNotEmpty
+                                    //           ? Column(
+                                    //               children: proposalData
+                                    //                   .attachments
+                                    //                   .map((attachment) {
+                                    //                 return uploadedAttachmentWidget(
+                                    //                     "https://morth.nic.in/sites/default/files/dd12-13_0.pdf");
+                                    //               }).toList(),
+                                    //             )
+                                    //           : BahamasTextWidget(
+                                    //               text: "No Attachment Found"),
+                                    //     ],
+                                    //   ),
                                     hSizedBox1,
                                     BahamasTextWidget(
                                       text: "Title",
@@ -891,8 +895,9 @@ class _ProposalDetailScreenState extends State<ProposalDetailScreen> {
                     padding: EdgeInsets.zero,
                     constraints: BoxConstraints(),
                     onPressed: () {
-                      _showFullImage(
-                          context, value.issueDetailModel!.data!.media!.first);
+                      _showFullImage(context, fileName);
+                      // _showFullImage(
+                      //     context, value.issueDetailModel!.data!.attachments!.first);
                     },
                     icon: Icon(Icons.visibility, color: AppColors.blackBlue),
                   ),
@@ -900,8 +905,9 @@ class _ProposalDetailScreenState extends State<ProposalDetailScreen> {
                     padding: EdgeInsets.zero,
                     constraints: BoxConstraints(),
                     onPressed: () async {
-                      _downloadImage(
-                          context, value.issueDetailModel!.data!.media!.first);
+                      _downloadImage(context, fileName);
+                      // _downloadImage(
+                      //     context, value.issueDetailModel!.data!.media!.first);
                     },
                     icon: Icon(Icons.file_download_outlined,
                         color: AppColors.blackBlue),
@@ -920,7 +926,6 @@ class _ProposalDetailScreenState extends State<ProposalDetailScreen> {
     String getFileNameFromUrl(String url) {
       return Uri.parse(url).path.split('/').last;
     }
-
     final filename = getFileNameFromUrl(name);
     log("this is attachment name ==> $filename");
     return Container(

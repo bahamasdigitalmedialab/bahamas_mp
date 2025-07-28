@@ -92,7 +92,7 @@ Navigator.pushNamed(context, AppRoutes.proposalDetailScreen, arguments: {
                           borderRadius: BorderRadius.circular(28),
                         ),
                         child: BahamasTextWidget(
-                          text: "Open",
+                          text: status == "Open" ? "Recieved" :status,
                           fontSize: 10,
                           fontWeight: FontWeight.w700,
                           color: status == "Resolved"

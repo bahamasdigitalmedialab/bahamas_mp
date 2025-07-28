@@ -475,7 +475,7 @@ class MessageScreen extends StatelessWidget {
                           Icon(
                             Icons.archive_outlined,
                             color: Color(0XFF00778B),
-                            size: 30,
+                            size: 30.sp,
                           ),
                           SizedBox(width: 7),
                           Text(
@@ -484,7 +484,7 @@ class MessageScreen extends StatelessWidget {
                                   ? "Hide Archived"
                                   : "Show Archived",
                               style: TextStyle(
-                                  fontWeight: FontWeight.bold, fontSize: 19)),
+                                  fontWeight: FontWeight.bold, fontSize: 17.sp)),
                         ],
                       ),
                     ),
@@ -655,7 +655,6 @@ class MessageScreen extends StatelessWidget {
                           //     .orderBy('lastMessageTime', descending: true)
                           //     .snapshots(),
                           builder: (context, snapshot) {
-
                             final filteredUsers = snapshot.hasData ? snapshot.data!.docs.where(
                                   (element) => element
                                   .data()['name']
@@ -677,7 +676,7 @@ class MessageScreen extends StatelessWidget {
                                           CrossAxisAlignment.center,
                                       children: [
                                         Center(
-                                          child: Text('No Active Chats Found.'),
+                                          child: Text('No Archived Chats Found.'),
                                         )
                                       ],
                                     )
@@ -934,7 +933,6 @@ class MessageScreen extends StatelessWidget {
       ),
     );
   }
-
   Widget buildChatUserItem(
     BuildContext context,
     String name,

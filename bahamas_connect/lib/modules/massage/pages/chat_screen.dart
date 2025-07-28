@@ -802,12 +802,10 @@ class _ChatScreenState extends State<ChatScreen>  with WidgetsBindingObserver{
                     final data = snapshot.data!.data() as Map<String, dynamic>;
                     final isOnline = data['isOnline'] ?? false;
                     final lastActive = (data['lastActive'] as Timestamp?)?.toDate();
-
                     String status = isOnline ? 'Online' : 'Offline';
                     if (!isOnline && lastActive != null) {
                       status += ' • ${formatLastActive(lastActive)}';
                     }
-
                     return Text(
                       status,
                       style: TextStyle(fontSize: 14, color: isOnline ? Colors.green : Colors.grey),
