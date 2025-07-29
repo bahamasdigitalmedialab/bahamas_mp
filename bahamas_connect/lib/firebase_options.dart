@@ -17,7 +17,10 @@ import 'package:flutter/foundation.dart'
 class DefaultFirebaseOptions {
   static FirebaseOptions get currentPlatform {
     if (kIsWeb) {
-      return web;
+      throw UnsupportedError(
+        'DefaultFirebaseOptions have not been configured for web - '
+        'you can reconfigure this by running the FlutterFire CLI again.',
+      );
     }
     switch (defaultTargetPlatform) {
       case TargetPlatform.android:
@@ -25,9 +28,15 @@ class DefaultFirebaseOptions {
       case TargetPlatform.iOS:
         return ios;
       case TargetPlatform.macOS:
-        return macos;
+        throw UnsupportedError(
+          'DefaultFirebaseOptions have not been configured for macos - '
+          'you can reconfigure this by running the FlutterFire CLI again.',
+        );
       case TargetPlatform.windows:
-        return windows;
+        throw UnsupportedError(
+          'DefaultFirebaseOptions have not been configured for windows - '
+          'you can reconfigure this by running the FlutterFire CLI again.',
+        );
       case TargetPlatform.linux:
         throw UnsupportedError(
           'DefaultFirebaseOptions have not been configured for linux - '
@@ -40,19 +49,9 @@ class DefaultFirebaseOptions {
     }
   }
 
-  static const FirebaseOptions web = FirebaseOptions(
-    apiKey: 'AIzaSyDLOEt0tCnGVLHd9B-KYZKO0JMcHHUhDlA',
-    appId: '1:266100789584:web:45c7337b9162b156319c55',
-    messagingSenderId: '266100789584',
-    projectId: 'bahamas-2626d',
-    authDomain: 'bahamas-2626d.firebaseapp.com',
-    storageBucket: 'bahamas-2626d.firebasestorage.app',
-    measurementId: 'G-ELSMRGHYEB',
-  );
-
   static const FirebaseOptions android = FirebaseOptions(
     apiKey: 'AIzaSyAe-oW1G8T4CEfWOY9OeWC6eINKPYrSeuI',
-    appId: '1:266100789584:android:07d6878e015129a8319c55',
+    appId: '1:266100789584:android:16ac6d9239c0eb98319c55',
     messagingSenderId: '266100789584',
     projectId: 'bahamas-2626d',
     storageBucket: 'bahamas-2626d.firebasestorage.app',
@@ -60,29 +59,10 @@ class DefaultFirebaseOptions {
 
   static const FirebaseOptions ios = FirebaseOptions(
     apiKey: 'AIzaSyBWFxtbH4Yj_aYaldcq6pDas0IjuZREyeE',
-    appId: '1:266100789584:ios:6811c41efe760df1319c55',
+    appId: '1:266100789584:ios:082380d0d894d50a319c55',
     messagingSenderId: '266100789584',
     projectId: 'bahamas-2626d',
     storageBucket: 'bahamas-2626d.firebasestorage.app',
     iosBundleId: 'com.example.bahamasConnect',
-  );
-
-  static const FirebaseOptions macos = FirebaseOptions(
-    apiKey: 'AIzaSyBWFxtbH4Yj_aYaldcq6pDas0IjuZREyeE',
-    appId: '1:266100789584:ios:6811c41efe760df1319c55',
-    messagingSenderId: '266100789584',
-    projectId: 'bahamas-2626d',
-    storageBucket: 'bahamas-2626d.firebasestorage.app',
-    iosBundleId: 'com.example.bahamasConnect',
-  );
-
-  static const FirebaseOptions windows = FirebaseOptions(
-    apiKey: 'AIzaSyDLOEt0tCnGVLHd9B-KYZKO0JMcHHUhDlA',
-    appId: '1:266100789584:web:aea1b25af04a4e3b319c55',
-    messagingSenderId: '266100789584',
-    projectId: 'bahamas-2626d',
-    authDomain: 'bahamas-2626d.firebaseapp.com',
-    storageBucket: 'bahamas-2626d.firebasestorage.app',
-    measurementId: 'G-EDKETCL4KD',
   );
 }
