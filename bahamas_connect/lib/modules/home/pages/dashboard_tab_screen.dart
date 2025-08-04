@@ -66,6 +66,7 @@ class _DashboardTabScreenState extends State<DashboardTabScreen> {
     //
     // });
   }
+
   // Future<void> authenticate() async {
   //   log("dashboard Opened");
   //   final prefs = await SharedPreferences.getInstance();

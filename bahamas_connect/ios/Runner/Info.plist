@@ -2,12 +2,14 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-<key>Downloads</key>
-<string>App can download and save files to device</string>
+	<key>CADisableMinimumFrameDurationOnPhone</key>
+	<true/>
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>
 	<string>Bahamas Connect</string>
+	<key>CFBundleDocumentTypes</key>
+	<array/>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -24,7 +26,34 @@
 	<string>????</string>
 	<key>CFBundleVersion</key>
 	<string>$(FLUTTER_BUILD_NUMBER)</string>
+	<key>Downloads</key>
+	<string>App can download and save files to device</string>
+	<key>FirebaseAppDelegateProxyEnabled</key>
+	<false/>
 	<key>LSRequiresIPhoneOS</key>
+	<true/>
+	<key>LSSupportsOpeningDocumentsInPlace</key>
+	<true/>
+	<key>MKDirectionsApplicationSupportedModes</key>
+	<array/>
+	<key>NSCameraUsageDescription</key>
+	<string>By using this app, the user can upload their profile photo and make video calls.</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>This app requires location access while in use to provide personalized content, such as nearby places and best experiences.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>This app requires microphone access to enable voice commands and hands-free control. For example, you can use your voice to search.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>We need access to your photo library for reading and writing media files.</string>
+	<key>SignInWithApple</key>
+	<true/>
+	<key>UIApplicationSupportsIndirectInputEvents</key>
+	<true/>
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>fetch</string>
+		<string>remote-notification</string>
+	</array>
+	<key>UIFileSharingEnabled</key>
 	<true/>
 	<key>UILaunchStoryboardName</key>
 	<string>LaunchScreen</string>
@@ -43,29 +72,5 @@
 		<string>UIInterfaceOrientationLandscapeLeft</string>
 		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
-	<key>CADisableMinimumFrameDurationOnPhone</key>
-	<true/>
-	<!-- Camera Usage Permission -->
-    <key>NSCameraUsageDescription</key>
-    <string>We need to access your camera to scan QR codes</string>
-    <key>NSLocationWhenInUseUsageDescription</key>
-    <string>This app requires location access while in use to provide personalized content, such as nearby places and best experiences.</string>
-    <key>NSMicrophoneUsageDescription</key>
-    <string>This app requires microphone access to enable voice commands and hands-free control. For example, you can use your voice to search.</string>
-    <key>NSPhotoLibraryUsageDescription</key>
-    <string>By using this app, the user can set their profile photo or add a photo to their health card.</string>
-    <key>NSCameraUsageDescription</key>
-    <string>By using this app, the user can upload their profile photo and make video calls.</string>
-    <key>UIFileSharingEnabled</key>
-    <true/>
-    <key>LSSupportsOpeningDocumentsInPlace</key>
-    <true/>
-    <key>SignInWithApple</key>
-    <true/>
-    <!-- Photo Library Usage Permission -->
-    <key>NSPhotoLibraryUsageDescription</key>
-    <string>We need access to your photo library for reading and writing media files</string>
-	<key>UIApplicationSupportsIndirectInputEvents</key>
-	<true/>
 </dict>
 </plist>
