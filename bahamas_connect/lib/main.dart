@@ -18,8 +18,7 @@ import 'core/services/local/local_config.dart';
 import 'core/services/local/shared_prefrences.dart';
 import 'core/services/network/notification_services.dart';
 import 'core/utils/app_colors.dart';
-import 'firebase_options11.dart';
-
+import 'firebase_options.dart';
 GlobalKey<NavigatorState> navKey = GlobalKey<NavigatorState>();
 SpUtil? sp;
 void lockOrientation() {

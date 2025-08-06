@@ -372,7 +372,6 @@
                           borderRadius: BorderRadius.circular(10.r),
                         ),
                       ),
-
                       // Foreground progress bar
                       LayoutBuilder(
                         builder: (context, constraints) {
@@ -403,28 +402,22 @@
                           );
                         },
                       ),
-
                       // Text always visible (optional overlay)
                       if ((data?.progressUntilEnd ?? 0.0) < 0.15)
                         Center(
-                          child: Positioned.fill(
-                            child: Center(
-                              child: Text(
-                                data?.timeLeft.toString() ?? "No data Found",
-                                textAlign: TextAlign.center,
-                                style: GoogleFonts.poppins(
-                                  color: AppColors.blackBlue,
-                                  fontSize: 12.sp,
+                          child: Text(
+                            data?.timeLeft.toString() ?? "No data Found",
+                            textAlign: TextAlign.center,
+                            style: GoogleFonts.poppins(
+                              color: AppColors.blackBlue,
+                              fontSize: 12.sp,
 
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
+                              fontWeight: FontWeight.w600,
                             ),
                           ),
                         ),
                     ],
                   )
-
                   // Stack(
                   //   children: [
                   //     Container(

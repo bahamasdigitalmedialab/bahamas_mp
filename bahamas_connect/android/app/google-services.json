@@ -1,0 +1,48 @@
+{
+  "project_info": {
+    "project_number": "266100789584",
+    "project_id": "bahamas-2626d",
+    "storage_bucket": "bahamas-2626d.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:266100789584:android:ebc86c6918f3189b319c55",
+        "android_client_info": {
+          "package_name": "com.app.bahamasconstituent"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAe-oW1G8T4CEfWOY9OeWC6eINKPYrSeuI"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:266100789584:android:16ac6d9239c0eb98319c55",
+        "android_client_info": {
+          "package_name": "com.example.bahamasConnect"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAe-oW1G8T4CEfWOY9OeWC6eINKPYrSeuI"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
